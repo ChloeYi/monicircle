@@ -53,6 +53,7 @@ export async function uploadProof({
   amount,
   recipient,
   imageUri,
+  preApproved = false,
 }: {
   groupId: string;
   roundNumber: number;
@@ -63,6 +64,9 @@ export async function uploadProof({
   amount: number;
   recipient: string;
   imageUri: string;
+  /** The organizer approves everyone else's transfers; their own has no
+   *  second party to confirm it, so it is filed as approved. */
+  preApproved?: boolean;
 }): Promise<void> {
   const blob = await compressImage(imageUri);
   const storagePath = `proofs/${groupId}/${roundNumber}/${userId}_${Date.now()}.jpg`;
@@ -81,7 +85,7 @@ export async function uploadProof({
     imageUrl,
     storagePath,
     submittedAt: serverTimestamp(),
-    status: 'pending',
+    status: preApproved ? 'approved' : 'pending',
   });
 }
 

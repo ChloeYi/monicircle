@@ -3,6 +3,7 @@ import {
   collectionGroup,
   doc,
   addDoc,
+  setDoc,
   getDoc,
   getDocs,
   updateDoc,
@@ -48,7 +49,10 @@ export async function createGroup(data: Omit<GroupData, 'status' | 'orderLocked'
     orderLocked: false,
     createdAt: serverTimestamp(),
   });
-  await addDoc(collection(db, 'groups', ref.id, 'members'), {
+  // Keyed by userId, not an auto id: the security rules check
+  // exists(.../members/$(request.auth.uid)) to decide whether someone may
+  // read the circle, and one person can only hold one membership anyway.
+  await setDoc(doc(db, 'groups', ref.id, 'members', data.gyejuId), {
     userId: data.gyejuId,
     turnNumber: null,
     requestedTurn: null,
@@ -104,7 +108,8 @@ export async function requestJoinGroup(
   paymentMethod: string,
   paymentInfo: string
 ) {
-  return addDoc(collection(db, 'groups', groupId, 'members'), {
+  // Keyed by userId; see createGroup for why.
+  return setDoc(doc(db, 'groups', groupId, 'members', userId), {
     userId,
     turnNumber: null,
     requestedTurn: null,
@@ -319,7 +324,7 @@ export async function restartGroup(
     previousGroupId: originalGroupId,
     createdAt: serverTimestamp(),
   });
-  await addDoc(collection(db, 'groups', ref.id, 'members'), {
+  await setDoc(doc(db, 'groups', ref.id, 'members', gyejuId), {
     userId: gyejuId,
     turnNumber: null,
     requestedTurn: null,

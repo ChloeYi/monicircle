@@ -76,6 +76,7 @@ export default function MemberViewScreen() {
         amount: round.amount ?? group?.contributionAmount ?? 0,
         recipient: round.recipientName ?? '',
         imageUri: result.assets[0].uri,
+        preApproved: group?.gyejuId === user.uid,
       })
       const saved = await getMyProofForRound(groupId, round.roundNumber, user.uid)
       setProof(saved)

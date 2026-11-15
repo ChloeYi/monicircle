@@ -66,9 +66,13 @@ service cloud.firestore {
       // Proofs (payment screenshots)
       match /proofs/{proofId} {
         allow read: if isGroupParticipant(groupId);
+        // Members file proofs as pending for the organizer to approve. The
+        // organizer's own payment has no second party to confirm it, so they
+        // may file their own already approved -- and only their own.
         allow create: if isSignedIn() &&
           request.resource.data.userId == request.auth.uid &&
-          request.resource.data.status == 'pending';
+          (request.resource.data.status == 'pending' ||
+           (request.resource.data.status == 'approved' && isGroupGyeju(groupId)));
         allow update: if isGroupGyeju(groupId);
         allow delete: if false;
       }

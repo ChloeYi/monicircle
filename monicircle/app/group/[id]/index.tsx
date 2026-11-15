@@ -152,7 +152,7 @@ export default function GroupDetailScreen() {
   }, [id])
 
   useEffect(() => {
-    if (!user || !id || !activeRound || isOrganizer) return
+    if (!user || !id || !activeRound) return
     getMyProofForRound(id, activeRound.roundNumber, user.uid).then(setMyProof).catch(() => {})
   }, [user, id, activeRound, isOrganizer])
 
@@ -160,6 +160,8 @@ export default function GroupDetailScreen() {
   // due date. Rendering the active-round layout against those blanks is what
   // produced "₩0", "Round 1 of 1 · 100% complete" and a day-one "Overdue".
   const isForming = !activeRound
+  // Whoever receives this round owes nothing for it.
+  const isRecipientThisRound = !!activeRound && activeRound.recipientId === user?.uid
   const plannedTotal = group?.totalMembers ?? members.length
   const totalRounds = isForming ? plannedTotal : members.length
   const currentRound = activeRound?.roundNumber ?? 0
@@ -265,7 +267,7 @@ export default function GroupDetailScreen() {
           <RotationCircle slots={slots} currentRound={currentRound} totalRounds={totalRounds || 1} targetTotal={targetTotal} joined={members.length} />
         </View>
 
-        {!isOrganizer && (
+        {!isForming && !isRecipientThisRound && (
           <TouchableOpacity
             style={[styles.myPaymentBtn, myProof?.status === 'approved' && styles.myPaymentBtnDone]}
             activeOpacity={0.85}

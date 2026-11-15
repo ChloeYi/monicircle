@@ -171,7 +171,9 @@
     "awaitingSub": "%{n} awaiting · Round %{round}",
     "awaitingSubNoRound": "%{n} awaiting",
     "proofSection": "PAYMENT PROOF — AWAITING (%{n})",
-    "memberView": "Round %{n} · my payment"
+    "memberView": "Round %{n} · my payment",
+    "selfRecorded": "Payment recorded",
+    "youReceiveThisRound": "You receive this round"
   },
   "create": {
     "title": "Create Circle",
