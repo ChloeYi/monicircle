@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
@@ -11,21 +10,33 @@ import {
   Modal,
   ActivityIndicator,
 } from 'react-native'
+import { Text } from '../../../components/AppText'
+import { t } from '@/i18n'
+import { confirmAction, notify } from '@/lib/confirm'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors } from '../../../constants/colors'
+import { colors, tones } from '../../../constants/colors'
+import { recordPositiveAction } from '@/lib/reviewPrompt'
 import { subscribeProofs, approveProof, rejectProof, type PaymentProof } from '@/firebase/proofs'
+import { getActiveRound } from '@/firebase/groups'
 
-const MOCK_OVERDUE = [
-  { id: '3', initials: 'SY', name: '신예은', round: 4, dueDate: 'Jun 4' },
-]
+// Was a hardcoded sample row naming a member who does not exist. The real
+// overdue list needs the round's due date and the set of members without an
+// approved proof; until that is wired up, show nothing rather than a fiction.
+const MOCK_OVERDUE: { id: string; initials: string; name: string; round: number; dueDate: string }[] = []
 
-const avatarColors = ['#FFF3E0', '#FCE4EC', '#EDE7F6']
-const avatarTextColors = ['#E65100', '#880E4F', '#4527A0']
+const avatarColors = [tones.orange.bg, tones.coral.bg, tones.violet.bg]
+const avatarTextColors = [tones.orange.text, tones.coral.text, tones.violet.text]
 
 export default function ApprovalsScreen() {
   const router = useRouter()
   const { id: groupId } = useLocalSearchParams<{ id: string }>()
+  // The round number was hardcoded to 4 here.
+  const [activeRound, setActiveRound] = useState<any>(null)
+  useEffect(() => {
+    if (!groupId) return
+    getActiveRound(groupId).then(setActiveRound).catch(() => setActiveRound(null))
+  }, [groupId])
   const [proofs, setProofs] = useState<PaymentProof[]>([])
   const [viewImage, setViewImage] = useState<string | null>(null)
 
@@ -36,36 +47,34 @@ export default function ApprovalsScreen() {
   }, [groupId])
 
   const handleApprove = (proof: PaymentProof) => {
-    Alert.alert('Approve payment', `Approve ${proof.userName}'s payment proof?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Approve',
-        onPress: async () => {
-          try {
-            await approveProof(groupId!, proof.id, proof.storagePath)
-          } catch (e: any) {
-            Alert.alert('Error', e.message)
-          }
-        },
+    confirmAction(
+      t('payment.approveTitle'),
+      t('payment.approveConfirm', { name: proof.userName }),
+      async () => {
+        try {
+          await approveProof(groupId!, proof.id, proof.storagePath)
+          recordPositiveAction()
+        } catch (e: any) {
+          notify(t('common.error'), e.message)
+        }
       },
-    ])
+      { confirmLabel: t('payment.approveAction') },
+    )
   }
 
   const handleReject = (proof: PaymentProof) => {
-    Alert.alert('Reject payment', `Reject ${proof.userName}'s payment proof?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Reject',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await rejectProof(groupId!, proof.id, proof.storagePath)
-          } catch (e: any) {
-            Alert.alert('Error', e.message)
-          }
-        },
+    confirmAction(
+      t('payment.rejectTitle'),
+      t('payment.rejectConfirm', { name: proof.userName }),
+      async () => {
+        try {
+          await rejectProof(groupId!, proof.id, proof.storagePath)
+        } catch (e: any) {
+          notify(t('common.error'), e.message)
+        }
       },
-    ])
+      { confirmLabel: t('payment.rejectAction'), destructive: true },
+    )
   }
 
   return (
@@ -73,8 +82,12 @@ export default function ApprovalsScreen() {
       <View style={styles.topbar}>
         <TouchableOpacity onPress={() => router.back()}><MaterialCommunityIcons name="arrow-left" size={20} color={colors.textSecondary} /></TouchableOpacity>
         <View style={styles.topbarCenter}>
-          <Text style={styles.topbarTitle}>Approve payments</Text>
-          <Text style={styles.topbarSub}>{proofs.length} awaiting · Round 4</Text>
+          <Text style={styles.topbarTitle}>{t('payment.approveTitle')}</Text>
+          <Text style={styles.topbarSub}>
+            {activeRound
+              ? t('payment.awaitingSub', { n: proofs.length, round: activeRound.roundNumber })
+              : t('payment.awaitingSubNoRound', { n: proofs.length })}
+          </Text>
         </View>
         <View style={{ width: 32 }} />
       </View>
@@ -91,12 +104,12 @@ export default function ApprovalsScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
 
-        <Text style={styles.sectionLabel}>PAYMENT PROOF — AWAITING ({proofs.length})</Text>
+        <Text style={styles.sectionLabel}>{t('payment.proofSection', { n: proofs.length })}</Text>
 
         {proofs.length === 0 && (
           <View style={styles.emptyCard}>
             <MaterialCommunityIcons name="check-all" size={32} color={colors.successText} />
-            <Text style={styles.emptyText}>All payments reviewed</Text>
+            <Text style={styles.emptyText}>{t('payment.allReviewed')}</Text>
           </View>
         )}
 
@@ -113,7 +126,7 @@ export default function ApprovalsScreen() {
                 <Text style={styles.proofMeta}>Submitted {p.submittedAt?.toDate?.()?.toLocaleDateString() ?? '—'}</Text>
               </View>
               <View style={[styles.badge, styles.badgeWarn]}>
-                <Text style={[styles.badgeText, { color: colors.warningText }]}>Pending</Text>
+                <Text style={[styles.badgeText, { color: colors.warningText }]}>{t('payment.pendingLabel')}</Text>
               </View>
             </View>
 
@@ -128,24 +141,26 @@ export default function ApprovalsScreen() {
                 </Text>
               </View>
               <TouchableOpacity style={styles.viewBtn} onPress={() => setViewImage(p.imageUrl)}>
-                <Text style={styles.viewBtnText}>View</Text>
+                <Text style={styles.viewBtnText}>{t('payment.view')}</Text>
               </TouchableOpacity>
             </View>
 
             <View style={styles.actionRow}>
               <TouchableOpacity style={styles.approveBtn} onPress={() => handleApprove(p)} activeOpacity={0.85}>
                 <MaterialCommunityIcons name="check" size={16} color={colors.successText} />
-                <Text style={styles.approveBtnText}>Approve</Text>
+                <Text style={styles.approveBtnText}>{t('payment.approve')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={styles.rejectBtn} onPress={() => handleReject(p)} activeOpacity={0.85}>
                 <MaterialCommunityIcons name="close" size={16} color={colors.dangerText} />
-                <Text style={styles.rejectBtnText}>Reject</Text>
+                <Text style={styles.rejectBtnText}>{t('payment.reject')}</Text>
               </TouchableOpacity>
             </View>
           </View>
         ))}
 
-        <Text style={[styles.sectionLabel, { marginTop: 8 }]}>OVERDUE</Text>
+        {MOCK_OVERDUE.length > 0 && (
+          <Text style={[styles.sectionLabel, { marginTop: 8 }]}>{t('payment.overdueLabel')}</Text>
+        )}
 
         {MOCK_OVERDUE.map((o) => (
           <View key={o.id} style={[styles.proofCard, styles.overdueCard]}>
@@ -155,10 +170,10 @@ export default function ApprovalsScreen() {
               </View>
               <View style={styles.proofHeaderInfo}>
                 <Text style={styles.proofName}>{o.name}</Text>
-                <Text style={styles.proofMeta}>Due {o.dueDate} — no proof submitted</Text>
+                <Text style={styles.proofMeta}>{t('payment.dueNoProof', { date: o.dueDate })}</Text>
               </View>
               <View style={[styles.badge, styles.badgeDanger]}>
-                <Text style={[styles.badgeText, { color: colors.dangerText }]}>Overdue</Text>
+                <Text style={[styles.badgeText, { color: colors.dangerText }]}>{t('group.overdue')}</Text>
               </View>
             </View>
           </View>
@@ -182,10 +197,10 @@ const styles = StyleSheet.create({
   },
   topbarCenter: { flex: 1, alignItems: 'center' },
   topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-  topbarSub: { fontSize: 11, color: colors.textSecondary, marginTop: 1 },
+  topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
   scroll: { padding: 16, gap: 10, paddingBottom: 32 },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
     color: colors.textSecondary,
     letterSpacing: 0.5,
@@ -210,15 +225,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  avatarText: { fontSize: 11, fontWeight: '500' },
+  avatarText: { fontSize: 12, fontWeight: '500' },
   proofHeaderInfo: { flex: 1 },
-  proofName: { fontSize: 13, fontWeight: '500', color: colors.text },
-  proofMeta: { fontSize: 11, color: colors.textSecondary },
+  proofName: { fontSize: 14, fontWeight: '500', color: colors.text },
+  proofMeta: { fontSize: 12, color: colors.textSecondary },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
   badgeSuccess: { backgroundColor: colors.successBg },
   badgeWarn: { backgroundColor: colors.warningBg },
   badgeDanger: { backgroundColor: colors.dangerBg },
-  badgeText: { fontSize: 11, fontWeight: '500' },
+  badgeText: { fontSize: 12, fontWeight: '500' },
   screenshotBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -237,8 +252,8 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   screenshotInfo: { flex: 1 },
-  screenshotTitle: { fontSize: 12, fontWeight: '500', color: colors.text },
-  screenshotMeta: { fontSize: 11, color: colors.textSecondary, marginTop: 1 },
+  screenshotTitle: { fontSize: 13, fontWeight: '500', color: colors.text },
+  screenshotMeta: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
   viewBtn: {
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -246,7 +261,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderColor: colors.border,
   },
-  viewBtnText: { fontSize: 11, color: colors.textSecondary },
+  viewBtnText: { fontSize: 12, color: colors.textSecondary },
   actionRow: { flexDirection: 'row', gap: 10 },
   approveBtn: {
     flex: 1,
@@ -258,7 +273,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
   },
-  approveBtnText: { fontSize: 13, fontWeight: '500', color: colors.successText },
+  approveBtnText: { fontSize: 14, fontWeight: '500', color: colors.successText },
   rejectBtn: {
     flex: 1,
     backgroundColor: colors.dangerBg,
@@ -269,7 +284,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
   },
-  rejectBtnText: { fontSize: 13, fontWeight: '500', color: colors.dangerText },
+  rejectBtnText: { fontSize: 14, fontWeight: '500', color: colors.dangerText },
   emptyCard: {
     backgroundColor: colors.surface,
     borderRadius: 12,
@@ -279,7 +294,7 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderColor: colors.border,
   },
-  emptyText: { fontSize: 13, color: colors.textSecondary },
+  emptyText: { fontSize: 14, color: colors.textSecondary },
   imageModal: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.95)',

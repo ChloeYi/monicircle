@@ -70,16 +70,25 @@ export async function getUserGroups(userId: string) {
   const gyejuSnap = await getDocs(gyejuQuery);
   const gyejuGroups = gyejuSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
 
-  // Also fetch groups where user is an approved member (not gyeju)
-  const memberQuery = query(
-    collectionGroup(db, 'members'),
-    where('userId', '==', userId),
-    where('status', '==', 'approved')
-  );
-  const memberSnap = await getDocs(memberQuery);
-  const memberGroupIds = memberSnap.docs
-    .map((d) => d.ref.parent.parent?.id)
-    .filter((id): id is string => !!id);
+  // Also fetch groups where user is an approved member (not gyeju).
+  // This collection-group query needs its own composite index AND a
+  // recursive-wildcard security rule (match /{path=**}/members/{id}).
+  // If either is missing Firestore throws -- which must not take the
+  // groups the user owns down with it, or the home list renders empty.
+  let memberGroupIds: string[] = [];
+  try {
+    const memberQuery = query(
+      collectionGroup(db, 'members'),
+      where('userId', '==', userId),
+      where('status', '==', 'approved')
+    );
+    const memberSnap = await getDocs(memberQuery);
+    memberGroupIds = memberSnap.docs
+      .map((d) => d.ref.parent.parent?.id)
+      .filter((id): id is string => !!id);
+  } catch (e) {
+    console.warn('[getUserGroups] member lookup failed; showing owned circles only', e);
+  }
 
   const gyejuIds = new Set(gyejuGroups.map((g: any) => g.id));
   const memberGroupDocs = await Promise.all(
@@ -237,6 +246,22 @@ export async function startGroup(groupId: string): Promise<void> {
   const sorted = [...members].sort((a, b) => (a.turnNumber ?? 99) - (b.turnNumber ?? 99));
   const startDate: Date = group.startDate?.toDate?.() ?? new Date();
 
+  // Member docs do not store a display name, so recipientName used to be
+  // written as '' and every screen rendered the recipient as "-". Look the
+  // name up from the user profile instead.
+  const names = new Map<string, string>();
+  await Promise.all(
+    sorted.map(async (m: any) => {
+      if (m.userName) { names.set(m.userId, m.userName); return; }
+      try {
+        const profile: any = await getUserProfile(m.userId);
+        if (profile?.name) names.set(m.userId, profile.name);
+      } catch {
+        /* leave unset; the UI falls back to a placeholder */
+      }
+    })
+  );
+
   for (let i = 0; i < sorted.length; i++) {
     const m = sorted[i];
     const dueDate = new Date(startDate);
@@ -246,7 +271,7 @@ export async function startGroup(groupId: string): Promise<void> {
     await addDoc(collection(db, 'groups', groupId, 'rounds'), {
       roundNumber: i + 1,
       recipientId: m.userId,
-      recipientName: m.userName ?? '',
+      recipientName: m.userName ?? names.get(m.userId) ?? '',
       dueDate: Timestamp.fromDate(dueDate),
       amount: group.contributionAmount * totalRounds,
       status: i === 0 ? 'active' : 'upcoming',

@@ -22,8 +22,9 @@ export async function proposeSpending(
   receiptUri: string
 ) {
   const blob = await (await fetch(receiptUri)).blob();
+  const contentType = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg';
   const storageRef = ref(storage, `receipts/${groupId}/${Date.now()}`);
-  await uploadBytes(storageRef, blob);
+  await uploadBytes(storageRef, blob, { contentType });
   const receiptImageUrl = await getDownloadURL(storageRef);
 
   return addDoc(collection(db, 'groups', groupId, 'spending'), {

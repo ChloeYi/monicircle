@@ -1,5 +1,9 @@
 import { useEffect } from 'react'
-import { StyleSheet, View, Text } from 'react-native'
+import {
+  StyleSheet,
+  View,
+} from 'react-native'
+import { Text } from '../components/AppText'
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -22,15 +26,15 @@ function LogoMark({ size = 72 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
       {/* Outer ring */}
-      <Circle cx={r} cy={r} r={r * 0.88} fill="rgba(255,255,255,0.15)" />
+      <Circle cx={r} cy={r} r={r * 0.88} fill={colors.onPrimary} fillOpacity={0.12} />
       {/* Center circle */}
-      <Circle cx={r} cy={r} r={r * 0.32} fill="#fff" opacity={0.95} />
+      <Circle cx={r} cy={r} r={r * 0.32} fill={colors.onPrimary} opacity={0.95} />
       {/* 6 dots on the ring */}
       {[0, 1, 2, 3, 4, 5].map((i) => {
         const angle = (i / 6) * 2 * Math.PI - Math.PI / 2
         const dx = r + Math.cos(angle) * ringR
         const dy = r + Math.sin(angle) * ringR
-        return <Circle key={i} cx={dx} cy={dy} r={dotR} fill="#fff" opacity={i === 0 ? 1 : 0.6} />
+        return <Circle key={i} cx={dx} cy={dy} r={dotR} fill={colors.onPrimary} opacity={i === 0 ? 1 : 0.6} />
       })}
     </Svg>
   )
@@ -143,10 +147,10 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.18)',
+    backgroundColor: colors.primaryLight,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
+    shadowColor: colors.dark,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 20,
@@ -155,12 +159,12 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 34,
     fontWeight: '700',
-    color: '#fff',
+    color: colors.onPrimary,
     letterSpacing: 0.5,
   },
   tagline: {
     fontSize: 15,
-    color: 'rgba(255,255,255,0.75)',
+    color: colors.onPrimary, opacity: 0.75,
     letterSpacing: 0.3,
   },
 })

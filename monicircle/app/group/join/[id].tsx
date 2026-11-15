@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
 import {
-  StyleSheet, View, Text, SafeAreaView,
-  TouchableOpacity, ScrollView, ActivityIndicator, Alert, Platform,
-} from 'react-native';
+  StyleSheet,
+  View,
+  SafeAreaView,
+  TouchableOpacity,
+  ScrollView,
+  ActivityIndicator,
+  Alert,
+  Platform,
+} from 'react-native'
+import { Text } from '../../../components/AppText';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/context/auth';
 import { getGroup, getMemberRecord, requestJoinGroup } from '@/firebase/groups';
@@ -53,7 +60,7 @@ export default function JoinGroupScreen() {
     try {
       await requestJoinGroup(groupId, currentUser.uid, paymentMethod, '');
       Alert.alert('요청 완료', '참여 요청이 전송되었습니다. 계주 승인을 기다려주세요.', [
-        { text: '확인', onPress: () => router.replace(`/group/join/pick-slot?groupId=${groupId}`) },
+        { text: '확인', onPress: () => router.replace('/(tabs)') },
       ]);
     } catch (e: any) {
       Alert.alert(t('common.error'), e.message);

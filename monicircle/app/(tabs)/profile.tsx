@@ -1,8 +1,17 @@
 import React, { useEffect, useState } from 'react'
 import {
-  View, Text, StyleSheet, TouchableOpacity,
-  SafeAreaView, ScrollView, Alert, Platform, Image,
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  SafeAreaView,
+  ScrollView,
+  Alert,
+  Platform,
+  Image,
 } from 'react-native'
+import { Text } from '../../components/AppText'
+import { t } from '@/i18n'
+import { confirmAction, notify } from '@/lib/confirm'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '../../constants/colors'
 import { useAuth } from '@/context/auth'
@@ -10,6 +19,7 @@ import BrandHeader from '@/components/BrandHeader'
 import { useLanguage } from '@/context/language'
 import { getUserProfile } from '@/firebase/auth'
 import { getUserGroups } from '@/firebase/groups'
+import { saveLanguage } from '@/firebase/notifications'
 
 export default function ProfileScreen() {
   const { state, signOut } = useAuth()
@@ -40,10 +50,12 @@ export default function ProfileScreen() {
       if (window.confirm('Log out?')) signOut()
       return
     }
-    Alert.alert('Log out', 'Are you sure?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Log out', style: 'destructive', onPress: () => signOut() },
-    ])
+    confirmAction(
+      t('profile.signOut'),
+      t('profile.signOutConfirm'),
+      () => signOut(),
+      { confirmLabel: t('profile.signOut'), destructive: true },
+    )
   }
 
   return (
@@ -70,23 +82,23 @@ export default function ProfileScreen() {
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
             <Text style={styles.statValue}>{stats.organizing}</Text>
-            <Text style={styles.statLabel}>Organizing</Text>
+            <Text style={styles.statLabel}>{t('profile.statOrganizing')}</Text>
           </View>
           <View style={styles.statCard}>
             <Text style={styles.statValue}>{stats.member}</Text>
-            <Text style={styles.statLabel}>Member of</Text>
+            <Text style={styles.statLabel}>{t('profile.statMemberOf')}</Text>
           </View>
           <View style={styles.statCard}>
             <Text style={styles.statValue}>{stats.completed}</Text>
-            <Text style={styles.statLabel}>Completed</Text>
+            <Text style={styles.statLabel}>{t('profile.statCompleted')}</Text>
           </View>
         </View>
 
-        <Text style={styles.sectionLabel}>SETTINGS</Text>
+        <Text style={styles.sectionLabel}>{t('profile.settingsLabel')}</Text>
         <View style={styles.menuCard}>
           {[
-            { icon: 'bell-outline', label: 'Notification settings' },
-            { icon: 'credit-card-outline', label: 'Payment methods' },
+            { icon: 'bell-outline', label: t('profile.notificationSettings') },
+            { icon: 'credit-card-outline', label: t('profile.paymentMethods') },
           ].map((item, i) => (
             <TouchableOpacity key={item.label} style={[styles.menuRow, i === 1 && { borderBottomWidth: 0 }]}>
               <MaterialCommunityIcons name={item.icon as any} size={20} color={colors.textSecondary} style={styles.menuIcon} />
@@ -94,9 +106,13 @@ export default function ProfileScreen() {
               <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textLight} />
             </TouchableOpacity>
           ))}
-          <TouchableOpacity style={[styles.menuRow, { borderBottomWidth: 0 }]} onPress={() => setLang(lang === 'en' ? 'ko' : 'en')}>
+          <TouchableOpacity style={[styles.menuRow, { borderBottomWidth: 0 }]} onPress={() => {
+            const next = lang === 'en' ? 'ko' : 'en'
+            setLang(next)
+            if (user) saveLanguage(user.uid, next).catch(() => {})
+          }}>
             <MaterialCommunityIcons name="web" size={20} color={colors.textSecondary} style={styles.menuIcon} />
-            <Text style={styles.menuLabel}>Language</Text>
+            <Text style={styles.menuLabel}>{t('profile.language')}</Text>
             <View style={styles.langToggle}>
               <Text style={[styles.langOption, lang === 'en' && styles.langOptionActive]}>EN</Text>
               <Text style={styles.langDivider}>·</Text>
@@ -105,12 +121,12 @@ export default function ProfileScreen() {
           </TouchableOpacity>
         </View>
 
-        <Text style={styles.sectionLabel}>SUPPORT</Text>
+        <Text style={styles.sectionLabel}>{t('profile.supportLabel')}</Text>
         <View style={styles.menuCard}>
           {[
-            { icon: 'help-circle-outline', label: 'FAQ' },
-            { icon: 'file-document-outline', label: 'Terms of service' },
-            { icon: 'lock-outline', label: 'Privacy policy' },
+            { icon: 'help-circle-outline', label: t('profile.faq') },
+            { icon: 'file-document-outline', label: t('profile.termsOfService') },
+            { icon: 'lock-outline', label: t('profile.privacyPolicy') },
           ].map((item, i) => (
             <TouchableOpacity key={item.label} style={[styles.menuRow, i === 2 && { borderBottomWidth: 0 }]}>
               <MaterialCommunityIcons name={item.icon as any} size={20} color={colors.textSecondary} style={styles.menuIcon} />
@@ -121,10 +137,10 @@ export default function ProfileScreen() {
         </View>
 
         <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.85}>
-          <Text style={styles.logoutText}>Log out</Text>
+          <Text style={styles.logoutText}>{t('profile.signOut')}</Text>
         </TouchableOpacity>
 
-        <Text style={styles.version}>MoniCircle v1.0.0</Text>
+        <Text style={styles.version}>{t('profile.version')}</Text>
       </ScrollView>
     </SafeAreaView>
   )
@@ -146,25 +162,25 @@ const styles = StyleSheet.create({
   avatarText: { fontSize: 20, fontWeight: '500', color: colors.primary },
   profileInfo: { flex: 1, gap: 3 },
   profileName: { fontSize: 16, fontWeight: '500', color: colors.text },
-  profilePhone: { fontSize: 13, color: colors.textSecondary },
-  profileEmail: { fontSize: 12, color: colors.textLight },
+  profilePhone: { fontSize: 14, color: colors.textSecondary },
+  profileEmail: { fontSize: 13, color: colors.textLight },
   statsRow: { flexDirection: 'row', gap: 10 },
   statCard: {
     flex: 1, backgroundColor: colors.surface, borderRadius: 10, padding: 12,
     alignItems: 'center', borderWidth: 0.5, borderColor: colors.border, gap: 4,
   },
   statValue: { fontSize: 20, fontWeight: '500', color: colors.primary },
-  statLabel: { fontSize: 11, color: colors.textSecondary },
-  sectionLabel: { fontSize: 11, fontWeight: '500', color: colors.textSecondary, letterSpacing: 0.5, marginBottom: -4 },
+  statLabel: { fontSize: 12, color: colors.textSecondary },
+  sectionLabel: { fontSize: 12, fontWeight: '500', color: colors.textSecondary, letterSpacing: 0.5, marginBottom: -4 },
   menuCard: { backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 16 },
   menuRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: 0.5, borderBottomColor: colors.borderLight },
   menuIcon: { width: 24 },
-  menuLabel: { flex: 1, fontSize: 14, color: colors.text },
+  menuLabel: { flex: 1, fontSize: 15, color: colors.text },
   langToggle: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  langOption: { fontSize: 13, color: colors.textLight, fontWeight: '500' },
+  langOption: { fontSize: 14, color: colors.textLight, fontWeight: '500' },
   langOptionActive: { color: colors.primary },
-  langDivider: { fontSize: 13, color: colors.textLight },
+  langDivider: { fontSize: 14, color: colors.textLight },
   logoutBtn: { backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border, borderRadius: 12, padding: 14, alignItems: 'center' },
-  logoutText: { fontSize: 14, color: colors.danger },
-  version: { fontSize: 12, color: colors.textLight, textAlign: 'center' },
+  logoutText: { fontSize: 15, color: colors.danger },
+  version: { fontSize: 13, color: colors.textLight, textAlign: 'center' },
 })

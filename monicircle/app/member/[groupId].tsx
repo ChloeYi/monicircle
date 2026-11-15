@@ -1,27 +1,26 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
   ScrollView,
   Alert,
   ActivityIndicator,
+  Platform,
 } from 'react-native'
+import { Text } from '../../components/AppText'
+import { t } from '@/i18n'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import * as ImagePicker from 'expo-image-picker'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '../../constants/colors'
+import { FEATURES } from '../../constants/features'
 import { useAuth } from '@/context/auth'
+import { recordPositiveAction } from '@/lib/reviewPrompt'
+import { getGroup, getActiveRound } from '@/firebase/groups'
 import { uploadProof, getMyProofForRound, type PaymentProof } from '@/firebase/proofs'
 
-const MOCK_GROUP = {
-  roundNumber: 4,
-  amount: 500000,
-  recipient: '정혜원',
-  method: 'Kakao Pay',
-}
 
 export default function MemberViewScreen() {
   const router = useRouter()
@@ -31,6 +30,22 @@ export default function MemberViewScreen() {
 
   const [proof, setProof] = useState<PaymentProof | null>(null)
   const [uploading, setUploading] = useState(false)
+  // The round, amount and recipient a proof is filed against must come from
+  // the circle itself. They used to be hardcoded, so every proof was recorded
+  // against round 4 with a recipient who does not exist.
+  const [group, setGroup] = useState<any>(null)
+  const [round, setRound] = useState<any>(null)
+
+  useEffect(() => {
+    if (!groupId) return
+    getGroup(groupId).then(setGroup).catch(() => setGroup(null))
+    getActiveRound(groupId).then(setRound).catch(() => setRound(null))
+  }, [groupId])
+
+  useEffect(() => {
+    if (!user || !groupId || !round) return
+    getMyProofForRound(groupId, round.roundNumber, user.uid).then(setProof).catch(() => {})
+  }, [user, groupId, round])
 
   const handleUpload = async (source: 'camera' | 'gallery') => {
     const permission = source === 'camera'
@@ -38,7 +53,7 @@ export default function MemberViewScreen() {
       : await ImagePicker.requestMediaLibraryPermissionsAsync()
 
     if (!permission.granted) {
-      Alert.alert('Permission needed', `Please allow ${source} access in Settings.`)
+      Alert.alert(t('payment.permissionNeeded'), t('payment.permissionBody', { source }))
       return
     }
 
@@ -47,32 +62,39 @@ export default function MemberViewScreen() {
       : await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 1 })
 
     if (result.canceled || !result.assets[0]) return
-    if (!user || !groupId) return
+    if (!user || !groupId || !round) return
 
     setUploading(true)
     try {
       await uploadProof({
         groupId,
-        roundNumber: MOCK_GROUP.roundNumber,
+        roundNumber: round.roundNumber,
         userId: user.uid,
         userName: user.displayName ?? 'Unknown',
         userInitials: (user.displayName ?? 'U').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2),
-        method: MOCK_GROUP.method,
-        amount: MOCK_GROUP.amount,
-        recipient: MOCK_GROUP.recipient,
+        method: group?.paymentMethod ?? '',
+        amount: round.amount ?? group?.contributionAmount ?? 0,
+        recipient: round.recipientName ?? '',
         imageUri: result.assets[0].uri,
       })
-      const saved = await getMyProofForRound(groupId, MOCK_GROUP.roundNumber, user.uid)
+      const saved = await getMyProofForRound(groupId, round.roundNumber, user.uid)
       setProof(saved)
+      recordPositiveAction()
     } catch (e: any) {
-      Alert.alert('Upload failed', e.message)
+      Alert.alert(t('payment.uploadFailed'), e.message)
     } finally {
       setUploading(false)
     }
   }
 
   const promptUpload = () => {
-    Alert.alert('Upload proof', 'Take a photo or choose from gallery', [
+    // React Native Web has no working multi-button Alert (taps do nothing) and no
+    // camera capture — go straight to the file picker on web.
+    if (Platform.OS === 'web') {
+      handleUpload('gallery')
+      return
+    }
+    Alert.alert(t('payment.uploadPrompt'), t('payment.uploadPromptBody'), [
       { text: 'Camera', onPress: () => handleUpload('camera') },
       { text: 'Gallery', onPress: () => handleUpload('gallery') },
       { text: 'Cancel', style: 'cancel' },
@@ -92,57 +114,27 @@ export default function MemberViewScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
 
-        <View style={styles.myStatusCard}>
-          <Text style={styles.myStatusLabel}>Your payout</Text>
-          <Text style={styles.myStatusAmount}>₩4,000,000</Text>
-          <Text style={styles.myStatusDate}>Turn #5 · July 4, 2025</Text>
-          <View style={styles.progressBar}>
-            <View style={[styles.progressFill, { width: '50%' }]} />
-          </View>
-          <Text style={styles.myStatusSub}>4 rounds to go</Text>
-        </View>
+        {/* The payout summary, the "send payment to" card and the savings
+            comparison that used to sit here were hardcoded sample values --
+            including a recipient name and a Kakao Pay phone number a user
+            could actually have transferred money to. They are removed until
+            this screen reads the member's real round data. */}
 
-        <View style={styles.statsRow}>
-          <View style={styles.statCard}>
-            <Text style={styles.statLabel}>Paid so far</Text>
-            <Text style={[styles.statValue, { color: colors.primary }]}>₩2,000,000</Text>
-          </View>
-          <View style={styles.statCard}>
-            <Text style={styles.statLabel}>Still to pay</Text>
-            <Text style={styles.statValue}>₩2,000,000</Text>
-          </View>
-        </View>
-
-        <Text style={styles.sectionLabel}>THIS MONTH — SEND PAYMENT TO</Text>
-        <View style={styles.sendToCard}>
-          <View style={[styles.avatar, { backgroundColor: colors.primaryBg }]}>
-            <Text style={[styles.avatarText, { color: colors.primary }]}>JH</Text>
-          </View>
-          <View style={styles.sendToInfo}>
-            <Text style={styles.sendToName}>정혜원</Text>
-            <Text style={styles.sendToMeta}>Recipient · Turn #4</Text>
-            <Text style={styles.sendToMethod}>Kakao Pay · 010-5523-7890</Text>
-          </View>
-          <View style={[styles.badge, styles.badgeSuccess]}>
-            <Text style={[styles.badgeText, { color: colors.successText }]}>This month</Text>
-          </View>
-        </View>
-
-        <Text style={styles.sectionLabel}>YOUR PAYMENT THIS ROUND</Text>
+        <Text style={styles.sectionLabel}>{t('payment.yourPaymentThisRound')}</Text>
         {uploading ? (
           <View style={styles.uploadBox}>
             <ActivityIndicator color={colors.primary} />
-            <Text style={styles.uploadTitle}>Uploading...</Text>
-            <Text style={styles.uploadSub}>Compressing and sending your proof</Text>
+            <Text style={styles.uploadTitle}>{t('payment.uploading')}</Text>
+            <Text style={styles.uploadSub}>{t('payment.uploadingSub')}</Text>
           </View>
         ) : proof ? (
           <View style={styles.paymentCard}>
             <MaterialCommunityIcons name="check-circle-outline" size={20} color={colors.successText} />
             <View style={styles.paymentInfo}>
-              <Text style={styles.paymentName}>Proof submitted</Text>
+              <Text style={styles.paymentName}>{t('payment.proofSubmitted')}</Text>
               <Text style={styles.paymentMeta}>
-                {proof.status === 'pending' ? 'Waiting for organizer approval' :
-                 proof.status === 'approved' ? 'Approved ✓' : 'Rejected — please resubmit'}
+                {proof.status === 'pending' ? t('payment.waitingApproval') :
+                 proof.status === 'approved' ? t('payment.approvedMark') : t('payment.rejectedResubmit')}
               </Text>
             </View>
             <View style={[styles.badge,
@@ -153,39 +145,33 @@ export default function MemberViewScreen() {
                 color: proof.status === 'pending' ? colors.warningText :
                        proof.status === 'approved' ? colors.successText : colors.dangerText
               }]}>
-                {proof.status === 'pending' ? 'Pending' : proof.status === 'approved' ? 'Approved' : 'Rejected'}
+                {proof.status === 'pending' ? t('payment.badgePending')
+                  : proof.status === 'approved' ? t('payment.badgeApproved') : t('payment.badgeRejected')}
               </Text>
             </View>
+          </View>
+        ) : !round ? (
+          <View style={styles.uploadBox}>
+            <MaterialCommunityIcons name="clock-outline" size={20} color={colors.textLight} />
+            <Text style={styles.uploadTitle}>{t('payment.noActiveRound')}</Text>
+            <Text style={styles.uploadSub}>{t('payment.noActiveRoundBody')}</Text>
           </View>
         ) : (
           <TouchableOpacity style={styles.uploadBox} onPress={promptUpload} activeOpacity={0.85}>
             <MaterialCommunityIcons name="upload-outline" size={20} color={colors.primary} />
-            <Text style={styles.uploadTitle}>Upload payment proof</Text>
-            <Text style={styles.uploadSub}>Screenshot or photo of transfer</Text>
+            <Text style={styles.uploadTitle}>{t('payment.uploadTitle')}</Text>
+            <Text style={styles.uploadSub}>{t('payment.uploadSub')}</Text>
           </TouchableOpacity>
         )}
-
-        <Text style={styles.sectionLabel}>SAVINGS COMPARISON</Text>
-        <View style={styles.compCard}>
-          <View style={styles.compRow}>
-            <Text style={styles.compLabel}>Saving alone</Text>
-            <Text style={styles.compValue}>Month 8</Text>
-          </View>
-          <View style={styles.compDivider} />
-          <View style={styles.compRow}>
-            <Text style={[styles.compLabel, { color: colors.primary }]}>With circle (turn #5)</Text>
-            <Text style={[styles.compValue, { color: colors.primary }]}>Month 5 — 3 months faster</Text>
-          </View>
-        </View>
 
       </ScrollView>
 
       <View style={styles.tabBar}>
         {[
-          { id: 'status', label: 'My status', icon: 'view-dashboard-outline' },
-          { id: 'proof', label: 'Pay proof', icon: 'upload-outline' },
-          { id: 'spending', label: 'Spending', icon: 'receipt-outline' },
-          { id: 'schedule', label: 'Schedule', icon: 'calendar-outline' },
+          { id: 'status', label: t('payment.tabMyStatus'), icon: 'view-dashboard-outline' },
+          { id: 'proof', label: t('payment.tabProof'), icon: 'upload-outline' },
+          ...(FEATURES.sharedFund ? [{ id: 'spending', label: t('payment.tabSpending'), icon: 'receipt-outline' }] : []),
+          { id: 'schedule', label: t('payment.tabSchedule'), icon: 'calendar-outline' },
         ].map((tab) => (
           <TouchableOpacity key={tab.id} style={styles.tabBtn}>
             <MaterialCommunityIcons
@@ -216,7 +202,7 @@ const styles = StyleSheet.create({
   },
   topbarCenter: { flex: 1, alignItems: 'center' },
   topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-  topbarSub: { fontSize: 11, color: colors.textSecondary, marginTop: 1 },
+  topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
   scroll: { padding: 16, gap: 12, paddingBottom: 32 },
   myStatusCard: {
     backgroundColor: colors.primary,
@@ -224,9 +210,9 @@ const styles = StyleSheet.create({
     padding: 16,
     alignItems: 'center',
   },
-  myStatusLabel: { fontSize: 11, color: colors.primaryLighter, marginBottom: 4 },
-  myStatusAmount: { fontSize: 28, fontWeight: '500', color: '#fff' },
-  myStatusDate: { fontSize: 12, color: colors.primaryLighter, marginTop: 4 },
+  myStatusLabel: { fontSize: 12, color: colors.primaryLighter, marginBottom: 4 },
+  myStatusAmount: { fontSize: 28, fontWeight: '500', color: colors.onPrimary },
+  myStatusDate: { fontSize: 13, color: colors.primaryLighter, marginTop: 4 },
   progressBar: {
     width: '100%',
     height: 4,
@@ -235,8 +221,8 @@ const styles = StyleSheet.create({
     marginTop: 12,
     overflow: 'hidden',
   },
-  progressFill: { height: '100%', backgroundColor: '#fff', borderRadius: 2 },
-  myStatusSub: { fontSize: 11, color: colors.primaryLighter, marginTop: 6 },
+  progressFill: { height: '100%', backgroundColor: colors.onPrimary, borderRadius: 2 },
+  myStatusSub: { fontSize: 12, color: colors.primaryLighter, marginTop: 6 },
   statsRow: { flexDirection: 'row', gap: 10 },
   statCard: {
     flex: 1,
@@ -247,10 +233,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     gap: 4,
   },
-  statLabel: { fontSize: 11, color: colors.textSecondary },
+  statLabel: { fontSize: 12, color: colors.textSecondary },
   statValue: { fontSize: 16, fontWeight: '500', color: colors.text },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
     color: colors.textSecondary,
     letterSpacing: 0.5,
@@ -274,16 +260,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexShrink: 0,
   },
-  avatarText: { fontSize: 11, fontWeight: '500' },
+  avatarText: { fontSize: 12, fontWeight: '500' },
   sendToInfo: { flex: 1, gap: 2 },
-  sendToName: { fontSize: 14, fontWeight: '500', color: colors.successText },
-  sendToMeta: { fontSize: 11, color: colors.primary },
-  sendToMethod: { fontSize: 12, fontWeight: '500', color: colors.successText },
+  sendToName: { fontSize: 15, fontWeight: '500', color: colors.successText },
+  sendToMeta: { fontSize: 12, color: colors.primary },
+  sendToMethod: { fontSize: 13, fontWeight: '500', color: colors.successText },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
   badgeSuccess: { backgroundColor: colors.successBg },
   badgeWarn: { backgroundColor: colors.warningBg },
   badgeDanger: { backgroundColor: colors.dangerBg },
-  badgeText: { fontSize: 11, fontWeight: '500' },
+  badgeText: { fontSize: 12, fontWeight: '500' },
   paymentCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -295,8 +281,8 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   paymentInfo: { flex: 1 },
-  paymentName: { fontSize: 13, fontWeight: '500', color: colors.text },
-  paymentMeta: { fontSize: 11, color: colors.textSecondary },
+  paymentName: { fontSize: 14, fontWeight: '500', color: colors.text },
+  paymentMeta: { fontSize: 12, color: colors.textSecondary },
   uploadBox: {
     borderWidth: 1,
     borderColor: colors.border,
@@ -307,8 +293,8 @@ const styles = StyleSheet.create({
     gap: 6,
     backgroundColor: colors.surface,
   },
-  uploadTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
-  uploadSub: { fontSize: 12, color: colors.textSecondary },
+  uploadTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
+  uploadSub: { fontSize: 13, color: colors.textSecondary },
   compCard: {
     backgroundColor: colors.surface,
     borderWidth: 0.5,
@@ -318,8 +304,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   compRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  compLabel: { fontSize: 13, color: colors.textSecondary },
-  compValue: { fontSize: 13, fontWeight: '500', color: colors.text },
+  compLabel: { fontSize: 14, color: colors.textSecondary },
+  compValue: { fontSize: 14, fontWeight: '500', color: colors.text },
   compDivider: { height: 0.5, backgroundColor: colors.border },
   tabBar: {
     flexDirection: 'row',
@@ -328,6 +314,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   tabBtn: { flex: 1, alignItems: 'center', paddingVertical: 8, gap: 2 },
-  tabLabel: { fontSize: 10, color: colors.textLight },
+  tabLabel: { fontSize: 12, color: colors.textLight },
   tabLabelActive: { color: colors.primary },
 })

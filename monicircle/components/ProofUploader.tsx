@@ -2,12 +2,12 @@ import { useState } from 'react';
 import {
   StyleSheet,
   View,
-  Text,
   TouchableOpacity,
   Image,
   ActivityIndicator,
   Alert,
-} from 'react-native';
+} from 'react-native'
+import { Text } from './AppText';
 import * as ImagePicker from 'expo-image-picker';
 import { submitPaymentProof } from '@/firebase/payments';
 import { colors } from '@/constants/colors';

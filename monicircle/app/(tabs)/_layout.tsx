@@ -18,8 +18,10 @@ export default function TabLayout() {
           height: Platform.OS === 'ios' ? 84 : 64,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '500',
+          fontSize: 12,
+          // React Navigation renders these labels itself, outside the
+          // components/AppText wrapper, so the family is named directly.
+          fontFamily: 'Pretendard-Medium',
           marginBottom: Platform.OS === 'android' ? 4 : 0,
         },
       }}

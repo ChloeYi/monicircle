@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
 import 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/context/auth';
@@ -27,13 +28,22 @@ export default function RootLayout() {
 
 function RootNavigator() {
   const { state } = useAuth();
+  // Each weight is its own family: Android will not synthesise a bold face
+  // for a custom font, so components/AppText maps fontWeight to these names.
+  const [fontsLoaded] = useFonts({
+    'Pretendard-Regular': require('../assets/fonts/Pretendard-Regular.otf'),
+    'Pretendard-Medium': require('../assets/fonts/Pretendard-Medium.otf'),
+    'Pretendard-SemiBold': require('../assets/fonts/Pretendard-SemiBold.otf'),
+    'Pretendard-Bold': require('../assets/fonts/Pretendard-Bold.otf'),
+  });
+
   useEffect(() => {
-    if (state.status !== 'loading') {
+    if (state.status !== 'loading' && fontsLoaded) {
       SplashScreen.hideAsync();
     }
-  }, [state.status]);
+  }, [state.status, fontsLoaded]);
 
-  if (state.status === 'loading') return null;
+  if (state.status === 'loading' || !fontsLoaded) return null;
 
   const isAuthed = state.status === 'authenticated';
 

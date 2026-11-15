@@ -1,5 +1,13 @@
 import { useEffect, useState, useCallback } from 'react'
-import { View, Text, StyleSheet, TouchableOpacity, Modal, Dimensions } from 'react-native'
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+  Dimensions,
+} from 'react-native'
+import { Text } from './AppText'
+import { t } from '@/i18n'
 import Svg, { Defs, Mask, Rect as SvgRect } from 'react-native-svg'
 import { useTour } from '@/context/tour'
 import { colors } from '@/constants/colors'
@@ -71,7 +79,7 @@ export default function TourOverlay() {
           <View style={styles.stepRow}>
             <Text style={styles.stepCount}>{currentStep + 1} / {steps.length}</Text>
             <TouchableOpacity onPress={skipTour}>
-              <Text style={styles.skipText}>Skip tour</Text>
+              <Text style={styles.skipText}>{t('common.skipTour')}</Text>
             </TouchableOpacity>
           </View>
           <Text style={styles.title}>{step?.title}</Text>
@@ -104,10 +112,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 2,
   },
-  stepCount: { fontSize: 11, color: colors.textLight, fontWeight: '500' },
-  skipText: { fontSize: 11, color: colors.textSecondary },
+  stepCount: { fontSize: 12, color: colors.textLight, fontWeight: '500' },
+  skipText: { fontSize: 12, color: colors.textSecondary },
   title: { fontSize: 15, fontWeight: '600', color: colors.text },
-  body: { fontSize: 13, color: colors.textSecondary, lineHeight: 18 },
+  body: { fontSize: 14, color: colors.textSecondary, lineHeight: 18 },
   nextBtn: {
     backgroundColor: colors.primary,
     borderRadius: 10,
@@ -115,5 +123,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 4,
   },
-  nextBtnText: { fontSize: 13, fontWeight: '600', color: '#fff' },
+  nextBtnText: { fontSize: 14, fontWeight: '600', color: colors.onPrimary },
 })

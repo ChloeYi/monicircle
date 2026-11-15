@@ -1,5 +1,22 @@
-import { View, Text, StyleSheet } from 'react-native'
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Platform,
+} from 'react-native'
+import { Text } from './AppText'
+import { t } from '@/i18n'
+import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '@/constants/colors'
+
+// On web the app is served under /app while the marketing landing page lives at
+// the site root, so "exit" returns to the landing page. Native builds have no
+// landing page, so the button is web-only.
+function exitToLanding() {
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    window.location.href = '/'
+  }
+}
 
 export default function BrandHeader({ right }: { right?: React.ReactNode }) {
   return (
@@ -19,9 +36,21 @@ export default function BrandHeader({ right }: { right?: React.ReactNode }) {
             )
           })}
         </View>
-        <Text style={styles.title}>MoniCircle</Text>
+        <Text style={styles.title}>{t('app.name')}</Text>
       </View>
-      {right && <View>{right}</View>}
+      <View style={styles.right}>
+        {right}
+        {Platform.OS === 'web' && (
+          <TouchableOpacity
+            onPress={exitToLanding}
+            style={styles.exitBtn}
+            accessibilityRole="button"
+            accessibilityLabel="나가기"
+          >
+            <MaterialCommunityIcons name="close" size={22} color={colors.text} />
+          </TouchableOpacity>
+        )}
+      </View>
     </View>
   )
 }
@@ -42,6 +71,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
+  right: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  exitBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   logoBox: {
     width: 28,
     height: 28,
@@ -55,7 +96,7 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     borderWidth: 2,
-    borderColor: '#fff',
+    borderColor: colors.onPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -63,14 +104,14 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: '#fff',
+    backgroundColor: colors.onPrimary,
   },
   logoDot: {
     position: 'absolute',
     width: 3,
     height: 3,
     borderRadius: 2,
-    backgroundColor: 'rgba(255,255,255,0.7)',
+    backgroundColor: colors.onPrimary,
   },
   title: {
     fontSize: 17,

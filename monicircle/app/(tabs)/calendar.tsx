@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import {
   StyleSheet,
   View,
-  Text,
   FlatList,
   TouchableOpacity,
   SafeAreaView,
   Alert,
-} from 'react-native';
+} from 'react-native'
+import { Text } from '../../components/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ExpoCalendar from 'expo-calendar';
 import { useAuth } from '@/context/auth';

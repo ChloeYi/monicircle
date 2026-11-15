@@ -2,6 +2,7 @@ import { doc, updateDoc } from 'firebase/firestore';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 import { db } from './config';
+import i18n from '@/i18n';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -27,5 +28,11 @@ export async function registerPushToken(userId: string): Promise<void> {
   const tokenData = await Notifications.getExpoPushTokenAsync();
   await updateDoc(doc(db, 'users', userId), {
     expoPushToken: tokenData.data,
+    language: i18n.locale?.startsWith('ko') ? 'ko' : 'en',
   });
+}
+
+/** Keep the push-notification language in sync with the app language toggle. */
+export async function saveLanguage(userId: string, language: 'ko' | 'en'): Promise<void> {
+  await updateDoc(doc(db, 'users', userId), { language });
 }

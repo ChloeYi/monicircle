@@ -33,6 +33,15 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ── Members, across every group (collection-group query) ────────────────
+    // getUserGroups() runs collectionGroup(db, 'members'). Collection-group
+    // queries are NOT covered by the nested match /groups/{id}/members block
+    // below, so without this rule the query is denied and the home list
+    // silently renders empty. A user may only match their own membership rows.
+    match /{path=**}/members/{memberId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
     // ── Groups ───────────────────────────────────────────────────────────────
     match /groups/{groupId} {
       allow read: if isSignedIn() && (

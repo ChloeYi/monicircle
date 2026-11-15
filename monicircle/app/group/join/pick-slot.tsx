@@ -1,13 +1,13 @@
 import React, { useState } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
   ScrollView,
   Alert,
 } from 'react-native'
+import { Text } from '../../../components/AppText'
 import { useRouter } from 'expo-router'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '@/constants/colors'
@@ -88,7 +88,7 @@ export default function PickSlotScreen() {
                   <Text style={[
                     styles.turnBadgeText,
                     isTaken && { color: colors.textLight },
-                    isMyRequest && { color: '#fff' },
+                    isMyRequest && { color: colors.onPrimary },
                   ]}>
                     {slot.turn}
                   </Text>
@@ -155,16 +155,16 @@ const styles = StyleSheet.create({
   },
   topbarCenter: { flex: 1, alignItems: 'center' },
   topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-  topbarSub: { fontSize: 11, color: colors.textSecondary, marginTop: 1 },
+  topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
   scroll: { padding: 16, gap: 12, paddingBottom: 32 },
   infoBox: {
     backgroundColor: colors.infoBg,
     borderRadius: 10,
     padding: 12,
   },
-  infoText: { fontSize: 13, color: colors.infoText, lineHeight: 18 },
+  infoText: { fontSize: 14, color: colors.infoText, lineHeight: 18 },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
     color: colors.textSecondary,
     letterSpacing: 0.5,
@@ -203,15 +203,15 @@ const styles = StyleSheet.create({
   },
   turnBadgeTaken: { backgroundColor: colors.borderLight },
   turnBadgeMine: { backgroundColor: colors.primary },
-  turnBadgeText: { fontSize: 11, fontWeight: '500', color: colors.textSecondary },
+  turnBadgeText: { fontSize: 12, fontWeight: '500', color: colors.textSecondary },
   slotInfo: { flex: 1 },
-  slotTitle: { fontSize: 13, fontWeight: '500', color: colors.text },
-  slotLabel: { fontSize: 11, color: colors.textSecondary, marginTop: 2 },
+  slotTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
+  slotLabel: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
   badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20 },
   badgeSuccess: { backgroundColor: colors.successBg },
   badgeInfo: { backgroundColor: colors.infoBg },
   badgeGray: { backgroundColor: colors.grayBg },
-  badgeText: { fontSize: 11, fontWeight: '500' },
+  badgeText: { fontSize: 12, fontWeight: '500' },
   waitingBox: {
     backgroundColor: colors.surface,
     borderRadius: 10,
@@ -219,5 +219,5 @@ const styles = StyleSheet.create({
     borderWidth: 0.5,
     borderColor: colors.border,
   },
-  waitingText: { fontSize: 12, color: colors.textSecondary, lineHeight: 18, textAlign: 'center' },
+  waitingText: { fontSize: 13, color: colors.textSecondary, lineHeight: 18, textAlign: 'center' },
 })

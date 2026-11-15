@@ -1,18 +1,28 @@
 import { useEffect, useState } from 'react';
 import {
-  StyleSheet, View, Text, FlatList, SafeAreaView,
-  TouchableOpacity, ActivityIndicator, Alert,
-} from 'react-native';
+  StyleSheet,
+  View,
+  FlatList,
+  SafeAreaView,
+  TouchableOpacity,
+  ActivityIndicator,
+  Alert,
+  Platform,
+} from 'react-native'
+import { Text } from '../../../components/AppText';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
 import { useAuth } from '@/context/auth';
 import {
   getGroupMembers, getUserProfile, subscribeGroup,
   approveMemberJoin, rejectMemberJoin, assignTurnNumbers, startGroup,
 } from '@/firebase/groups';
 import { colors } from '@/constants/colors';
+import OrderEditor from '@/components/OrderEditor';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
-import { t } from '@/i18n';
+import { t } from '@/i18n'
+import { confirmAction, notify } from '@/lib/confirm';
 
 export default function MembersScreen() {
   const { id: groupId } = useLocalSearchParams<{ id: string }>();
@@ -21,9 +31,29 @@ export default function MembersScreen() {
   const [group, setGroup] = useState<any>(null);
   const [members, setMembers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [copied, setCopied] = useState(false);
+  const [orderOpen, setOrderOpen] = useState(false);
+  const [savingOrder, setSavingOrder] = useState(false);
 
   const currentUser = state.status === 'authenticated' ? state.user : null;
   const isGyeju = group?.gyejuId === currentUser?.uid;
+
+  // Invite links point to the public join route. On web we reuse the current
+  // origin (the app is served under /app); native builds fall back to prod.
+  const inviteUrl =
+    Platform.OS === 'web' && typeof window !== 'undefined'
+      ? `${window.location.origin}/app/group/join/${groupId}`
+      : `https://monicircle.web.app/app/group/join/${groupId}`;
+
+  async function handleCopyInvite() {
+    try {
+      await Clipboard.setStringAsync(inviteUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      Alert.alert('복사 실패', inviteUrl);
+    }
+  }
 
   async function loadMembers() {
     if (!groupId) return;
@@ -51,13 +81,15 @@ export default function MembersScreen() {
   }
 
   async function handleReject(memberId: string) {
-    Alert.alert('참여 거절', '이 요청을 거절하시겠습니까?', [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: '거절', style: 'destructive', onPress: async () => {
+    confirmAction(
+      t('group.rejectJoinTitle'),
+      t('group.rejectJoinBody'),
+      async () => {
         await rejectMemberJoin(groupId!, memberId);
         await loadMembers();
-      }},
-    ]);
+      },
+      { confirmLabel: t('group.rejectAction'), destructive: true },
+    );
   }
 
   async function handleShuffleTurns() {
@@ -69,25 +101,39 @@ export default function MembersScreen() {
     await loadMembers();
   }
 
+  async function handleSaveOrder(assignments: { memberId: string; turnNumber: number }[]) {
+    setSavingOrder(true);
+    try {
+      await assignTurnNumbers(groupId!, assignments);
+      await loadMembers();
+      setOrderOpen(false);
+    } catch (e: any) {
+      Alert.alert(t('common.error'), e.message);
+    } finally {
+      setSavingOrder(false);
+    }
+  }
+
   async function handleStartGroup() {
     const approvedMembers = members.filter((m) => m.status === 'approved');
     const allHaveTurns = approvedMembers.every((m) => m.turnNumber != null);
     if (!allHaveTurns) {
-      Alert.alert('순번 필요', '모든 멤버의 순번을 지정한 후 시작할 수 있습니다. 자동 배정을 사용하세요.');
+      notify(t('group.turnsNeededTitle'), t('group.turnsNeededBody'));
       return;
     }
-    Alert.alert('계 시작', `${approvedMembers.length}명의 멤버로 계를 시작합니다. 계속하시겠습니까?`, [
-      { text: t('common.cancel'), style: 'cancel' },
-      { text: '시작', onPress: async () => {
+    confirmAction(
+      t('group.startTitle'),
+      t('group.startBody', { n: approvedMembers.length }),
+      async () => {
         try {
           await startGroup(groupId!);
-          Alert.alert('완료', '계가 시작되었습니다!');
-          router.back();
+          notify(t('group.startedTitle'), t('group.startedBody'), () => router.back());
         } catch (e: any) {
-          Alert.alert(t('common.error'), e.message);
+          notify(t('common.error'), e.message);
         }
-      }},
-    ]);
+      },
+      { confirmLabel: t('group.startAction') },
+    );
   }
 
   const STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
@@ -121,14 +167,30 @@ export default function MembersScreen() {
         data={[...pending, ...approved]}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.list}
+        ListHeaderComponent={isGyeju ? (
+          <TouchableOpacity style={styles.inviteBtn} onPress={handleCopyInvite} activeOpacity={0.8}>
+            <MaterialCommunityIcons
+              name={copied ? 'check' : 'link-variant'}
+              size={18}
+              color={copied ? colors.successText : colors.primary}
+            />
+            <Text style={[styles.inviteBtnText, copied && { color: colors.successText }]}>
+              {copied ? '초대 링크 복사됨!' : '초대 링크 복사'}
+            </Text>
+          </TouchableOpacity>
+        ) : null}
         ListFooterComponent={isGyeju && group?.status === 'forming' ? (
           <View style={styles.footer}>
+            <TouchableOpacity style={styles.shuffleBtn} onPress={() => setOrderOpen(true)}>
+              <MaterialCommunityIcons name="format-list-numbered" size={16} color={colors.primary} />
+              <Text style={styles.shuffleBtnText}>순번 직접 정하기</Text>
+            </TouchableOpacity>
             <TouchableOpacity style={styles.shuffleBtn} onPress={handleShuffleTurns}>
               <MaterialCommunityIcons name="shuffle-variant" size={16} color={colors.primary} />
               <Text style={styles.shuffleBtnText}>순번 자동 배정</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.startBtn} onPress={handleStartGroup}>
-              <MaterialCommunityIcons name="play-circle-outline" size={18} color="#fff" />
+              <MaterialCommunityIcons name="play-circle-outline" size={18} color={colors.onPrimary} />
               <Text style={styles.startBtnText}>계 시작하기</Text>
             </TouchableOpacity>
           </View>
@@ -166,6 +228,13 @@ export default function MembersScreen() {
           );
         }}
       />
+      <OrderEditor
+        visible={orderOpen}
+        members={approved}
+        saving={savingOrder}
+        onClose={() => setOrderOpen(false)}
+        onSave={handleSaveOrder}
+      />
     </SafeAreaView>
   );
 }
@@ -199,9 +268,9 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
   actions: { flexDirection: 'row', gap: spacing.xs },
   approveBtn: { backgroundColor: colors.primary, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 4 },
-  approveBtnText: { fontSize: 11, color: colors.surface, fontWeight: fontWeight.semibold },
+  approveBtnText: { fontSize: 12, color: colors.surface, fontWeight: fontWeight.semibold },
   rejectBtn: { backgroundColor: colors.danger + '15', borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 4, borderWidth: 1, borderColor: colors.danger + '40' },
-  rejectBtnText: { fontSize: 11, color: colors.danger, fontWeight: fontWeight.semibold },
+  rejectBtnText: { fontSize: 12, color: colors.danger, fontWeight: fontWeight.semibold },
   footer: { gap: spacing.sm, marginTop: spacing.lg },
   shuffleBtn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
@@ -213,5 +282,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
     backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md,
   },
-  startBtnText: { fontSize: fontSize.sm, color: '#fff', fontWeight: fontWeight.semibold },
+  startBtnText: { fontSize: fontSize.sm, color: colors.onPrimary, fontWeight: fontWeight.semibold },
+  inviteBtn: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
+    backgroundColor: colors.primaryBg, borderRadius: radius.md,
+    paddingVertical: spacing.md, borderWidth: 1, borderColor: colors.primaryLighter,
+    marginBottom: spacing.sm,
+  },
+  inviteBtnText: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
 });

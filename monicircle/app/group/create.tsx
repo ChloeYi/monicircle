@@ -1,24 +1,28 @@
 import React, { useState } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
   ScrollView,
-  TextInput,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
   Alert,
 } from 'react-native'
+import { Text, TextInput } from '../../components/AppText'
 import { useRouter } from 'expo-router'
 import { useAuth } from '@/context/auth'
 import { createGroup } from '@/firebase/groups'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
+import * as Clipboard from 'expo-clipboard'
 import { colors } from '../../constants/colors'
+import DatePickerField from '../../components/DatePickerField'
+import Stepper from '../../components/Stepper'
+import { FEATURES } from '../../constants/features'
+import { t } from '@/i18n'
 
-const CATEGORIES = [
+const ALL_CATEGORIES = [
   { id: 'friends', label: 'Friends', icon: 'account-group-outline' },
   { id: 'family', label: 'Family', icon: 'home-heart-outline' },
   { id: 'neighbor', label: 'Neighbor', icon: 'home-city-outline' },
@@ -27,6 +31,7 @@ const CATEGORIES = [
   { id: 'study', label: 'Study', icon: 'book-outline' },
   { id: 'other', label: 'Other', icon: 'circle-outline' },
 ]
+const CATEGORIES = ALL_CATEGORIES.filter((c) => FEATURES.neighborCategory || c.id !== 'neighbor')
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
@@ -35,6 +40,25 @@ export default function CreateGroupScreen() {
   const { state } = useAuth()
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
+  const [createdId, setCreatedId] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  const inviteUrl = createdId
+    ? (Platform.OS === 'web' && typeof window !== 'undefined'
+        ? `${window.location.origin}/app/group/join/${createdId}`
+        : `https://monicircle.web.app/app/group/join/${createdId}`)
+    : ''
+
+  async function handleCopyInvite() {
+    if (!inviteUrl) return
+    try {
+      await Clipboard.setStringAsync(inviteUrl)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      Alert.alert(t('create.copyFailed'), inviteUrl)
+    }
+  }
   const [form, setForm] = useState({
     title: '',
     category: 'friends',
@@ -76,9 +100,11 @@ export default function CreateGroupScreen() {
         totalMembers: parseInt(form.totalMembers) || 2,
         sharedFundAmount: parseInt(form.sharedFund) || 0,
       })
-      router.replace(`/group/${groupId}`)
+      // Stay on this screen and reveal the invite link so the organizer can
+      // copy it right away; they move on via the "모임으로 이동" button.
+      setCreatedId(groupId)
     } catch (e: any) {
-      Alert.alert('Error', e.message)
+      Alert.alert(t('common.error'), e.message)
     } finally {
       setLoading(false)
     }
@@ -95,8 +121,8 @@ export default function CreateGroupScreen() {
           />
         </TouchableOpacity>
         <View style={styles.topbarCenter}>
-          <Text style={styles.topbarTitle}>Create new circle</Text>
-          <Text style={styles.topbarSub}>Step {step} of 3</Text>
+          <Text style={styles.topbarTitle}>{t('create.title')}</Text>
+          <Text style={styles.topbarSub}>{t('create.stepOf', { step })}</Text>
         </View>
         <View style={{ width: 32 }} />
       </View>
@@ -113,10 +139,10 @@ export default function CreateGroupScreen() {
           {step === 1 && (
             <>
               <View style={styles.fieldWrap}>
-                <Text style={styles.label}>Circle name</Text>
+                <Text style={styles.label}>{t('create.groupName')}</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="e.g. Friends travel fund"
+                  placeholder={t('create.groupNamePlaceholder')}
                   placeholderTextColor={colors.textLight}
                   value={form.title}
                   onChangeText={(v) => update('title', v)}
@@ -124,7 +150,7 @@ export default function CreateGroupScreen() {
               </View>
 
               <View style={styles.fieldWrap}>
-                <Text style={styles.label}>Category</Text>
+                <Text style={styles.label}>{t('create.category')}</Text>
                 <View style={styles.catGrid}>
                   {CATEGORIES.map((c) => (
                     <TouchableOpacity
@@ -132,74 +158,75 @@ export default function CreateGroupScreen() {
                       style={[styles.catPill, form.category === c.id && styles.catPillActive]}
                       onPress={() => update('category', c.id)}
                     >
-                      <MaterialCommunityIcons name={c.icon as any} size={16} color={form.category === c.id ? '#fff' : colors.primary} />
+                      <MaterialCommunityIcons name={c.icon as any} size={16} color={form.category === c.id ? colors.onPrimary : colors.primary} />
                       <Text style={[styles.catLabel, form.category === c.id && styles.catLabelActive]}>
-                        {c.label}
+                        {t(`categories.${c.id}`)}
                       </Text>
                     </TouchableOpacity>
                   ))}
                 </View>
               </View>
 
+              {FEATURES.publicGroups && (
               <View style={styles.fieldWrap}>
-                <Text style={styles.label}>Visibility</Text>
+                <Text style={styles.label}>{t('create.visibility')}</Text>
                 <View style={styles.optGrid}>
                   <TouchableOpacity
                     style={[styles.optCard, form.isPrivate && styles.optCardActive]}
                     onPress={() => update('isPrivate', 'true')}
                   >
                     <Text style={styles.optIcon}>🔒</Text>
-                    <Text style={[styles.optTitle, form.isPrivate && styles.optTitleActive]}>Private</Text>
-                    <Text style={[styles.optSub, form.isPrivate && styles.optSubActive]}>Invite only</Text>
+                    <Text style={[styles.optTitle, form.isPrivate && styles.optTitleActive]}>{t('create.privateTitle')}</Text>
+                    <Text style={[styles.optSub, form.isPrivate && styles.optSubActive]}>{t('create.privateSub')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.optCard, !form.isPrivate && styles.optCardActive]}
                     onPress={() => update('isPrivate', '')}
                   >
                     <Text style={styles.optIcon}>🌐</Text>
-                    <Text style={[styles.optTitle, !form.isPrivate && styles.optTitleActive]}>Public</Text>
-                    <Text style={[styles.optSub, !form.isPrivate && styles.optSubActive]}>Discoverable</Text>
+                    <Text style={[styles.optTitle, !form.isPrivate && styles.optTitleActive]}>{t('create.publicTitle')}</Text>
+                    <Text style={[styles.optSub, !form.isPrivate && styles.optSubActive]}>{t('create.publicSub')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
+              )}
             </>
           )}
 
           {step === 2 && (
             <>
               <View style={styles.fieldWrap}>
-                <Text style={styles.label}>Payment cycle</Text>
+                <Text style={styles.label}>{t('create.cycle')}</Text>
                 <View style={styles.optGrid}>
                   <TouchableOpacity
                     style={[styles.optCard, form.cycle === 'monthly' && styles.optCardActive]}
                     onPress={() => update('cycle', 'monthly')}
                   >
-                    <Text style={[styles.optTitle, form.cycle === 'monthly' && styles.optTitleActive]}>Monthly</Text>
-                    <Text style={[styles.optSub, form.cycle === 'monthly' && styles.optSubActive]}>Most common</Text>
+                    <Text style={[styles.optTitle, form.cycle === 'monthly' && styles.optTitleActive]}>{t('create.monthly')}</Text>
+                    <Text style={[styles.optSub, form.cycle === 'monthly' && styles.optSubActive]}>{t('create.monthlySub')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.optCard, form.cycle === 'weekly' && styles.optCardActive]}
                     onPress={() => update('cycle', 'weekly')}
                   >
-                    <Text style={[styles.optTitle, form.cycle === 'weekly' && styles.optTitleActive]}>Weekly</Text>
-                    <Text style={[styles.optSub, form.cycle === 'weekly' && styles.optSubActive]}>Faster cycle</Text>
+                    <Text style={[styles.optTitle, form.cycle === 'weekly' && styles.optTitleActive]}>{t('create.weekly')}</Text>
+                    <Text style={[styles.optSub, form.cycle === 'weekly' && styles.optSubActive]}>{t('create.weeklySub')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>
 
               <View style={styles.fieldWrap}>
                 <Text style={styles.label}>
-                  {form.cycle === 'monthly' ? 'Payment day of month (1–28)' : 'Payment day of week'}
+                  {form.cycle === 'monthly' ? t('create.paymentDayMonthly') : t('create.paymentDayWeekly')}
                 </Text>
                 {form.cycle === 'monthly' ? (
-                  <TextInput
-                    style={styles.input}
-                    placeholder="e.g. 4"
-                    placeholderTextColor={colors.textLight}
+                  <Stepper
                     value={form.paymentDay}
-                    onChangeText={(v) => update('paymentDay', v)}
-                    keyboardType="number-pad"
-                    maxLength={2}
+                    onChange={(v) => update('paymentDay', v)}
+                    min={1}
+                    max={28}
+                    step={1}
+                    placeholder={t('create.dayPlaceholder')}
                   />
                 ) : (
                   <View style={styles.daysRow}>
@@ -209,116 +236,135 @@ export default function CreateGroupScreen() {
                         style={[styles.dayPill, form.paymentDay === d && styles.dayPillActive]}
                         onPress={() => update('paymentDay', d)}
                       >
-                        <Text style={[styles.dayText, form.paymentDay === d && styles.dayTextActive]}>{d}</Text>
+                        <Text style={[styles.dayText, form.paymentDay === d && styles.dayTextActive]}>{t(`weekdays.${d.toLowerCase()}`)}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
                 )}
                 {form.cycle === 'monthly' && parseInt(form.paymentDay) > 28 && (
-                  <Text style={styles.warningText}>⚠ Set to 28 or earlier for all months</Text>
+                  <Text style={styles.warningText}>{t('create.dayWarning')}</Text>
                 )}
               </View>
 
               <View style={styles.twoCol}>
                 <View style={[styles.fieldWrap, { flex: 1 }]}>
-                  <Text style={styles.label}>Members</Text>
-                  <TextInput
-                    style={styles.input}
+                  <Text style={styles.label}>{t('create.totalMembers')}</Text>
+                  <Stepper
                     value={form.totalMembers}
-                    onChangeText={(v) => update('totalMembers', v)}
-                    keyboardType="number-pad"
-                    maxLength={2}
+                    onChange={(v) => update('totalMembers', v)}
+                    min={2}
+                    max={99}
+                    step={1}
                   />
                 </View>
                 <View style={[styles.fieldWrap, { flex: 1 }]}>
-                  <Text style={styles.label}>Per person (₩)</Text>
-                  <TextInput
-                    style={styles.input}
+                  <Text style={styles.label}>{t('create.perPerson')}</Text>
+                  <Stepper
                     value={form.amount}
-                    onChangeText={(v) => update('amount', v)}
-                    keyboardType="number-pad"
+                    onChange={(v) => update('amount', v)}
+                    min={0}
+                    step={10000}
                   />
                 </View>
               </View>
 
               {potAmount > 0 && (
                 <View style={styles.potBox}>
-                  <Text style={styles.potLabel}>Total pot per round</Text>
+                  <Text style={styles.potLabel}>{t('create.potPerRound')}</Text>
                   <Text style={styles.potAmount}>₩{potAmount.toLocaleString()}</Text>
                 </View>
               )}
 
               <View style={styles.fieldWrap}>
-                <Text style={styles.label}>Finish date (optional)</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="e.g. Oct 4, 2025"
-                  placeholderTextColor={colors.textLight}
+                <Text style={styles.label}>{t('create.finishDate')}</Text>
+                <DatePickerField
                   value={form.finishDate}
-                  onChangeText={(v) => update('finishDate', v)}
+                  onChange={(v) => update('finishDate', v)}
+                  placeholder={t('create.finishDatePlaceholder')}
                 />
-                <Text style={styles.fieldHint}>Remaining shared fund split equally at finish</Text>
+                {FEATURES.sharedFund && <Text style={styles.fieldHint}>{t('create.sharedFundSplit')}</Text>}
               </View>
 
+              {FEATURES.sharedFund && (
               <View style={styles.fieldWrap}>
-                <Text style={styles.label}>Shared spending fund (optional)</Text>
+                <Text style={styles.label}>{t('create.sharedFundLabel')}</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="Extra per person per round e.g. 10000"
+                  placeholder={t('create.sharedFundPlaceholder')}
                   placeholderTextColor={colors.textLight}
                   value={form.sharedFund}
                   onChangeText={(v) => update('sharedFund', v)}
                   keyboardType="number-pad"
                 />
               </View>
+              )}
             </>
           )}
 
           {step === 3 && (
             <>
               <View style={styles.summaryCard}>
-                <Text style={styles.summaryTitle}>{form.title || 'My circle'}</Text>
+                <Text style={styles.summaryTitle}>{form.title || t('create.summaryDefaultTitle')}</Text>
                 <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Members</Text>
+                  <Text style={styles.summaryLabel}>{t('create.totalMembers')}</Text>
                   <Text style={styles.summaryValue}>{form.totalMembers}</Text>
                 </View>
                 <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Contribution</Text>
-                  <Text style={styles.summaryValue}>₩{parseInt(form.amount || '0').toLocaleString()}/round</Text>
+                  <Text style={styles.summaryLabel}>{t('create.contribution')}</Text>
+                  <Text style={styles.summaryValue}>{t('create.perRound', { amount: parseInt(form.amount || '0').toLocaleString() })}</Text>
                 </View>
                 <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Pot per round</Text>
+                  <Text style={styles.summaryLabel}>{t('create.potPerRound')}</Text>
                   <Text style={[styles.summaryValue, { color: colors.primary }]}>₩{potAmount.toLocaleString()}</Text>
                 </View>
                 <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Cycle</Text>
-                  <Text style={styles.summaryValue}>{form.cycle === 'monthly' ? `Monthly · ${form.paymentDay}th` : `Weekly · ${form.paymentDay}`}</Text>
+                  <Text style={styles.summaryLabel}>{t('create.cycle')}</Text>
+                  <Text style={styles.summaryValue}>{form.cycle === 'monthly'
+                    ? t('create.monthlyDay', { day: form.paymentDay })
+                    : t('create.weeklyDay', { day: t(`weekdays.${String(form.paymentDay).toLowerCase()}`) })}</Text>
                 </View>
                 <View style={styles.summaryRow}>
-                  <Text style={styles.summaryLabel}>Visibility</Text>
-                  <Text style={styles.summaryValue}>{form.isPrivate ? '🔒 Private' : '🌐 Public'}</Text>
+                  <Text style={styles.summaryLabel}>{t('create.visibility')}</Text>
+                  <Text style={styles.summaryValue}>{form.isPrivate ? t('create.privateBadge') : t('create.publicBadge')}</Text>
                 </View>
               </View>
 
               <View style={styles.fieldWrap}>
-                <Text style={styles.label}>Invite members</Text>
-                <TouchableOpacity style={styles.inviteBox}>
-                  <Text style={styles.inviteIcon}>🔗</Text>
-                  <Text style={styles.inviteText}>Copy invite link</Text>
-                </TouchableOpacity>
+                <Text style={styles.label}>
+                  {createdId ? t('create.createdInvite') : t('create.inviteMembers')}
+                </Text>
+                {createdId ? (
+                  <TouchableOpacity style={styles.inviteBox} onPress={handleCopyInvite} activeOpacity={0.8}>
+                    <Text style={styles.inviteIcon}>{copied ? '✅' : '🔗'}</Text>
+                    <Text style={[styles.inviteText, { flex: 1 }]} numberOfLines={1}>
+                      {copied ? t('create.inviteCopied') : inviteUrl}
+                    </Text>
+                    <MaterialCommunityIcons name="content-copy" size={18} color={colors.primary} />
+                  </TouchableOpacity>
+                ) : (
+                  <View style={styles.inviteBox}>
+                    <Text style={styles.inviteIcon}>🔗</Text>
+                    <Text style={[styles.inviteText, { flex: 1 }]}>
+                      {t('create.inviteHint')}
+                    </Text>
+                  </View>
+                )}
               </View>
             </>
           )}
 
           <TouchableOpacity
             style={[styles.nextBtn, ((!form.title && step === 1) || loading) && styles.nextBtnDisabled]}
-            onPress={() => step < 3 ? setStep(s => s + 1) : handleCreate()}
+            onPress={() => {
+              if (createdId) { router.replace(`/group/${createdId}`); return }
+              step < 3 ? setStep(s => s + 1) : handleCreate()
+            }}
             disabled={(!form.title && step === 1) || loading}
             activeOpacity={0.85}
           >
             {loading
-              ? <ActivityIndicator color="#fff" />
-              : <Text style={styles.nextBtnText}>{step === 3 ? 'Create circle' : 'Next'}</Text>
+              ? <ActivityIndicator color={colors.onPrimary} />
+              : <Text style={styles.nextBtnText}>{createdId ? t('create.goToGroup') : (step === 3 ? t('create.createCircle') : t('create.next'))}</Text>
             }
           </TouchableOpacity>
 
@@ -341,7 +387,7 @@ const styles = StyleSheet.create({
   },
   topbarCenter: { flex: 1, alignItems: 'center' },
   topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-  topbarSub: { fontSize: 11, color: colors.textSecondary, marginTop: 1 },
+  topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
   stepBar: {
     flexDirection: 'row',
     gap: 6,
@@ -355,18 +401,18 @@ const styles = StyleSheet.create({
   stepDotActive: { backgroundColor: colors.primary },
   scroll: { padding: 16, gap: 20, paddingBottom: 32 },
   fieldWrap: { gap: 6 },
-  label: { fontSize: 13, fontWeight: '500', color: colors.text },
+  label: { fontSize: 14, fontWeight: '500', color: colors.text },
   input: {
     backgroundColor: colors.surface,
     borderWidth: 0.5,
     borderColor: colors.border,
     borderRadius: 10,
     padding: 12,
-    fontSize: 14,
+    fontSize: 15,
     color: colors.text,
   },
-  fieldHint: { fontSize: 11, color: colors.textLight },
-  warningText: { fontSize: 11, color: colors.danger },
+  fieldHint: { fontSize: 12, color: colors.textLight },
+  warningText: { fontSize: 12, color: colors.danger },
   catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   catPill: {
     flexDirection: 'row',
@@ -380,7 +426,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   catPillActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
-  catLabel: { fontSize: 12, color: colors.textSecondary },
+  catLabel: { fontSize: 13, color: colors.textSecondary },
   catLabelActive: { color: colors.successText, fontWeight: '500' },
   optGrid: { flexDirection: 'row', gap: 10 },
   optCard: {
@@ -395,9 +441,9 @@ const styles = StyleSheet.create({
   },
   optCardActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
   optIcon: { fontSize: 20 },
-  optTitle: { fontSize: 13, fontWeight: '500', color: colors.text },
+  optTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
   optTitleActive: { color: colors.successText },
-  optSub: { fontSize: 11, color: colors.textSecondary },
+  optSub: { fontSize: 12, color: colors.textSecondary },
   optSubActive: { color: colors.primary },
   daysRow: { flexDirection: 'row', gap: 6 },
   dayPill: {
@@ -410,8 +456,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   dayPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  dayText: { fontSize: 11, color: colors.textSecondary },
-  dayTextActive: { color: '#fff', fontWeight: '500' },
+  dayText: { fontSize: 12, color: colors.textSecondary },
+  dayTextActive: { color: colors.onPrimary, fontWeight: '500' },
   twoCol: { flexDirection: 'row', gap: 12 },
   potBox: {
     backgroundColor: colors.primaryBg,
@@ -420,7 +466,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  potLabel: { fontSize: 11, color: colors.primary },
+  potLabel: { fontSize: 12, color: colors.primary },
   potAmount: { fontSize: 22, fontWeight: '500', color: colors.successText },
   summaryCard: {
     backgroundColor: colors.surface,
@@ -432,8 +478,8 @@ const styles = StyleSheet.create({
   },
   summaryTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  summaryLabel: { fontSize: 13, color: colors.textSecondary },
-  summaryValue: { fontSize: 13, fontWeight: '500', color: colors.text },
+  summaryLabel: { fontSize: 14, color: colors.textSecondary },
+  summaryValue: { fontSize: 14, fontWeight: '500', color: colors.text },
   inviteBox: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -445,7 +491,7 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   inviteIcon: { fontSize: 18 },
-  inviteText: { fontSize: 14, color: colors.text },
+  inviteText: { fontSize: 15, color: colors.text },
   nextBtn: {
     backgroundColor: colors.primary,
     borderRadius: 12,
@@ -454,5 +500,5 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   nextBtnDisabled: { backgroundColor: colors.grayLight },
-  nextBtnText: { fontSize: 15, fontWeight: '500', color: '#fff' },
+  nextBtnText: { fontSize: 15, fontWeight: '500', color: colors.onPrimary },
 })

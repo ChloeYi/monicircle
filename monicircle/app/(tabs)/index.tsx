@@ -1,20 +1,24 @@
 import React, { useRef, useEffect, useState } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
   ScrollView,
   ActivityIndicator,
 } from 'react-native'
+import { Text } from '../../components/AppText'
 import { useRouter } from 'expo-router'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors } from '../../constants/colors'
+import { colors, tones } from '../../constants/colors'
+import { FEATURES } from '../../constants/features'
 import { useTour } from '@/context/tour'
 import BrandHeader from '@/components/BrandHeader'
+import RotationOrbit, { type OrbitMember } from '@/components/RotationOrbit'
 import { useAuth } from '@/context/auth'
-import { getUserGroups, getPublicGroups } from '@/firebase/groups'
+import { t, isKorean } from '@/i18n'
+import { getUserGroups, getPublicGroups, getActiveRound, getGroupMembers, getUserProfile } from '@/firebase/groups'
+import { calcPotAmount } from '@/firebase/calculations'
 
 const categoryIcon: Record<string, string> = {
   friends: 'account-group-outline',
@@ -26,57 +30,86 @@ const categoryIcon: Record<string, string> = {
   other: 'circle-outline',
 }
 
-const categoryColor: Record<string, string> = {
-  friends: '#E1F5EE',
-  family: '#E3F2FD',
-  church: '#EDE7F6',
-  work: '#FFF3E0',
-  study: '#FCE4EC',
-  neighbor: '#E8F5E9',
-  other: colors.grayBg,
+const won = (n: number) => `₩${Math.round(n).toLocaleString()}`
+
+function toDate(v: any): Date | null {
+  if (!v) return null
+  if (typeof v.toDate === 'function') return v.toDate()
+  const d = new Date(v)
+  return isNaN(d.getTime()) ? null : d
+}
+
+function daysUntil(d: Date): number {
+  const a = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+  const n = new Date()
+  const b = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime()
+  return Math.round((a - b) / 86400000)
+}
+
+function dDayLabel(diff: number): string {
+  if (diff === 0) return t('home.dDay')
+  return diff > 0 ? `D-${diff}` : `D+${-diff}`
+}
+
+function shortDate(d: Date): string {
+  return isKorean()
+    ? `${d.getMonth() + 1}/${d.getDate()}`
+    : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+function ordinal(n: number): string {
+  if (isKorean()) return `${n}번째`
+  const s = ['th', 'st', 'nd', 'rd']
+  const v = n % 100
+  return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`
+}
+
+function initialOf(name: string, isMe: boolean): string {
+  if (isMe) return isKorean() ? '나' : 'Me'
+  const trimmed = (name ?? '').trim()
+  if (!trimmed) return '?'
+  return /[가-힣]/.test(trimmed[0]) ? trimmed[0] : trimmed[0].toUpperCase()
+}
+
+type Dashboard = {
+  groupTitle: string
+  orbit: OrbitMember[]
+  currentRound: number
+  total: number
+  isMyTurn: boolean
+  recipientName: string
+  pot: number
+  myTurn: number | null
+  nextDue: { diff: number; date: Date; amount: number } | null
 }
 
 function GroupCard({ group, onPress }: { group: any; onPress: () => void }) {
   const isForming = group.status === 'forming'
   const isComplete = group.status === 'complete'
-  const hasPending = group.pendingCount !== null && group.pendingCount > 0
 
   return (
     <TouchableOpacity style={styles.groupCard} onPress={onPress} activeOpacity={0.85}>
-      <View style={[styles.groupIcon, { backgroundColor: categoryColor[group.category] ?? colors.grayBg }]}>
-        <MaterialCommunityIcons name={(categoryIcon[group.category] ?? 'circle-outline') as any} size={20} color={colors.primary} />
+      <View style={styles.groupIcon}>
+        <MaterialCommunityIcons name={(categoryIcon[group.category] ?? 'circle-outline') as any} size={22} color={colors.primary} />
       </View>
       <View style={styles.groupInfo}>
         <Text style={styles.groupTitle}>{group.title}</Text>
         <Text style={styles.groupMeta}>
-          {group.members} members · ₩{group.amount.toLocaleString()}/mo
+          {group.members} {t('group.members')} · {won(group.amount)}
         </Text>
         {isForming && group.totalRounds > 0 && (
           <View style={styles.progressWrap}>
             <View style={styles.progressBar}>
               <View style={[styles.progressFill, { width: `${Math.min(100, (group.members / group.totalRounds) * 100)}%` }]} />
             </View>
-            <Text style={styles.progressText}>{group.members}/{group.totalRounds} slots</Text>
           </View>
         )}
       </View>
-      {isForming ? (
-        <View style={[styles.badge, styles.badgeInfo]}>
-          <Text style={[styles.badgeText, { color: colors.infoText }]}>Forming</Text>
-        </View>
-      ) : isComplete ? (
-        <View style={[styles.badge, styles.badgeSuccess]}>
-          <Text style={[styles.badgeText, { color: colors.successText }]}>Done</Text>
-        </View>
-      ) : hasPending ? (
-        <View style={[styles.badge, styles.badgeWarn]}>
-          <Text style={[styles.badgeText, { color: colors.warningText }]}>{group.pendingCount} pending</Text>
-        </View>
-      ) : (
-        <View style={[styles.badge, styles.badgeSuccess]}>
-          <Text style={[styles.badgeText, { color: colors.successText }]}>Active</Text>
-        </View>
-      )}
+      <View style={[styles.badge, isForming || isComplete ? styles.badgeNeutral : styles.badgeActive]}>
+        <Text style={[styles.badgeText, { color: isForming || isComplete ? colors.text : colors.primary }]}>
+          {isForming ? t('group.forming') : isComplete ? t('group.complete') : t('group.active')}
+        </Text>
+      </View>
     </TouchableOpacity>
   )
 }
@@ -95,6 +128,59 @@ function toGroupCardShape(g: any) {
   }
 }
 
+async function buildDashboard(rawMine: any[], uid: string): Promise<Dashboard | null> {
+  const active = rawMine.filter((g) => g.status === 'active')
+  if (active.length === 0) return null
+
+  const rounds = await Promise.all(active.map((g) => getActiveRound(g.id).catch(() => null)))
+
+  // Next payment: nearest upcoming due date across my active circles (or the most recent overdue one)
+  let nextDue: Dashboard['nextDue'] = null
+  rounds.forEach((r, i) => {
+    const due = toDate(r?.dueDate)
+    if (!due) return
+    const diff = daysUntil(due)
+    const better =
+      !nextDue ||
+      (diff >= 0 && (nextDue.diff < 0 || diff < nextDue.diff)) ||
+      (diff < 0 && nextDue.diff < 0 && diff > nextDue.diff)
+    if (better) nextDue = { diff, date: due, amount: active[i].contributionAmount ?? 0 }
+  })
+
+  const featured = active[0]
+  const round = rounds[0]
+  const memberDocs = (await getGroupMembers(featured.id)) as any[]
+  const approved = memberDocs.filter((m) => m.status === 'approved' && m.turnNumber != null)
+  const profiles = await Promise.all(
+    approved.map((m) => getUserProfile(m.userId).catch(() => null))
+  )
+  const nameOf = (i: number) => (approved[i].userName || (profiles[i] as any)?.name || '') as string
+
+  const orbit: OrbitMember[] = approved.map((m, i) => ({
+    id: m.id,
+    initial: initialOf(nameOf(i), m.userId === uid),
+    turnNumber: m.turnNumber,
+    isMe: m.userId === uid,
+  }))
+
+  const total = approved.length || featured.totalMembers || 0
+  const currentRound = round?.roundNumber ?? 1
+  const recipientIdx = approved.findIndex((m) => m.turnNumber === currentRound)
+  const me = approved.find((m) => m.userId === uid)
+
+  return {
+    groupTitle: featured.title ?? '',
+    orbit,
+    currentRound,
+    total,
+    isMyTurn: round?.recipientId === uid,
+    recipientName: round?.recipientName || (recipientIdx >= 0 ? nameOf(recipientIdx) : ''),
+    pot: round?.amount ?? calcPotAmount(featured.contributionAmount ?? 0, total),
+    myTurn: me?.turnNumber ?? null,
+    nextDue,
+  }
+}
+
 export default function HomeScreen() {
   const router = useRouter()
   const { startTour } = useTour()
@@ -103,6 +189,7 @@ export default function HomeScreen() {
 
   const [myGroups, setMyGroups] = useState<any[]>([])
   const [publicGroups, setPublicGroups] = useState<any[]>([])
+  const [dash, setDash] = useState<Dashboard | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -111,12 +198,17 @@ export default function HomeScreen() {
     Promise.allSettled([
       getUserGroups(user.uid),
       getPublicGroups(),
-    ]).then(([mineResult, pubResult]) => {
+    ]).then(async ([mineResult, pubResult]) => {
       const mine = mineResult.status === 'fulfilled' ? mineResult.value as any[] : []
       const pub  = pubResult.status  === 'fulfilled' ? pubResult.value  as any[] : []
       setMyGroups(mine.map(toGroupCardShape))
       const myIds = new Set(mine.map((g: any) => g.id))
       setPublicGroups(pub.filter((g: any) => !myIds.has(g.id)).map(toGroupCardShape))
+      try {
+        setDash(await buildDashboard(mine, user.uid))
+      } catch {
+        setDash(null)
+      }
     }).finally(() => setLoading(false))
   }, [user?.uid])
 
@@ -131,26 +223,26 @@ export default function HomeScreen() {
       startTour([
         {
           ref: refFirstCard,
-          title: 'Your savings circles',
-          body: 'Each card is a 계 (gye) group. Tap any card to see round status, payments, and manage your circle.',
+          title: t('home.tourCirclesTitle'),
+          body: t('home.tourCirclesBody'),
           placement: 'bottom',
         },
-        {
+        ...(FEATURES.publicGroups ? [{
           ref: refPublicCard,
-          title: 'Join a public circle',
-          body: 'Browse open circles that anyone can request to join. Great if you want to start saving without organizing one yourself.',
-          placement: 'top',
-        },
+          title: t('home.tourPublicTitle'),
+          body: t('home.tourPublicBody'),
+          placement: 'top' as const,
+        }] : []),
         {
           ref: refCreateBtn,
-          title: 'Start your own circle',
-          body: 'Tap here to create a new 계. You set the amount, number of members, and payment schedule.',
+          title: t('home.tourCreateTitle'),
+          body: t('home.tourCreateBody'),
           placement: 'top',
         },
         {
           ref: refBell,
-          title: 'Notifications',
-          body: 'Payment reminders, approval requests, and circle updates all land here.',
+          title: t('home.tourNotifTitle'),
+          body: t('home.tourNotifBody'),
           placement: 'bottom',
         },
       ])
@@ -158,11 +250,13 @@ export default function HomeScreen() {
     return () => clearTimeout(timer)
   }, [loading])
 
+  const visibleGroups = myGroups.filter(g => !FEATURES.neighborCategory || g.category !== 'neighbor')
+
   return (
     <SafeAreaView style={styles.container}>
       <BrandHeader right={
         <TouchableOpacity ref={refBell} style={styles.bellBtn}>
-          <MaterialCommunityIcons name="bell-outline" size={20} color={colors.text} />
+          <MaterialCommunityIcons name="bell-outline" size={22} color={colors.text} />
           <View style={styles.bellDot} />
         </TouchableOpacity>
       } />
@@ -172,21 +266,81 @@ export default function HomeScreen() {
           <ActivityIndicator color={colors.primary} style={{ marginTop: 40 }} />
         ) : (
           <>
-            <View style={styles.section}>
-              <Text style={styles.sectionLabel}>MY GROUPS</Text>
-              {myGroups.filter(g => g.category !== 'neighbor').length === 0 ? (
-                <View ref={refFirstCard} style={styles.emptyCard}>
-                  <Text style={styles.emptyText}>No circles yet — create one below!</Text>
+            {dash && (
+              <>
+                <View style={styles.recvBar}>
+                  <Text style={styles.recvLabel} numberOfLines={1}>
+                    {(dash.isMyTurn
+                      ? t('home.recvMine')
+                      : t('home.recvOther', { name: dash.recipientName || '—' })) + ' · ' + dash.groupTitle}
+                  </Text>
+                  <Text style={styles.recvAmount} numberOfLines={1} adjustsFontSizeToFit>{won(dash.pot)}</Text>
                 </View>
-              ) : myGroups.filter(g => g.category !== 'neighbor').map((g, i) => (
+
+                <View style={styles.orbitCard}>
+                  <Text style={styles.orbitLabel}>{t('home.orbitTitle')}</Text>
+                  <RotationOrbit
+                    members={dash.orbit}
+                    currentRound={dash.currentRound}
+                    centerSub={dash.isMyTurn ? t('home.yourTurn') : t('home.roundWord')}
+                  />
+                </View>
+
+                <View style={styles.tileRow}>
+                  <View style={[styles.tile, styles.tilePrimary]}>
+                    <Text style={[styles.tileLabel, { color: colors.onPrimary, opacity: 0.85 }]}>{t('home.nextPayment')}</Text>
+                    <Text style={[styles.tileBig, { color: colors.onPrimary }]}>
+                      {dash.nextDue ? dDayLabel(dash.nextDue.diff) : t('home.noDue')}
+                    </Text>
+                    <Text style={[styles.tileSub, { color: colors.onPrimary }]} numberOfLines={1}>
+                      {dash.nextDue ? `${shortDate(dash.nextDue.date)} · ${won(dash.nextDue.amount)}` : ''}
+                    </Text>
+                  </View>
+                  <View style={[styles.tile, { backgroundColor: colors.grayBg }]}>
+                    <Text style={styles.tileLabel}>{t('home.myOrder')}</Text>
+                    <Text style={styles.tileBig}>{dash.myTurn != null ? ordinal(dash.myTurn) : '—'}</Text>
+                    <Text style={[styles.tileSub, { color: colors.primary }]} numberOfLines={1}>
+                      {dash.myTurn == null
+                        ? ''
+                        : dash.myTurn === dash.currentRound
+                        ? t('home.orderNow', { total: dash.total })
+                        : dash.myTurn < dash.currentRound
+                        ? t('home.orderDone', { total: dash.total })
+                        : t('home.orderLater', { total: dash.total, n: dash.myTurn - dash.currentRound })}
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={styles.legendRow}>
+                  <View style={[styles.legendItem, { backgroundColor: colors.chipBlueBg }]}>
+                    <Text style={[styles.legendText, { color: colors.chipBlueText }]}>{t('home.legendActive')}</Text>
+                  </View>
+                  <View style={[styles.legendItem, { backgroundColor: colors.chipGreenBg }]}>
+                    <Text style={[styles.legendText, { color: colors.chipGreenText }]}>{t('home.legendPaid')}</Text>
+                  </View>
+                  <View style={[styles.legendItem, { backgroundColor: colors.chipAmberBg }]}>
+                    <Text style={[styles.legendText, { color: colors.chipAmberText }]}>{t('home.legendWaiting')}</Text>
+                  </View>
+                </View>
+              </>
+            )}
+
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>{t('home.circles')}</Text>
+              {visibleGroups.length === 0 ? (
+                <View ref={refFirstCard} style={styles.emptyCard}>
+                  <Text style={styles.emptyText}>{t('home.empty')}</Text>
+                </View>
+              ) : visibleGroups.map((g, i) => (
                 <View key={g.id} ref={i === 0 ? refFirstCard : undefined}>
                   <GroupCard group={g} onPress={() => router.push(`/group/${g.id}`)} />
                 </View>
               ))}
             </View>
 
+            {FEATURES.neighborCategory && (
             <View style={styles.section}>
-              <Text style={styles.sectionLabel}>NEIGHBOR GROUPS</Text>
+              <Text style={styles.sectionLabel}>{t('home.neighborGroups')}</Text>
               {myGroups.filter(g => g.category === 'neighbor').length === 0 ? (
                 <TouchableOpacity
                   style={styles.neighborEmpty}
@@ -204,10 +358,11 @@ export default function HomeScreen() {
                 <GroupCard key={g.id} group={g} onPress={() => router.push(`/group/${g.id}`)} />
               ))}
             </View>
+            )}
 
-            {publicGroups.length > 0 && (
+            {FEATURES.publicGroups && publicGroups.length > 0 && (
               <View style={styles.section}>
-                <Text style={styles.sectionLabel}>PUBLIC CIRCLES</Text>
+                <Text style={styles.sectionLabel}>{t('home.publicCircles')}</Text>
                 {publicGroups.map((g, i) => (
                   <TouchableOpacity
                     key={g.id}
@@ -216,18 +371,18 @@ export default function HomeScreen() {
                     activeOpacity={0.85}
                     onPress={() => router.push(`/group/join/${g.id}`)}
                   >
-                    <View style={[styles.groupIcon, { backgroundColor: categoryColor[g.category] ?? colors.grayBg }]}>
-                      <MaterialCommunityIcons name={(categoryIcon[g.category] ?? 'circle-outline') as any} size={20} color={colors.primary} />
+                    <View style={styles.groupIcon}>
+                      <MaterialCommunityIcons name={(categoryIcon[g.category] ?? 'circle-outline') as any} size={22} color={colors.primary} />
                     </View>
                     <View style={styles.groupInfo}>
                       <Text style={styles.groupTitle}>{g.title}</Text>
                       <Text style={styles.groupMeta}>
-                        {g.members} members · ₩{g.amount.toLocaleString()}/mo
-                        {g.slotsLeft > 0 ? ` · ${g.slotsLeft} slots left` : ''}
+                        {t('group.membersCount', { n: g.members })} · {won(g.amount)}
+                        {g.slotsLeft > 0 ? ` · ${t('group.slotAvailable', { count: g.slotsLeft })}` : ''}
                       </Text>
                     </View>
                     <TouchableOpacity style={styles.joinBtn} onPress={() => router.push(`/group/join/${g.id}`)}>
-                      <Text style={styles.joinBtnText}>Join</Text>
+                      <Text style={styles.joinBtnText}>{t('home.join')}</Text>
                     </TouchableOpacity>
                   </TouchableOpacity>
                 ))}
@@ -237,8 +392,8 @@ export default function HomeScreen() {
         )}
 
         <TouchableOpacity ref={refCreateBtn} style={styles.createBtn} activeOpacity={0.85} onPress={() => router.push('/group/create')}>
-          <MaterialCommunityIcons name="plus" size={20} color={colors.primary} />
-          <Text style={styles.createBtnText}>Create new circle</Text>
+          <MaterialCommunityIcons name="plus" size={20} color={colors.onPrimary} />
+          <Text style={styles.createBtnText}>{t('home.createNew')}</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
@@ -264,9 +419,9 @@ const styles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: colors.danger,
+    backgroundColor: colors.primary,
     borderWidth: 1.5,
-    borderColor: colors.surface,
+    borderColor: colors.background,
   },
   scroll: {
     padding: 16,
@@ -274,10 +429,46 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   section: {
-    gap: 8,
+    gap: 10,
   },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: colors.text,
+    letterSpacing: -0.3,
+    marginTop: 4,
+  },
+  recvBar: {
+    backgroundColor: colors.primary,
+    borderRadius: 14,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+  },
+  recvLabel: { fontSize: 15, fontWeight: '500', color: colors.onPrimary, opacity: 0.85 },
+  recvTitle: { marginTop: 2, fontSize: 17, fontWeight: '600', color: colors.onPrimary },
+  recvAmount: { marginTop: 4, fontSize: 36, fontWeight: '700', color: colors.onPrimary, letterSpacing: -0.5 },
+  orbitCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    paddingTop: 12,
+    overflow: 'hidden',
+  },
+  orbitLabel: { position: 'absolute', left: 16, top: 14, zIndex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
+  legendRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+  legendItem: {
+    borderRadius: 999,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+  },
+  legendText: { fontSize: 12, fontWeight: '500' },
+  tileRow: { flexDirection: 'row', gap: 12 },
+  tile: { flex: 1, borderRadius: 14, padding: 16, minHeight: 118 },
+  tilePrimary: { backgroundColor: colors.primary },
+  tileLabel: { fontSize: 15, fontWeight: '500', color: colors.textSecondary },
+  tileBig: { marginTop: 4, fontSize: 40, fontWeight: '600', color: colors.text, letterSpacing: -1 },
+  tileSub: { marginTop: 6, fontSize: 15, fontWeight: '600', color: colors.textSecondary },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
     color: colors.textSecondary,
     letterSpacing: 0.5,
@@ -287,16 +478,15 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 12,
-    gap: 10,
+    borderRadius: 14,
+    padding: 14,
+    gap: 12,
   },
   groupIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 10,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: colors.grayBg,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -309,12 +499,12 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   groupTitle: {
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 17,
+    fontWeight: '600',
     color: colors.text,
   },
   groupMeta: {
-    fontSize: 11,
+    fontSize: 15,
     color: colors.textSecondary,
   },
   progressWrap: {
@@ -336,12 +526,12 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   progressText: {
-    fontSize: 10,
+    fontSize: 12,
     color: colors.textSecondary,
   },
   badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
     borderRadius: 20,
     flexShrink: 0,
   },
@@ -358,8 +548,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.dangerBg,
   },
   badgeText: {
-    fontSize: 11,
-    fontWeight: '500',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  badgeNeutral: {
+    backgroundColor: colors.grayBg,
+  },
+  badgeActive: {
+    backgroundColor: colors.primaryLighter,
   },
   publicCard: {
     flexDirection: 'row',
@@ -378,23 +574,23 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   joinBtnText: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '500',
     color: colors.infoText,
   },
   createBtn: {
     backgroundColor: colors.primary,
     borderRadius: 12,
-    padding: 15,
+    padding: 16,
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
     gap: 6,
   },
   createBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.onPrimary,
   },
   emptyCard: {
     backgroundColor: colors.surface,
@@ -405,26 +601,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    fontSize: 13,
+    fontSize: 15,
     color: colors.textSecondary,
   },
   neighborEmpty: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: '#E8F5E9',
+    backgroundColor: colors.surface,
     borderWidth: 0.5,
-    borderColor: '#C8E6C9',
+    borderColor: colors.border,
     borderRadius: 12,
     padding: 14,
   },
   neighborEmptyTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
     color: colors.text,
   },
   neighborEmptyBody: {
-    fontSize: 12,
+    fontSize: 13,
     color: colors.textSecondary,
     marginTop: 2,
   },

@@ -1,4 +1,10 @@
-import { StyleSheet, View, Text, TouchableOpacity, Image } from 'react-native';
+import {
+  StyleSheet,
+  View,
+  TouchableOpacity,
+  Image,
+} from 'react-native'
+import { Text } from './AppText';
 import { colors } from '@/constants/colors';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
@@ -116,7 +122,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 1,
   },
-  recipientText: { fontSize: 10, color: colors.accent, fontWeight: fontWeight.semibold },
+  recipientText: { fontSize: 12, color: colors.accent, fontWeight: fontWeight.semibold },
   right: { alignItems: 'flex-end', gap: spacing.xs },
   statusBadge: {
     borderRadius: radius.full,
@@ -142,7 +148,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  approveBtnText: { fontSize: 13, color: colors.success, fontWeight: fontWeight.bold },
+  approveBtnText: { fontSize: 14, color: colors.success, fontWeight: fontWeight.bold },
   rejectBtn: {
     width: 28,
     height: 28,
@@ -151,5 +157,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  rejectBtnText: { fontSize: 13, color: colors.danger, fontWeight: fontWeight.bold },
+  rejectBtnText: { fontSize: 14, color: colors.danger, fontWeight: fontWeight.bold },
 });

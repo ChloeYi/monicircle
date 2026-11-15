@@ -1,4 +1,9 @@
-import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
+import {
+  StyleSheet,
+  View,
+  TouchableOpacity,
+} from 'react-native'
+import { Text } from './AppText';
 import { colors } from '@/constants/colors';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 

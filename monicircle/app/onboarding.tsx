@@ -1,19 +1,19 @@
 import React, { useRef, useState } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   FlatList,
   Dimensions,
   SafeAreaView,
 } from 'react-native'
+import { Text } from '../components/AppText'
 import Svg, {
   Circle, Rect, Path, G, Line, Defs, LinearGradient, Stop,
 } from 'react-native-svg'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useRouter } from 'expo-router'
-import { colors } from '@/constants/colors'
+import { colors, tones } from '@/constants/colors'
 
 const { width, height } = Dimensions.get('window')
 
@@ -34,7 +34,7 @@ const SLIDES = [
     key: 'manage',
     badge: '모니서클로 관리하기',
     headline: '앱 하나로\n모든 것을 투명하게',
-    body: '납입 증빙 업로드, 지출 투표, 순번 확인,\n알림까지 — 계주와 멤버 모두\n모니서클 하나로 쉽게 관리해요.',
+    body: '납입 증빙 업로드, 순번 확인,\n납입일 알림까지 — 계주와 멤버 모두\n모니서클 하나로 쉽게 관리해요.',
   },
 ]
 
@@ -45,18 +45,18 @@ function IllustrationWhat() {
     <Svg width={220} height={220} viewBox="0 0 220 220">
       <Defs>
         <LinearGradient id="bg0" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#E0F5F4" />
-          <Stop offset="1" stopColor="#B2DFDB" />
+          <Stop offset="0" stopColor={colors.primaryBg} />
+          <Stop offset="1" stopColor={colors.primaryLighter} />
         </LinearGradient>
       </Defs>
       <Circle cx={110} cy={110} r={100} fill="url(#bg0)" />
       {/* Center circle — the pot */}
-      <Circle cx={110} cy={110} r={28} fill="#0D7377" />
-      <Circle cx={110} cy={110} r={22} fill="#1A9E9E" />
+      <Circle cx={110} cy={110} r={28} fill={colors.primary} />
+      <Circle cx={110} cy={110} r={22} fill={colors.primaryLight} />
       {/* ₩ symbol */}
-      <Path d="M102 107 L110 120 L118 107" stroke="#fff" strokeWidth={2.5} fill="none" strokeLinecap="round" />
-      <Line x1="104" y1="112" x2="116" y2="112" stroke="#fff" strokeWidth={2} />
-      <Line x1="104" y1="116" x2="116" y2="116" stroke="#fff" strokeWidth={2} />
+      <Path d="M102 107 L110 120 L118 107" stroke={colors.onPrimary} strokeWidth={2.5} fill="none" strokeLinecap="round" />
+      <Line x1="104" y1="112" x2="116" y2="112" stroke={colors.onPrimary} strokeWidth={2} />
+      <Line x1="104" y1="116" x2="116" y2="116" stroke={colors.onPrimary} strokeWidth={2} />
       {/* Member avatars around the ring */}
       {[0, 1, 2, 3, 4, 5].map((i) => {
         const angle = (i / 6) * 2 * Math.PI - Math.PI / 2
@@ -65,11 +65,11 @@ function IllustrationWhat() {
         const isActive = i === 0
         return (
           <G key={i}>
-            <Circle cx={rx} cy={ry} r={isActive ? 22 : 18} fill={isActive ? '#0D7377' : '#fff'} stroke={isActive ? '#085041' : '#B2DFDB'} strokeWidth={2} />
-            <Circle cx={rx} cy={ry - 5} r={5} fill={isActive ? '#fff' : '#B2DFDB'} />
+            <Circle cx={rx} cy={ry} r={isActive ? 22 : 18} fill={isActive ? colors.primary : colors.surface} stroke={isActive ? colors.primary : colors.primaryLighter} strokeWidth={2} />
+            <Circle cx={rx} cy={ry - 5} r={5} fill={isActive ? colors.onPrimary : colors.primaryLighter} />
             <Path
               d={`M${rx - 8} ${ry + 10} Q${rx} ${ry + 2} ${rx + 8} ${ry + 10}`}
-              stroke={isActive ? '#fff' : '#B2DFDB'}
+              stroke={isActive ? colors.onPrimary : colors.primaryLighter}
               strokeWidth={2}
               fill="none"
             />
@@ -81,7 +81,7 @@ function IllustrationWhat() {
         const angle = (i / 6) * 2 * Math.PI - Math.PI / 2
         const rx = 110 + Math.cos(angle) * 44
         const ry = 110 + Math.sin(angle) * 44
-        return <Circle key={i} cx={rx} cy={ry} r={3} fill={i === 0 ? '#0D7377' : '#90CAF9'} opacity={0.6} />
+        return <Circle key={i} cx={rx} cy={ry} r={3} fill={i === 0 ? colors.primary : tones.blue.fg} opacity={0.6} />
       })}
     </Svg>
   )
@@ -92,17 +92,17 @@ function IllustrationHow() {
     <Svg width={220} height={220} viewBox="0 0 220 220">
       <Defs>
         <LinearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#E8F5E9" />
-          <Stop offset="1" stopColor="#C8E6C9" />
+          <Stop offset="0" stopColor={tones.green.bg} />
+          <Stop offset="1" stopColor={tones.green.bg} />
         </LinearGradient>
       </Defs>
       <Circle cx={110} cy={110} r={100} fill="url(#bg1)" />
       {/* Calendar card */}
-      <Rect x={55} y={55} width={110} height={110} rx={14} fill="#fff" stroke="#A5D6A7" strokeWidth={2} />
-      <Rect x={55} y={55} width={110} height={30} rx={14} fill="#2E7D32" />
-      <Rect x={55} y={70} width={110} height={15} fill="#2E7D32" />
+      <Rect x={55} y={55} width={110} height={110} rx={14} fill={colors.surface} stroke={tones.green.fg} strokeWidth={2} />
+      <Rect x={55} y={55} width={110} height={30} rx={14} fill={tones.green.fg} />
+      <Rect x={55} y={70} width={110} height={15} fill={tones.green.fg} />
       {/* Calendar header text */}
-      <Rect x={75} y={63} width={70} height={8} rx={4} fill="#81C784" />
+      <Rect x={75} y={63} width={70} height={8} rx={4} fill={tones.green.fg} />
       {/* Grid */}
       {[0, 1, 2, 3, 4].map((row) =>
         [0, 1, 2, 3, 4, 5, 6].map((col) => {
@@ -114,18 +114,18 @@ function IllustrationHow() {
             <Circle
               key={`${row}-${col}`}
               cx={cx} cy={cy} r={5}
-              fill={isHighlight ? '#2E7D32' : isPast ? '#E8F5E9' : '#F5F5F5'}
-              stroke={isHighlight ? '#1B5E20' : 'none'}
+              fill={isHighlight ? tones.green.fg : isPast ? tones.green.bg : colors.grayBg}
+              stroke={isHighlight ? tones.green.text : 'none'}
               strokeWidth={1}
             />
           )
         })
       )}
       {/* Checkmark on highlighted day */}
-      <Path d="M105 98 L108 102 L115 94" stroke="#fff" strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M105 98 L108 102 L115 94" stroke={colors.onPrimary} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
       {/* Money stack on right */}
       {[0, 1, 2].map((i) => (
-        <Rect key={i} x={148 + i * 3} y={148 - i * 5} width={32} height={20} rx={4} fill={['#A5D6A7', '#81C784', '#4CAF50'][i]} opacity={0.9} />
+        <Rect key={i} x={148 + i * 3} y={148 - i * 5} width={32} height={20} rx={4} fill={[tones.green.text, tones.green.fg, tones.green.fg][i]} opacity={0.9} />
       ))}
     </Svg>
   )
@@ -136,45 +136,45 @@ function IllustrationManage() {
     <Svg width={220} height={220} viewBox="0 0 220 220">
       <Defs>
         <LinearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor="#EDE7F6" />
-          <Stop offset="1" stopColor="#D1C4E9" />
+          <Stop offset="0" stopColor={tones.violet.bg} />
+          <Stop offset="1" stopColor={tones.violet.bg} />
         </LinearGradient>
       </Defs>
       <Circle cx={110} cy={110} r={100} fill="url(#bg2)" />
       {/* Phone outline */}
-      <Rect x={70} y={45} width={80} height={130} rx={14} fill="#fff" stroke="#B39DDB" strokeWidth={2} />
-      <Circle cx={110} cy={58} r={4} fill="#D1C4E9" />
-      <Rect x={100} y={56} width={20} height={4} rx={2} fill="#D1C4E9" />
+      <Rect x={70} y={45} width={80} height={130} rx={14} fill={colors.surface} stroke={tones.violet.fg} strokeWidth={2} />
+      <Circle cx={110} cy={58} r={4} fill={tones.violet.fg} />
+      <Rect x={100} y={56} width={20} height={4} rx={2} fill={tones.violet.fg} />
       {/* Screen content rows */}
       {/* Row 1 — proof uploaded */}
-      <Rect x={80} y={72} width={60} height={22} rx={6} fill="#E8F5E9" />
-      <Circle cx={91} cy={83} r={7} fill="#4CAF50" />
-      <Path d="M88 83 L90 86 L95 80" stroke="#fff" strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <Rect x={102} y={78} width={30} height={4} rx={2} fill="#A5D6A7" />
-      <Rect x={102} y={85} width={20} height={3} rx={1.5} fill="#C8E6C9" />
+      <Rect x={80} y={72} width={60} height={22} rx={6} fill={tones.green.bg} />
+      <Circle cx={91} cy={83} r={7} fill={tones.green.fg} />
+      <Path d="M88 83 L90 86 L95 80" stroke={colors.onPrimary} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Rect x={102} y={78} width={30} height={4} rx={2} fill={tones.green.text} />
+      <Rect x={102} y={85} width={20} height={3} rx={1.5} fill={tones.green.fg} />
       {/* Row 2 — vote */}
-      <Rect x={80} y={100} width={60} height={22} rx={6} fill="#FFF3E0" />
-      <Circle cx={91} cy={111} r={7} fill="#FF9800" />
-      <Path d="M88 112 L91 108 L94 112 L91 115 Z" fill="#fff" />
-      <Rect x={102} y={106} width={28} height={4} rx={2} fill="#FFCC80" />
-      <Rect x={102} y={113} width={18} height={3} rx={1.5} fill="#FFE0B2" />
+      <Rect x={80} y={100} width={60} height={22} rx={6} fill={tones.orange.bg} />
+      <Circle cx={91} cy={111} r={7} fill={tones.orange.fg} />
+      <Path d="M88 112 L91 108 L94 112 L91 115 Z" fill={colors.onPrimary} />
+      <Rect x={102} y={106} width={28} height={4} rx={2} fill={tones.orange.text} />
+      <Rect x={102} y={113} width={18} height={3} rx={1.5} fill={tones.orange.fg} />
       {/* Row 3 — notification bell */}
-      <Rect x={80} y={128} width={60} height={22} rx={6} fill="#EDE7F6" />
-      <Circle cx={91} cy={139} r={7} fill="#7E57C2" />
-      <Path d="M91 134 Q96 136 95 141 L87 141 Q86 136 91 134 Z" fill="#fff" />
-      <Circle cx={91} cy={143} r={2} fill="#fff" />
-      <Rect x={102} y={134} width={25} height={4} rx={2} fill="#CE93D8" />
-      <Rect x={102} y={141} width={15} height={3} rx={1.5} fill="#E1BEE7" />
+      <Rect x={80} y={128} width={60} height={22} rx={6} fill={tones.violet.bg} />
+      <Circle cx={91} cy={139} r={7} fill={tones.violet.fg} />
+      <Path d="M91 134 Q96 136 95 141 L87 141 Q86 136 91 134 Z" fill={colors.onPrimary} />
+      <Circle cx={91} cy={143} r={2} fill={colors.onPrimary} />
+      <Rect x={102} y={134} width={25} height={4} rx={2} fill={tones.violet.text} />
+      <Rect x={102} y={141} width={15} height={3} rx={1.5} fill={tones.violet.fg} />
       {/* Shield badge */}
-      <Path d="M155 60 Q165 60 165 70 L165 80 Q165 90 155 95 Q145 90 145 80 L145 70 Q145 60 155 60 Z" fill="#7E57C2" />
-      <Path d="M150 77 L153 81 L161 73" stroke="#fff" strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M155 60 Q165 60 165 70 L165 80 Q165 90 155 95 Q145 90 145 80 L145 70 Q145 60 155 60 Z" fill={tones.violet.fg} />
+      <Path d="M150 77 L153 81 L161 73" stroke={colors.onPrimary} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   )
 }
 
 const ILLUSTRATIONS = [IllustrationWhat, IllustrationHow, IllustrationManage]
-const ACCENT = [colors.primary, '#2E7D32', '#5E35B1']
-const ACCENT_BG = ['#E0F5F4', '#E8F5E9', '#EDE7F6']
+const ACCENT = [colors.primary, tones.green.fg, tones.violet.fg]
+const ACCENT_BG = [colors.primaryBg, tones.green.bg, tones.violet.bg]
 
 // ── Slide component ───────────────────────────────────────────────────────────
 
@@ -198,7 +198,7 @@ function Slide({ item, index }: { item: typeof SLIDES[0]; index: number }) {
 
 export default function OnboardingScreen() {
   const router = useRouter()
-  const listRef = useRef<FlatList>(null)
+  const listRef = useRef<FlatList<typeof SLIDES[number]> | null>(null)
   const [current, setCurrent] = useState(0)
 
   async function finish() {
@@ -207,9 +207,11 @@ export default function OnboardingScreen() {
   }
 
   function next() {
+    const nextIndex = Math.min(current + 1, SLIDES.length - 1)
+
     if (current < SLIDES.length - 1) {
-      listRef.current?.scrollToIndex({ index: current + 1, animated: true })
-      // setCurrent updated by onMomentumScrollEnd
+      setCurrent(nextIndex)
+      listRef.current?.scrollToOffset({ offset: width * nextIndex, animated: true })
     } else {
       finish()
     }
@@ -279,7 +281,7 @@ export default function OnboardingScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: colors.background,
   },
   topBar: {
     flexDirection: 'row',
@@ -290,7 +292,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   skipText: {
-    fontSize: 14,
+    fontSize: 15,
     color: colors.textSecondary,
   },
   slide: {
@@ -313,7 +315,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   badge: {
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
     letterSpacing: 0.3,
   },
@@ -325,7 +327,7 @@ const styles = StyleSheet.create({
     lineHeight: 38,
   },
   body: {
-    fontSize: 14,
+    fontSize: 15,
     color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 22,
@@ -359,7 +361,7 @@ const styles = StyleSheet.create({
   btnText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#fff',
+    color: colors.onPrimary,
     letterSpacing: 0.3,
   },
 })

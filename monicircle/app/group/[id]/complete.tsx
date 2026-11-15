@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import {
   StyleSheet,
   View,
-  Text,
   ScrollView,
   TouchableOpacity,
   SafeAreaView,
   ActivityIndicator,
   Alert,
-} from 'react-native';
+} from 'react-native'
+import { Text } from '../../../components/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/context/auth';
@@ -22,8 +22,10 @@ import {
 } from '@/firebase/groups';
 import { calcLeftoverSplit } from '@/firebase/calculations';
 import { colors } from '@/constants/colors';
+import { FEATURES } from '@/constants/features';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
+import { recordPositiveAction } from '@/lib/reviewPrompt';
 
 type MemberSummary = {
   id: string;
@@ -98,6 +100,7 @@ export default function CompleteScreen() {
             setCompleting(true);
             try {
               await completeGroup(groupId);
+              recordPositiveAction();
               Alert.alert('완료', '계 모임이 성공적으로 완료되었습니다!', [
                 { text: '확인', onPress: () => router.replace('/(tabs)') },
               ]);
@@ -213,7 +216,7 @@ export default function CompleteScreen() {
         </View>
 
         {/* Shared Fund Leftover */}
-        {leftover && (
+        {FEATURES.sharedFund && leftover && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>공동 적립금 잔액 분배</Text>
             <View style={styles.leftoverCard}>
@@ -267,7 +270,7 @@ export default function CompleteScreen() {
                         ? `₩${member.potReceived.toLocaleString()}`
                         : '미수령'}
                     </Text>
-                    {leftover && (
+                    {FEATURES.sharedFund && leftover && (
                       <Text style={styles.memberRefund}>
                         + 환급 ₩{Math.floor(leftover.perMember).toLocaleString()}
                       </Text>
@@ -399,7 +402,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
   },
-  statLabel: { fontSize: 10, color: colors.textSecondary, textAlign: 'center' },
+  statLabel: { fontSize: 12, color: colors.textSecondary, textAlign: 'center' },
   statValue: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary, textAlign: 'center' },
 
   section: { gap: spacing.md },
@@ -455,13 +458,13 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.surface,
   },
-  turnBadgeText: { fontSize: 9, color: colors.surface, fontWeight: fontWeight.bold },
+  turnBadgeText: { fontSize: 12, color: colors.surface, fontWeight: fontWeight.bold },
   memberInfo: { flex: 1, gap: 2 },
   memberName: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
-  memberMeta: { fontSize: 11, color: colors.textSecondary },
-  memberRefund: { fontSize: 11, color: colors.success, fontWeight: fontWeight.medium },
+  memberMeta: { fontSize: 12, color: colors.textSecondary },
+  memberRefund: { fontSize: 12, color: colors.success, fontWeight: fontWeight.medium },
   memberNetWrap: { alignItems: 'flex-end', gap: 2 },
-  memberNetLabel: { fontSize: 10, color: colors.textLight },
+  memberNetLabel: { fontSize: 12, color: colors.textLight },
   memberNet: { fontSize: fontSize.sm, fontWeight: fontWeight.bold },
 
   notice: {

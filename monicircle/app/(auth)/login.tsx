@@ -1,7 +1,6 @@
 import React, { useEffect } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
@@ -10,6 +9,8 @@ import {
   Alert,
   ActivityIndicator,
 } from 'react-native'
+import { Text } from '../../components/AppText'
+import { t } from '@/i18n'
 import * as WebBrowser from 'expo-web-browser'
 import * as Google from 'expo-auth-session/providers/google'
 import { makeRedirectUri } from 'expo-auth-session'
@@ -37,17 +38,17 @@ export default function LoginScreen() {
     if (response?.type === 'success') {
       const { id_token } = response.params
       signInWithGoogle(id_token).catch((e: any) =>
-        Alert.alert('Sign in failed', e.message)
+        Alert.alert(t('auth.signInFailed'), e.message)
       )
     } else if (response?.type === 'error') {
-      Alert.alert('Sign in failed', response.error?.message ?? 'Unknown error')
+      Alert.alert(t('auth.signInFailed'), response.error?.message ?? 'Unknown error')
     }
   }, [response])
 
   const handleGoogleLogin = async () => {
     if (Platform.OS === 'web') {
       signInWithGoogleWeb().catch((e: any) =>
-        Alert.alert('Sign in failed', e.message)
+        Alert.alert(t('auth.signInFailed'), e.message)
       )
     } else {
       await promptAsync()
@@ -86,8 +87,8 @@ export default function LoginScreen() {
               )
             })}
           </View>
-          <Text style={styles.appName}>MoniCircle</Text>
-          <Text style={styles.tagline}>Save together, grow together</Text>
+          <Text style={styles.appName}>{t('app.name')}</Text>
+          <Text style={styles.tagline}>{t('app.tagline')}</Text>
         </View>
 
         <View style={styles.illustrationSection}>
@@ -110,7 +111,7 @@ export default function LoginScreen() {
                     },
                   ]}
                 >
-                  <Text style={[styles.memberInitials, { color: isActive ? '#fff' : colors.primaryLight }]}>
+                  <Text style={[styles.memberInitials, { color: isActive ? colors.onPrimary : colors.primaryLight }]}>
                     {initials}
                   </Text>
                 </View>
@@ -118,7 +119,7 @@ export default function LoginScreen() {
             })}
             <View style={styles.circlePotBox}>
               <Text style={styles.circlePotAmount}>₩4,000,000</Text>
-              <Text style={styles.circlePotLabel}>this round</Text>
+              <Text style={styles.circlePotLabel}>{t('auth.thisRound')}</Text>
             </View>
           </View>
         </View>
@@ -128,19 +129,19 @@ export default function LoginScreen() {
             <View style={styles.googleIcon}>
               <Text style={styles.googleIconText}>G</Text>
             </View>
-            <Text style={styles.googleBtnText}>Continue with Google</Text>
+            <Text style={styles.googleBtnText}>{t('auth.signInWithGoogle')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.appleBtn} onPress={handleAppleLogin} activeOpacity={0.85}>
-            <MaterialCommunityIcons name="apple" size={20} color="#fff" />
-            <Text style={styles.appleBtnText}>Continue with Apple</Text>
+            <MaterialCommunityIcons name="apple" size={20} color={colors.text} />
+            <Text style={styles.appleBtnText}>{t('auth.signInWithApple')}</Text>
           </TouchableOpacity>
 
           <Text style={styles.terms}>
             By continuing you agree to our{' '}
-            <Text style={styles.termsLink}>Terms of Service</Text>
+            <Text style={styles.termsLink}>{t('auth.terms')}</Text>
             {' '}and{' '}
-            <Text style={styles.termsLink}>Privacy Policy</Text>
+            <Text style={styles.termsLink}>{t('auth.privacy')}</Text>
           </Text>
         </View>
 
@@ -180,7 +181,7 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 3,
-    borderColor: '#fff',
+    borderColor: colors.onPrimary,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -188,7 +189,7 @@ const styles = StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
-    backgroundColor: '#fff',
+    backgroundColor: colors.onPrimary,
   },
   logoDot: {
     position: 'absolute',
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   tagline: {
-    fontSize: 14,
+    fontSize: 15,
     color: colors.textSecondary,
     marginTop: 4,
   },
@@ -233,7 +234,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   memberInitials: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '500',
   },
   circlePotBox: {
@@ -245,7 +246,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   circlePotLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: colors.textSecondary,
     marginTop: 2,
   },
@@ -273,11 +274,11 @@ const styles = StyleSheet.create({
   },
   googleIconText: {
     color: '#fff',
-    fontSize: 12,
+    fontSize: 13,
     fontWeight: '600',
   },
   googleBtnText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
     color: colors.text,
   },
@@ -285,18 +286,20 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.dark,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: 12,
     padding: 14,
     gap: 10,
   },
   appleBtnText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500',
-    color: '#fff',
+    color: colors.text,
   },
   terms: {
-    fontSize: 11,
+    fontSize: 12,
     color: colors.textLight,
     textAlign: 'center',
     lineHeight: 16,

@@ -59,8 +59,8 @@ export default function RotationCircle({ members, currentRound, size = 280 }: Pr
               alignmentBaseline="middle"
               fontSize={isCurrent ? 10 : 8}
               fontWeight="600"
-              fill="#fff"
-            >
+              fill={colors.onPrimary}
+             fontFamily="Pretendard-SemiBold">
               {member.turnNumber}
             </SvgText>
           </G>
@@ -74,7 +74,7 @@ export default function RotationCircle({ members, currentRound, size = 280 }: Pr
         textAnchor="middle"
         fontSize={13}
         fill={colors.textSecondary}
-      >
+       fontFamily="Pretendard-Regular">
         Round
       </SvgText>
       <SvgText
@@ -84,7 +84,7 @@ export default function RotationCircle({ members, currentRound, size = 280 }: Pr
         fontSize={28}
         fontWeight="700"
         fill={colors.text}
-      >
+       fontFamily="Pretendard-Bold">
         {currentRound}
       </SvgText>
     </Svg>

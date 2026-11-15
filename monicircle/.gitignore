@@ -40,3 +40,15 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# build output served by Firebase Hosting (regenerate with
+# `npx expo export --platform web --output-dir dist-new && cp -a dist-new/. public/app/`)
+dist-new/
+public/app/
+
+# working files
+_i18n_tools/
+_backup_*/
+*.bak
+firebase-debug.log
+.firebase/

@@ -1,8 +1,14 @@
 import { useEffect, useState, useCallback } from 'react';
 import {
-  StyleSheet, View, Text, FlatList, SafeAreaView,
-  TouchableOpacity, ActivityIndicator, TextInput, RefreshControl,
-} from 'react-native';
+  StyleSheet,
+  View,
+  FlatList,
+  SafeAreaView,
+  TouchableOpacity,
+  ActivityIndicator,
+  RefreshControl,
+} from 'react-native'
+import { Text, TextInput } from '../../components/AppText';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { getPublicGroups, type GroupCategory, type GroupCycle } from '@/firebase/groups';
@@ -260,7 +266,7 @@ const styles = StyleSheet.create({
   cardStats: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.background, borderRadius: radius.md, padding: spacing.md },
   cardStat: { flex: 1, alignItems: 'center' },
   cardStatValue: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
-  cardStatLabel: { fontSize: 10, color: colors.textSecondary, marginTop: 2 },
+  cardStatLabel: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
   divider: { width: 1, height: 28, backgroundColor: colors.border },
   joinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   joinStatus: { fontSize: fontSize.xs, color: colors.textSecondary },

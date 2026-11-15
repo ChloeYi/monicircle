@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import {
-  StyleSheet, View, Text, ScrollView, SafeAreaView,
+  StyleSheet,
+  View,
+  ScrollView,
+  SafeAreaView,
   TouchableOpacity,
-} from 'react-native';
+} from 'react-native'
+import { Text } from '../../components/AppText';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors } from '@/constants/colors';
@@ -25,7 +29,7 @@ const FAQ_KO: FAQSection[] = [
     title: '계주 (운영자)',
     items: [
       { q: '계주가 하는 일은 무엇인가요?', a: '계주는 계를 만들고 멤버 참여를 승인하며, 납입 순번을 확정하고, 납입 증빙을 승인/거절합니다. 그룹 설정을 관리하고 문제가 생기면 조정하는 역할입니다.' },
-      { q: '순번은 어떻게 정하나요?', a: '각 멤버가 원하는 순번을 요청합니다. 같은 순번을 원하는 사람이 있으면 계주가 조정합니다. 계주가 "순번 확정" 버튼을 누르면 이후로는 변경이 불가능합니다 (계주가 잠금 해제 후 다시 설정 가능).' },
+      { q: '순번은 어떻게 정하나요?', a: '계주가 정합니다. 멤버별로 번호를 직접 입력하거나, 목록에서 순서를 위아래로 바꿔 정할 수 있고, 자동 배정도 가능합니다. 계주가 "순번 확정" 버튼을 누르면 이후로는 변경할 수 없습니다 (계주가 잠금을 해제하면 다시 설정 가능).' },
       { q: '미납자가 있으면 어떻게 되나요?', a: '납입일 다음 날 자동으로 미납 처리되며 계주와 해당 멤버에게 알림이 갑니다. 앱에서 미납으로 표시만 될 뿐, 자동 패널티는 없습니다. 계주가 직접 멤버와 소통하여 해결해야 합니다.' },
     ],
   },
@@ -38,17 +42,10 @@ const FAQ_KO: FAQSection[] = [
     ],
   },
   {
-    title: '공동 적립금',
-    items: [
-      { q: '공동 적립금이 뭔가요?', a: '매 회차마다 멤버들이 추가로 소액(예: 1만원)을 모아두는 공동 자금입니다. 회식, 선물 등 그룹 공동 지출에 사용할 수 있으며, 지출은 과반수 투표로 결정됩니다.' },
-      { q: '계 종료 후 남은 적립금은?', a: '계 종료 시 남은 잔액이 멤버 수로 균등 분배됩니다. 각 멤버가 받을 금액이 앱에 표시됩니다.' },
-    ],
-  },
-  {
     title: '보안 및 개인정보',
     items: [
       { q: '내 계좌 정보가 안전한가요?', a: '모니서클은 계좌번호를 저장하지 않습니다. 납입 방법(카카오페이, 토스 등)만 선택하며, 실제 계좌 정보는 멤버 간 직접 공유됩니다.' },
-      { q: '그룹을 비공개로 설정하면?', a: '초대 링크나 코드를 받은 사람만 참여를 요청할 수 있습니다. 공개 그룹 탐색에 표시되지 않습니다.' },
+      { q: '계에는 어떻게 참여하나요?', a: '계주가 보내준 초대 링크로만 참여를 요청할 수 있고, 계주가 승인하면 멤버가 됩니다. 모르는 사람은 들어올 수 없어요.' },
     ],
   },
 ];
@@ -66,7 +63,7 @@ const FAQ_EN: FAQSection[] = [
     title: 'Organizer (계주)',
     items: [
       { q: 'What does the organizer do?', a: 'The organizer creates the circle, approves member join requests, sets the rotation order, and approves or rejects payment proofs. They manage group settings and resolve conflicts.' },
-      { q: 'How is the rotation order set?', a: 'Members request their preferred slot. If two members want the same slot, the organizer decides. Once "Lock Order" is pressed, the order is final (the organizer can unlock to readjust if needed).' },
+      { q: 'How is the rotation order set?', a: 'The organizer sets it: type a number for each member, drag-free reorder with the up/down arrows, or use auto-assign. Once "Lock Order" is pressed, the order is final (the organizer can unlock to adjust it again).' },
       { q: 'What happens if someone doesn\'t pay?', a: 'The day after the due date, they\'re automatically marked overdue and both the organizer and the member receive a notification. No automatic penalty is applied — the organizer handles it directly.' },
     ],
   },
@@ -76,13 +73,6 @@ const FAQ_EN: FAQSection[] = [
       { q: 'How do I pay?', a: 'Send money directly via bank transfer (or Kakao Pay/Toss for Korean users), then upload a screenshot of your payment in the app. The organizer will confirm it.' },
       { q: 'What if my proof is rejected?', a: 'You\'ll see a rejection reason. Pay the correct amount and re-upload your proof.' },
       { q: 'What if the due date falls on a weekend?', a: 'The app doesn\'t auto-adjust dates. Pay before the holiday or coordinate with your organizer in advance.' },
-    ],
-  },
-  {
-    title: 'Shared Fund',
-    items: [
-      { q: 'What is the shared fund?', a: 'An optional extra contribution per member each round (e.g. ₩10,000) pooled for group expenses like meals or gifts. Spending requires majority vote approval.' },
-      { q: 'What happens to leftover funds at the end?', a: 'Remaining balance is split equally among all members. Each member\'s share is shown in the app.' },
     ],
   },
 ];

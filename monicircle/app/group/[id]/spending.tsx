@@ -1,17 +1,17 @@
 import React, { useState, useEffect } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
   ScrollView,
   Alert,
   Modal,
-  TextInput,
   ActivityIndicator,
   Image,
+  Platform,
 } from 'react-native'
+import { Text, TextInput } from '../../../components/AppText'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import * as ImagePicker from 'expo-image-picker'
@@ -84,9 +84,15 @@ export default function SpendingScreen() {
     if (!result.canceled) setReceiptUri(result.assets[0].uri)
   }
 
+  function notify(title: string, message: string) {
+    // React Native's Alert doesn't render on web — use window.alert there
+    if (Platform.OS === 'web') window.alert(`${title}\n\n${message}`)
+    else Alert.alert(title, message)
+  }
+
   async function handlePropose() {
     if (!id || !user || !proposeAmount || !proposeDesc || !receiptUri) {
-      Alert.alert('Missing info', 'Please fill all fields and attach a receipt.')
+      notify('Missing info', 'Please fill all fields and attach a receipt.')
       return
     }
     setSubmitting(true)
@@ -97,7 +103,7 @@ export default function SpendingScreen() {
       setReceiptUri(null)
       setProposing(false)
     } catch (e: any) {
-      Alert.alert('Error', e.message)
+      notify('Error', e?.message ?? String(e))
     } finally {
       setSubmitting(false)
     }
@@ -277,7 +283,7 @@ export default function SpendingScreen() {
                 <Text style={styles.cancelBtnText}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.submitBtn, submitting && { opacity: 0.6 }]} onPress={handlePropose} disabled={submitting}>
-                {submitting ? <ActivityIndicator color="#fff" size="small" /> : <Text style={styles.submitBtnText}>Submit</Text>}
+                {submitting ? <ActivityIndicator color={colors.onPrimary} size="small" /> : <Text style={styles.submitBtnText}>Submit</Text>}
               </TouchableOpacity>
             </View>
           </View>
@@ -300,62 +306,62 @@ const styles = StyleSheet.create({
   },
   topbarCenter: { flex: 1, alignItems: 'center' },
   topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-  topbarSub: { fontSize: 11, color: colors.textSecondary, marginTop: 1 },
+  topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
   scroll: { padding: 16, gap: 12, paddingBottom: 32 },
   balanceCard: { backgroundColor: colors.primary, borderRadius: 14, padding: 16 },
-  balanceLabel: { fontSize: 11, color: colors.primaryLighter, marginBottom: 4 },
-  balanceAmount: { fontSize: 26, fontWeight: '500', color: '#fff' },
+  balanceLabel: { fontSize: 12, color: colors.primaryLighter, marginBottom: 4 },
+  balanceAmount: { fontSize: 26, fontWeight: '500', color: colors.onPrimary },
   progressBar: { width: '100%', height: 4, backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 2, marginTop: 10, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: '#FFD54F', borderRadius: 2 },
-  balanceDetail: { fontSize: 11, color: colors.primaryLighter, marginTop: 6 },
-  sectionLabel: { fontSize: 11, fontWeight: '500', color: colors.textSecondary, letterSpacing: 0.5, marginBottom: 2 },
+  balanceDetail: { fontSize: 12, color: colors.primaryLighter, marginTop: 6 },
+  sectionLabel: { fontSize: 12, fontWeight: '500', color: colors.textSecondary, letterSpacing: 0.5, marginBottom: 2 },
   voteCard: { backgroundColor: colors.surface, borderWidth: 1, borderRadius: 12, padding: 14, gap: 12 },
   voteHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   avatar: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   voteHeaderInfo: { flex: 1 },
-  voteName: { fontSize: 12, color: colors.textSecondary },
-  voteTitle: { fontSize: 13, fontWeight: '500', color: colors.text },
+  voteName: { fontSize: 13, color: colors.textSecondary },
+  voteTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
   badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
   badgeSuccess: { backgroundColor: colors.successBg },
   badgeWarn: { backgroundColor: colors.warningBg },
   badgeDanger: { backgroundColor: colors.dangerBg },
-  badgeText: { fontSize: 11, fontWeight: '500' },
+  badgeText: { fontSize: 12, fontWeight: '500' },
   receiptBox: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.background, borderRadius: 8, padding: 10 },
   receiptIcon: { width: 38, height: 38, backgroundColor: colors.warningBg, borderRadius: 8, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   receiptInfo: { flex: 1 },
-  receiptTitle: { fontSize: 12, fontWeight: '500', color: colors.text },
+  receiptTitle: { fontSize: 13, fontWeight: '500', color: colors.text },
   viewBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6, borderWidth: 0.5, borderColor: colors.border },
-  viewBtnText: { fontSize: 11, color: colors.textSecondary },
+  viewBtnText: { fontSize: 12, color: colors.textSecondary },
   voteCount: { paddingVertical: 2 },
-  voteCountText: { fontSize: 12, color: colors.textSecondary },
+  voteCountText: { fontSize: 13, color: colors.textSecondary },
   voteActions: { flexDirection: 'row', gap: 10 },
   approveBtn: { flex: 1, backgroundColor: colors.successBg, borderRadius: 8, padding: 10, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 4 },
-  approveBtnText: { fontSize: 13, fontWeight: '500', color: colors.successText },
+  approveBtnText: { fontSize: 14, fontWeight: '500', color: colors.successText },
   rejectBtn: { flex: 1, backgroundColor: colors.dangerBg, borderRadius: 8, padding: 10, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 4 },
-  rejectBtnText: { fontSize: 13, fontWeight: '500', color: colors.dangerText },
+  rejectBtnText: { fontSize: 14, fontWeight: '500', color: colors.dangerText },
   votedBox: { borderRadius: 8, padding: 10, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: 4 },
   votedApprove: { backgroundColor: colors.successBg },
   votedReject: { backgroundColor: colors.dangerBg },
-  votedText: { fontSize: 13, fontWeight: '500' },
+  votedText: { fontSize: 14, fontWeight: '500' },
   historyCard: { backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 12 },
   historyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 0.5, borderBottomColor: colors.borderLight },
   historyIcon: { width: 34, height: 34, borderRadius: 8, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
   historyInfo: { flex: 1 },
-  historyTitle: { fontSize: 13, fontWeight: '500', color: colors.text },
-  historyMeta: { fontSize: 11, color: colors.textSecondary },
+  historyTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
+  historyMeta: { fontSize: 12, color: colors.textSecondary },
   emptyCard: { backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border, borderRadius: 12, padding: 24, alignItems: 'center', gap: 8 },
-  emptyText: { fontSize: 13, color: colors.textSecondary },
+  emptyText: { fontSize: 14, color: colors.textSecondary },
   proposeBtn: { backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border, borderRadius: 12, padding: 14, alignItems: 'center' },
-  proposeBtnText: { fontSize: 14, color: colors.text },
+  proposeBtnText: { fontSize: 15, color: colors.text },
   modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
   modalCard: { backgroundColor: colors.surface, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 24, gap: 12 },
   modalTitle: { fontSize: 16, fontWeight: '500', color: colors.text, marginBottom: 4 },
-  input: { borderWidth: 0.5, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: colors.text, backgroundColor: colors.background },
+  input: { borderWidth: 0.5, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: colors.text, backgroundColor: colors.background },
   receiptPickBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, backgroundColor: colors.primaryBg, borderRadius: 10 },
-  receiptPickText: { fontSize: 13, color: colors.primary, fontWeight: '500' },
+  receiptPickText: { fontSize: 14, color: colors.primary, fontWeight: '500' },
   modalActions: { flexDirection: 'row', gap: 10, marginTop: 4 },
   cancelBtn: { flex: 1, padding: 12, borderRadius: 10, borderWidth: 0.5, borderColor: colors.border, alignItems: 'center' },
-  cancelBtnText: { fontSize: 14, color: colors.textSecondary },
+  cancelBtnText: { fontSize: 15, color: colors.textSecondary },
   submitBtn: { flex: 1, padding: 12, borderRadius: 10, backgroundColor: colors.primary, alignItems: 'center' },
-  submitBtnText: { fontSize: 14, color: '#fff', fontWeight: '500' },
+  submitBtnText: { fontSize: 15, color: colors.onPrimary, fontWeight: '500' },
 })

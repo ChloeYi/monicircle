@@ -1,109 +1,49 @@
 import React from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
   ScrollView,
 } from 'react-native'
+import { Text } from '../../components/AppText'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '../../constants/colors'
 import BrandHeader from '@/components/BrandHeader'
+import { t } from '@/i18n'
 
-const NOTIFICATIONS = [
-  {
-    id: '1',
-    type: 'overdue',
-    title: 'Payment overdue',
-    body: '신예은 · 친구들 여행 계 · Jun 4',
-    time: 'Just now',
-    dot: colors.danger,
-    unread: true,
-  },
-  {
-    id: '2',
-    type: 'vote',
-    title: 'Spending vote needed',
-    body: '박준호 proposed ₩80,000 dinner',
-    time: '2h ago',
-    dot: colors.warning,
-    unread: true,
-  },
-  {
-    id: '3',
-    type: 'proof',
-    title: 'Payment proof submitted',
-    body: '오현정 · Round 4 · Toss',
-    time: '5h ago',
-    dot: colors.info,
-    unread: true,
-  },
-  {
-    id: '4',
-    type: 'approved',
-    title: 'Payment approved',
-    body: 'Your Round 4 proof was confirmed',
-    time: 'Jun 3',
-    dot: colors.primary,
-    unread: false,
-  },
-  {
-    id: '5',
-    type: 'slot',
-    title: 'Slot confirmed',
-    body: '직장 동료 계 · You got turn #3',
-    time: 'Jun 3',
-    dot: colors.info,
-    unread: false,
-  },
-  {
-    id: '6',
-    type: 'reminder',
-    title: 'Payment due in 3 days',
-    body: '교회 모임 계 · Jun 15 · ₩300,000',
-    time: 'Jun 2',
-    dot: colors.warning,
-    unread: false,
-  },
-]
-
-const GYE_END_ALERT = {
-  title: '친구들 여행 계 ending Oct 4',
-  body: 'Leftover fund ÷ 8 = ₩30,000 each',
+type NotifItem = {
+  id: string
+  type: string
+  title: string
+  body: string
+  time: string
+  dot: string
+  unread: boolean
 }
+
+// Intentionally empty: this feed is not wired to a data source yet, and the
+// previous placeholder rows invented member names, rounds and amounts that
+// every user would have seen as if they were their own.
+const NOTIFICATIONS: NotifItem[] = []
 
 export default function NotificationsScreen() {
   const todayNotifs = NOTIFICATIONS.filter((n) => ['Just now', '2h ago', '5h ago'].includes(n.time))
   const yesterdayNotifs = NOTIFICATIONS.filter((n) => n.time.startsWith('Jun 3'))
   const olderNotifs = NOTIFICATIONS.filter((n) => n.time.startsWith('Jun 2'))
+  const isEmpty = NOTIFICATIONS.length === 0
 
-  return (
-    <SafeAreaView style={styles.container}>
-      <BrandHeader right={
-        <TouchableOpacity>
-          <Text style={styles.markRead}>Mark all read</Text>
-        </TouchableOpacity>
-      } />
-
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-
-        <View style={styles.endAlert}>
-          <MaterialCommunityIcons name="check-circle-outline" size={20} color={colors.successText} />
-          <View style={styles.endAlertInfo}>
-            <Text style={styles.endAlertTitle}>{GYE_END_ALERT.title}</Text>
-            <Text style={styles.endAlertBody}>{GYE_END_ALERT.body}</Text>
-          </View>
-        </View>
-
-        <Text style={styles.sectionLabel}>TODAY</Text>
+  const section = (label: string, items: NotifItem[]) =>
+    items.length === 0 ? null : (
+      <>
+        <Text style={styles.sectionLabel}>{label}</Text>
         <View style={styles.notifCard}>
-          {todayNotifs.map((n, i) => (
+          {items.map((n, i) => (
             <View
               key={n.id}
               style={[
                 styles.notifRow,
-                i === todayNotifs.length - 1 && { borderBottomWidth: 0 },
+                i === items.length - 1 && { borderBottomWidth: 0 },
                 n.unread && styles.notifUnread,
               ]}
             >
@@ -117,47 +57,42 @@ export default function NotificationsScreen() {
             </View>
           ))}
         </View>
+      </>
+    )
 
-        <Text style={styles.sectionLabel}>YESTERDAY</Text>
-        <View style={styles.notifCard}>
-          {yesterdayNotifs.map((n, i) => (
-            <View
-              key={n.id}
-              style={[styles.notifRow, i === yesterdayNotifs.length - 1 && { borderBottomWidth: 0 }]}
-            >
-              <View style={[styles.dot, { backgroundColor: n.dot }]} />
-              <View style={styles.notifInfo}>
-                <Text style={styles.notifTitle}>{n.title}</Text>
-                <Text style={styles.notifBody}>{n.body}</Text>
-              </View>
-              <Text style={styles.notifTime}>{n.time}</Text>
-            </View>
-          ))}
-        </View>
+  return (
+    <SafeAreaView style={styles.container}>
+      <BrandHeader right={
+        isEmpty ? undefined : (
+          <TouchableOpacity>
+            <Text style={styles.markRead}>{t('notifications.markAllRead')}</Text>
+          </TouchableOpacity>
+        )
+      } />
 
-        <Text style={styles.sectionLabel}>EARLIER</Text>
-        <View style={styles.notifCard}>
-          {olderNotifs.map((n, i) => (
-            <View
-              key={n.id}
-              style={[styles.notifRow, i === olderNotifs.length - 1 && { borderBottomWidth: 0 }]}
-            >
-              <View style={[styles.dot, { backgroundColor: n.dot }]} />
-              <View style={styles.notifInfo}>
-                <Text style={styles.notifTitle}>{n.title}</Text>
-                <Text style={styles.notifBody}>{n.body}</Text>
-              </View>
-              <Text style={styles.notifTime}>{n.time}</Text>
-            </View>
-          ))}
-        </View>
-
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        {isEmpty ? (
+          <View style={styles.emptyWrap}>
+            <MaterialCommunityIcons name="bell-outline" size={40} color={colors.textLight} />
+            <Text style={styles.emptyTitle}>{t('notifications.empty')}</Text>
+            <Text style={styles.emptyBody}>{t('notifications.emptyBody')}</Text>
+          </View>
+        ) : (
+          <>
+            {section(t('notifications.today'), todayNotifs)}
+            {section(t('notifications.yesterday'), yesterdayNotifs)}
+            {section(t('notifications.earlier'), olderNotifs)}
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
+  emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingTop: 96, gap: 10 },
+  emptyTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
+  emptyBody: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', paddingHorizontal: 32 },
   container: { flex: 1, backgroundColor: colors.background },
   topbar: {
     flexDirection: 'row',
@@ -170,7 +105,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   topbarTitle: { fontSize: 17, fontWeight: '500', color: colors.text },
-  markRead: { fontSize: 13, color: colors.primary },
+  markRead: { fontSize: 14, color: colors.primary },
   scroll: { padding: 16, gap: 12, paddingBottom: 32 },
   endAlert: {
     flexDirection: 'row',
@@ -183,10 +118,10 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   endAlertInfo: { flex: 1 },
-  endAlertTitle: { fontSize: 13, fontWeight: '500', color: colors.successText },
-  endAlertBody: { fontSize: 12, color: colors.primary, marginTop: 2 },
+  endAlertTitle: { fontSize: 14, fontWeight: '500', color: colors.successText },
+  endAlertBody: { fontSize: 13, color: colors.primary, marginTop: 2 },
   sectionLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '500',
     color: colors.textSecondary,
     letterSpacing: 0.5,
@@ -218,9 +153,9 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   notifInfo: { flex: 1 },
-  notifTitle: { fontSize: 13, fontWeight: '500', color: colors.text },
-  notifBody: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
-  notifTime: { fontSize: 11, color: colors.textLight, flexShrink: 0 },
+  notifTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
+  notifBody: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+  notifTime: { fontSize: 12, color: colors.textLight, flexShrink: 0 },
   unreadDot: {
     width: 6,
     height: 6,

@@ -1,11 +1,9 @@
 import React, { useState } from 'react'
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   SafeAreaView,
-  TextInput,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -13,6 +11,7 @@ import {
   Alert,
   Image,
 } from 'react-native'
+import { Text, TextInput } from '../../components/AppText'
 import { useAuth } from '@/context/auth'
 import { createOrUpdateUserProfile } from '@/firebase/auth'
 import { colors } from '../../constants/colors'
@@ -150,7 +149,7 @@ export default function ProfileSetupScreen() {
             activeOpacity={0.85}
           >
             {loading
-              ? <ActivityIndicator color="#fff" />
+              ? <ActivityIndicator color={colors.onPrimary} />
               : <Text style={styles.completeBtnText}>{s.complete}</Text>
             }
           </TouchableOpacity>
@@ -165,7 +164,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4 },
   langToggle: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: colors.primary },
-  langText: { fontSize: 12, fontWeight: '500', color: colors.primary },
+  langText: { fontSize: 13, fontWeight: '500', color: colors.primary },
   inner: { padding: 24, paddingTop: 32, gap: 24 },
   header: { alignItems: 'center', gap: 10 },
   avatarImage: { width: 80, height: 80, borderRadius: 40, borderWidth: 2, borderColor: colors.primaryLighter },
@@ -176,25 +175,25 @@ const styles = StyleSheet.create({
   },
   avatarInitials: { fontSize: 26, fontWeight: '600', color: colors.primary },
   headerTitle: { fontSize: 20, fontWeight: '600', color: colors.text },
-  headerSub: { fontSize: 13, color: colors.textSecondary, textAlign: 'center' },
+  headerSub: { fontSize: 14, color: colors.textSecondary, textAlign: 'center' },
   form: { gap: 20 },
   fieldWrap: { gap: 6 },
-  label: { fontSize: 13, fontWeight: '500', color: colors.text },
+  label: { fontSize: 14, fontWeight: '500', color: colors.text },
   input: {
     backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border,
-    borderRadius: 10, padding: 13, fontSize: 14, color: colors.text,
+    borderRadius: 10, padding: 13, fontSize: 15, color: colors.text,
   },
-  fieldHint: { fontSize: 11, color: colors.textLight, marginTop: 2 },
+  fieldHint: { fontSize: 12, color: colors.textLight, marginTop: 2 },
   paymentSection: { gap: 8 },
   methodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
   methodPill: {
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
     borderWidth: 0.5, borderColor: colors.border, backgroundColor: colors.surface,
   },
-  methodText: { fontSize: 12, color: colors.textSecondary },
+  methodText: { fontSize: 13, color: colors.textSecondary },
   methodPillSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  methodTextSelected: { color: '#fff', fontWeight: '500' },
+  methodTextSelected: { color: colors.onPrimary, fontWeight: '500' },
   completeBtn: { backgroundColor: colors.primary, borderRadius: 12, padding: 15, alignItems: 'center', marginTop: 8 },
   completeBtnDisabled: { backgroundColor: colors.grayLight },
-  completeBtnText: { fontSize: 15, fontWeight: '500', color: '#fff' },
+  completeBtnText: { fontSize: 15, fontWeight: '500', color: colors.onPrimary },
 })
