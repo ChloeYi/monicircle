@@ -3,8 +3,12 @@ import { Platform } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors } from '@/constants/colors';
 import { t } from '@/i18n';
+import { useLanguage } from '@/context/language';
 
 export default function TabLayout() {
+  // Subscribe to language so the tab titles re-render on toggle; without this
+  // the navigator keeps the labels from first render.
+  useLanguage();
   return (
     <Tabs
       screenOptions={{
