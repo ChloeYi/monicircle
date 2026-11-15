@@ -129,13 +129,12 @@ export async function requestTurnSlot(
 }
 
 export async function getMemberRecord(groupId: string, userId: string) {
-  const q = query(
-    collection(db, 'groups', groupId, 'members'),
-    where('userId', '==', userId)
-  );
-  const snap = await getDocs(q);
-  if (snap.empty) return null;
-  return { id: snap.docs[0].id, ...snap.docs[0].data() } as any;
+  // Member documents are keyed by userId, so this is a direct read rather
+  // than a collection query -- which matters before you are a member, when
+  // the rules let you read your own row but not list the subcollection.
+  const snap = await getDoc(doc(db, 'groups', groupId, 'members', userId));
+  if (!snap.exists()) return null;
+  return { id: snap.id, ...snap.data() } as any;
 }
 
 export async function getSharedFundBalance(groupId: string): Promise<number> {

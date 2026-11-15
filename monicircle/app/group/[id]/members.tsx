@@ -205,8 +205,12 @@ export default function MembersScreen() {
               <View style={styles.info}>
                 <Text style={styles.name}>{item.name}</Text>
                 <Text style={styles.meta}>
-                  {item.turnNumber != null ? `Turn #${item.turnNumber}` : item.requestedTurn != null ? `Requested #${item.requestedTurn}` : 'No turn yet'}
-                  {item.userId === group?.gyejuId ? ' · Organizer' : ''}
+                  {item.turnNumber != null
+                    ? t('group.turnNo', { n: item.turnNumber })
+                    : item.requestedTurn != null
+                    ? t('group.turnRequested', { n: item.requestedTurn })
+                    : t('group.turnNone')}
+                  {item.userId === group?.gyejuId ? t('group.organizerSuffix') : ''}
                 </Text>
               </View>
               <View style={styles.right}>

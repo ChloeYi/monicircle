@@ -44,18 +44,22 @@ service cloud.firestore {
 
     // ── Groups ───────────────────────────────────────────────────────────────
     match /groups/{groupId} {
-      allow read: if isSignedIn() && (
-        resource.data.isPublic == true ||
-        resource.data.gyejuId == request.auth.uid ||
-        isApprovedMember(groupId)
-      );
+      // Readable by any signed-in user: the invite link carries a random
+      // 20-character group id, and an invitee must be able to read the
+      // circle's name and terms before requesting a place. Restricting this
+      // to members made joining impossible -- reading required membership
+      // and membership required joining. The subcollections below stay
+      // limited to participants.
+      allow read: if isSignedIn();
       allow create: if isSignedIn();
       allow update: if isGroupGyeju(groupId);
       allow delete: if isGroupGyeju(groupId);
 
       // Members
       match /members/{memberId} {
-        allow read: if isGroupParticipant(groupId);
+        // Your own row is always readable: the join screen checks whether you
+        // already have a pending or approved request before you are a member.
+        allow read: if isGroupParticipant(groupId) || memberId == request.auth.uid;
         allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
         allow update: if isGroupGyeju(groupId) ||
           (resource.data.userId == request.auth.uid &&

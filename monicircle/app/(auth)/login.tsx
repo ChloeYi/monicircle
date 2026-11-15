@@ -138,9 +138,9 @@ export default function LoginScreen() {
           </TouchableOpacity>
 
           <Text style={styles.terms}>
-            By continuing you agree to our{' '}
+            {t('auth.agreePrefix')}
             <Text style={styles.termsLink}>{t('auth.terms')}</Text>
-            {' '}and{' '}
+            {t('auth.agreeMid')}
             <Text style={styles.termsLink}>{t('auth.privacy')}</Text>
           </Text>
         </View>

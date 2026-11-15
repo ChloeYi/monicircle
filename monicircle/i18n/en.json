@@ -121,7 +121,16 @@
     "turnsNeededTitle": "Turn order required",
     "turnsNeededBody": "Every member needs a turn number first. Use manual or automatic assignment.",
     "dueIn": "Due %{date}",
-    "recipientUnknown": "Recipient TBD"
+    "recipientUnknown": "Recipient TBD",
+    "joinRequested": "Request sent",
+    "joinRequestedBody": "Your request was sent. The organizer will review it.",
+    "joinPending": "Waiting for approval",
+    "joinPendingBody": "You can open the circle once the organizer approves you.",
+    "joinApproved": "✓ You are already in this circle",
+    "goToGroup": "Go to circle →",
+    "turnRequested": "Requested #%{n}",
+    "turnNone": "No turn yet",
+    "organizerSuffix": " · Organizer"
   },
   "payment": {
     "uploadProof": "Upload payment proof",

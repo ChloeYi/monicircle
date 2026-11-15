@@ -121,7 +121,16 @@
     "turnsNeededTitle": "순번 필요",
     "turnsNeededBody": "모든 멤버의 순번을 지정한 후 시작할 수 있습니다. 순번 직접 정하기나 자동 배정을 사용하세요.",
     "dueIn": "%{date} 납입 예정",
-    "recipientUnknown": "수령자 미정"
+    "recipientUnknown": "수령자 미정",
+    "joinRequested": "요청 완료",
+    "joinRequestedBody": "참여 요청이 전송되었습니다. 계주 승인을 기다려주세요.",
+    "joinPending": "승인 대기 중입니다",
+    "joinPendingBody": "계주가 승인하면 계모임에 들어갈 수 있습니다.",
+    "joinApproved": "✓ 이미 참여 중인 계 모임입니다",
+    "goToGroup": "모임 바로가기 →",
+    "turnRequested": "%{n}번 희망",
+    "turnNone": "순번 미정",
+    "organizerSuffix": " · 계주"
   },
   "payment": {
     "uploadProof": "납입 증빙 업로드",

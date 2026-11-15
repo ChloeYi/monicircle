@@ -17,6 +17,7 @@ import { colors } from '@/constants/colors';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 import { isKorean } from '@/i18n';
+import { notify } from '@/lib/confirm';
 
 type PaymentMethod = 'kakao' | 'toss' | 'bank';
 
@@ -33,7 +34,7 @@ export default function JoinGroupScreen() {
   const [group, setGroup] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
-  const [alreadyMember, setAlreadyMember] = useState(false);
+  const [memberStatus, setMemberStatus] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank');
 
   const currentUser = state.status === 'authenticated' ? state.user : null;
@@ -48,7 +49,7 @@ export default function JoinGroupScreen() {
         getMemberRecord(groupId, currentUser.uid),
       ]);
       setGroup(g);
-      if (member) setAlreadyMember(true);
+      if (member) setMemberStatus(member.status ?? 'pending');
       setLoading(false);
     }
     init();
@@ -59,11 +60,12 @@ export default function JoinGroupScreen() {
     setJoining(true);
     try {
       await requestJoinGroup(groupId, currentUser.uid, paymentMethod, '');
-      Alert.alert('요청 완료', '참여 요청이 전송되었습니다. 계주 승인을 기다려주세요.', [
-        { text: '확인', onPress: () => router.replace('/(tabs)') },
-      ]);
+      setMemberStatus('pending');
+      notify(t('group.joinRequested'), t('group.joinRequestedBody'), () =>
+        router.replace('/(tabs)'),
+      );
     } catch (e: any) {
-      Alert.alert(t('common.error'), e.message);
+      notify(t('common.error'), e.message);
     } finally {
       setJoining(false);
     }
@@ -120,15 +122,23 @@ export default function JoinGroupScreen() {
           </View>
         </View>
 
-        {alreadyMember ? (
+        {memberStatus ? (
           <View style={styles.alreadyCard}>
-            <Text style={styles.alreadyText}>✓ 이미 참여 중인 계 모임입니다</Text>
-            <TouchableOpacity
-              style={styles.goBtn}
-              onPress={() => router.replace(`/group/${groupId}`)}
-            >
-              <Text style={styles.goBtnText}>모임 바로가기 →</Text>
-            </TouchableOpacity>
+            <Text style={styles.alreadyText}>
+              {memberStatus === 'approved' ? t('group.joinApproved') : t('group.joinPending')}
+            </Text>
+            {memberStatus === 'approved' ? (
+              <TouchableOpacity
+                style={styles.goBtn}
+                onPress={() => router.replace(`/group/${groupId}`)}
+              >
+                <Text style={styles.goBtnText}>{t('group.goToGroup')}</Text>
+              </TouchableOpacity>
+            ) : (
+              // No shortcut while pending: the circle's rounds and members are
+              // not readable until the organizer approves the request.
+              <Text style={styles.alreadySub}>{t('group.joinPendingBody')}</Text>
+            )}
           </View>
         ) : (
           <>
@@ -203,6 +213,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', gap: spacing.md, borderWidth: 1, borderColor: colors.success + '40',
   },
   alreadyText: { fontSize: fontSize.md, color: colors.success, fontWeight: fontWeight.semibold },
+  alreadySub: { marginTop: 6, fontSize: 13, color: colors.textSecondary, textAlign: 'center' },
   goBtn: { backgroundColor: colors.primary, borderRadius: radius.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
   goBtnText: { fontSize: fontSize.md, color: colors.surface, fontWeight: fontWeight.semibold },
   sectionTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
