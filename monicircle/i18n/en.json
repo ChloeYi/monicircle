@@ -170,7 +170,8 @@
     "rejectAction": "Reject",
     "awaitingSub": "%{n} awaiting · Round %{round}",
     "awaitingSubNoRound": "%{n} awaiting",
-    "proofSection": "PAYMENT PROOF — AWAITING (%{n})"
+    "proofSection": "PAYMENT PROOF — AWAITING (%{n})",
+    "memberView": "Round %{n} · my payment"
   },
   "create": {
     "title": "Create Circle",

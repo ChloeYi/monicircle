@@ -170,7 +170,8 @@
     "rejectAction": "거절",
     "awaitingSub": "%{n}건 대기 · %{round}회차",
     "awaitingSubNoRound": "%{n}건 대기",
-    "proofSection": "납입 증빙 — 대기 %{n}건"
+    "proofSection": "납입 증빙 — 대기 %{n}건",
+    "memberView": "%{n}회차 · 내 납입"
   },
   "create": {
     "title": "계 만들기",

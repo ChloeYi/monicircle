@@ -106,8 +106,10 @@ export default function MemberViewScreen() {
       <View style={styles.topbar}>
         <TouchableOpacity onPress={() => router.back()}><MaterialCommunityIcons name="arrow-left" size={20} color={colors.textSecondary} /></TouchableOpacity>
         <View style={styles.topbarCenter}>
-          <Text style={styles.topbarTitle}>친구들 여행 계</Text>
-          <Text style={styles.topbarSub}>Member view · Turn #5</Text>
+          <Text style={styles.topbarTitle} numberOfLines={1}>{group?.title ?? '—'}</Text>
+          <Text style={styles.topbarSub}>
+            {round ? t('payment.memberView', { n: round.roundNumber }) : t('payment.noActiveRound')}
+          </Text>
         </View>
         <View style={{ width: 32 }} />
       </View>
