@@ -343,7 +343,3 @@
     "sun": "Sun"
   }
 }
-  "share": {
-    "title": "Share circle progress",
-    "message": "Our money circle '%{title}' is now %{progress}% complete. We've collected a total of ₩%{total} so far!"  
-  },
