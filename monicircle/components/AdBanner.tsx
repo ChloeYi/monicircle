@@ -26,15 +26,20 @@ export default function AdBanner() {
   const ads = loadAds()
 
   useEffect(() => {
-    if (ads && !initialized) {
-      initialized = true
-      ads.default().initialize().catch(() => {})
+    try {
+      if (ads && !initialized) {
+        initialized = true
+        ads.default().initialize().catch(() => {})
+      }
+    } catch {
+      // 네이티브 광고 모듈이 없는 빌드(예: 광고 추가 전 개발 빌드)에서 조용히 무시
     }
   }, [ads])
 
   if (!ads) return null
 
   const { BannerAd, BannerAdSize } = ads
+  if (!BannerAd || !BannerAdSize) return null
   const unitId = __DEV__ ? TEST_BANNER : PROD_BANNER
 
   return (
