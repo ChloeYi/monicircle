@@ -1,0 +1,49 @@
+import { useEffect } from 'react'
+import { Platform, View } from 'react-native'
+
+// Google 공식 테스트 배너 ID (개발 중엔 항상 이걸 써야 함 — 실제 ID로 테스트 클릭 시 계정 정지됨)
+const TEST_BANNER = 'ca-app-pub-3940256099942544/6300978111'
+// TODO: AdMob 콘솔에서 발급받은 실제 배너 광고단위 ID로 교체
+const PROD_BANNER = 'ca-app-pub-3664085412765149/2062800284'
+
+let initialized = false
+
+function loadAds(): any {
+  try {
+    return require('react-native-google-mobile-ads')
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 홈 화면 하단 배너. 네이티브 전용 모듈이라 웹에서는 아무것도 렌더하지 않고,
+ * 패키지가 아직 설치/빌드 안 된 환경에서는 require가 실패해도 조용히 null 반환.
+ */
+export default function AdBanner() {
+  if (Platform.OS === 'web') return null
+
+  const ads = loadAds()
+
+  useEffect(() => {
+    if (ads && !initialized) {
+      initialized = true
+      ads.default().initialize().catch(() => {})
+    }
+  }, [ads])
+
+  if (!ads) return null
+
+  const { BannerAd, BannerAdSize } = ads
+  const unitId = __DEV__ ? TEST_BANNER : PROD_BANNER
+
+  return (
+    <View style={{ alignItems: 'center', marginTop: 12 }}>
+      <BannerAd
+        unitId={unitId}
+        size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+        onAdFailedToLoad={() => {}}
+      />
+    </View>
+  )
+}

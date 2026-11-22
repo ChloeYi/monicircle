@@ -15,6 +15,7 @@ import { FEATURES } from '../../constants/features'
 import { useTour } from '@/context/tour'
 import BrandHeader from '@/components/BrandHeader'
 import RotationOrbit, { type OrbitMember } from '@/components/RotationOrbit'
+import AdBanner from '@/components/AdBanner'
 import { useAuth } from '@/context/auth'
 import { t, isKorean } from '@/i18n'
 import { getUserGroups, getPublicGroups, getActiveRound, getGroupMembers, getUserProfile } from '@/firebase/groups'
@@ -395,6 +396,8 @@ export default function HomeScreen() {
           <MaterialCommunityIcons name="plus" size={20} color={colors.onPrimary} />
           <Text style={styles.createBtnText}>{t('home.createNew')}</Text>
         </TouchableOpacity>
+
+        <AdBanner />
       </ScrollView>
     </SafeAreaView>
   )
