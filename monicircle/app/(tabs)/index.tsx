@@ -16,6 +16,7 @@ import { useTour } from '@/context/tour'
 import BrandHeader from '@/components/BrandHeader'
 import RotationOrbit, { type OrbitMember } from '@/components/RotationOrbit'
 import AdBanner from '@/components/AdBanner'
+import SafeRender from '@/components/SafeRender'
 import { useAuth } from '@/context/auth'
 import { t, isKorean } from '@/i18n'
 import { getUserGroups, getPublicGroups, getActiveRound, getGroupMembers, getUserProfile } from '@/firebase/groups'
@@ -221,7 +222,8 @@ export default function HomeScreen() {
   useEffect(() => {
     if (loading) return
     const timer = setTimeout(() => {
-      startTour([
+      // 투어 비활성화 (release 빌드에서 svg 마스크 미렌더 → 터치 가로채 멈춤). 안정화 후 재활성화.
+      if (false) startTour([
         {
           ref: refFirstCard,
           title: t('home.tourCirclesTitle'),
@@ -397,7 +399,7 @@ export default function HomeScreen() {
           <Text style={styles.createBtnText}>{t('home.createNew')}</Text>
         </TouchableOpacity>
 
-        <AdBanner />
+        <SafeRender><AdBanner /></SafeRender>
       </ScrollView>
     </SafeAreaView>
   )
