@@ -21,7 +21,8 @@
     "terms": "이용약관",
     "privacy": "개인정보처리방침",
     "agreePrefix": "계속하면 다음에 동의하는 것으로 간주됩니다: ",
-    "agreeMid": " 및 "
+    "agreeMid": " 및 ",
+    "signInUnavailable": "지금은 Google 로그인을 사용할 수 없습니다. 잠시 후 다시 시도해 주세요."
   },
   "home": {
     "title": "내 계 모임",
@@ -130,7 +131,18 @@
     "goToGroup": "모임 바로가기 →",
     "turnRequested": "%{n}번 희망",
     "turnNone": "순번 미정",
-    "organizerSuffix": " · 계주"
+    "organizerSuffix": " · 계주",
+    "turnCheckTitle": "순번 확인",
+    "turnCheckBody": "1부터 %{total}까지 겹치지 않게 모든 멤버의 번호를 입력해주세요.",
+    "completeTitle": "계 완료 확정",
+    "completeBody": "모든 멤버의 정산이 완료되었습니까? 이 작업은 되돌릴 수 없습니다.",
+    "completeAction": "완료 확정",
+    "completedBody": "계 모임이 성공적으로 완료되었습니다!",
+    "restartTitle": "같은 조건으로 재시작",
+    "restartBody": "같은 설정으로 새 계를 시작합니다. 멤버들이 다시 참여 신청을 해야 합니다.",
+    "restartAction": "재시작",
+    "restartedBody": "새 계가 생성되었습니다!",
+    "viewNew": "보러 가기"
   },
   "payment": {
     "uploadProof": "납입 증빙 업로드",
@@ -182,7 +194,9 @@
     "proofSection": "납입 증빙 — 대기 %{n}건",
     "memberView": "%{n}회차 · 내 납입",
     "selfRecorded": "납입 기록됨",
-    "youReceiveThisRound": "이번 회차는 내가 받습니다"
+    "youReceiveThisRound": "이번 회차는 내가 받습니다",
+    "cameraDenied": "카메라 접근이 거부되었습니다",
+    "proofSubmittedBody": "납입 증빙이 제출되었습니다. 계주 승인을 기다려주세요."
   },
   "create": {
     "title": "계 만들기",
@@ -260,7 +274,9 @@
     "statusDone": "완료",
     "statusActive": "진행 중",
     "statusSoon": "예정",
-    "thisMonth": " · 이번 달"
+    "thisMonth": " · 이번 달",
+    "permissionDenied": "캘린더 접근이 거부되었습니다",
+    "addAllResult": "%{n}개의 일정이 캘린더에 추가될 예정입니다."
   },
   "notifications": {
     "title": "알림",
@@ -331,7 +347,8 @@
     "no": "아니오",
     "clear": "지우기",
     "close": "닫기",
-    "skipTour": "둘러보기 건너뛰기"
+    "skipTour": "둘러보기 건너뛰기",
+    "done": "완료"
   },
   "weekdays": {
     "mon": "월",

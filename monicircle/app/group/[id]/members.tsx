@@ -6,7 +6,6 @@ import {
   SafeAreaView,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
   Platform,
 } from 'react-native'
 import { Text } from '../../../components/AppText';
@@ -51,7 +50,7 @@ export default function MembersScreen() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      Alert.alert('복사 실패', inviteUrl);
+      notify(t('create.copyFailed'), inviteUrl);
     }
   }
 
@@ -108,7 +107,7 @@ export default function MembersScreen() {
       await loadMembers();
       setOrderOpen(false);
     } catch (e: any) {
-      Alert.alert(t('common.error'), e.message);
+      notify(t('common.error'), e.message);
     } finally {
       setSavingOrder(false);
     }

@@ -8,7 +8,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
 } from 'react-native'
 import { Text, TextInput } from '../../components/AppText'
 import { useRouter } from 'expo-router'
@@ -21,6 +20,7 @@ import DatePickerField from '../../components/DatePickerField'
 import Stepper from '../../components/Stepper'
 import { FEATURES } from '../../constants/features'
 import { t } from '@/i18n'
+import { notify } from '@/lib/confirm'
 
 const ALL_CATEGORIES = [
   { id: 'friends', label: 'Friends', icon: 'account-group-outline' },
@@ -56,7 +56,7 @@ export default function CreateGroupScreen() {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {
-      Alert.alert(t('create.copyFailed'), inviteUrl)
+      notify(t('create.copyFailed'), inviteUrl)
     }
   }
   const [form, setForm] = useState({
@@ -104,7 +104,7 @@ export default function CreateGroupScreen() {
       // copy it right away; they move on via the "모임으로 이동" button.
       setCreatedId(groupId)
     } catch (e: any) {
-      Alert.alert(t('common.error'), e.message)
+      notify(t('common.error'), e.message)
     } finally {
       setLoading(false)
     }

@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
-  Alert,
 } from 'react-native'
 import { Text } from './AppText';
 import * as ImagePicker from 'expo-image-picker';
@@ -13,6 +12,7 @@ import { submitPaymentProof } from '@/firebase/payments';
 import { colors } from '@/constants/colors';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
+import { notify } from '@/lib/confirm'
 
 type Props = {
   groupId: string;
@@ -37,7 +37,7 @@ export default function ProofUploader({ groupId, roundId, memberId, onSuccess }:
   async function takePhoto() {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert(t('common.error'), 'Camera permission denied');
+      notify(t('common.error'), t('payment.cameraDenied'));
       return;
     }
     const result = await ImagePicker.launchCameraAsync({
@@ -54,9 +54,9 @@ export default function ProofUploader({ groupId, roundId, memberId, onSuccess }:
       await submitPaymentProof(groupId, roundId, memberId, imageUri);
       setImageUri(null);
       onSuccess();
-      Alert.alert('완료', '납입 증빙이 제출되었습니다. 계주 승인을 기다려주세요.');
+      notify(t('common.done'), t('payment.proofSubmittedBody'));
     } catch (e: any) {
-      Alert.alert(t('common.error'), e.message);
+      notify(t('common.error'), e.message);
     } finally {
       setUploading(false);
     }

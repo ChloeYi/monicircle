@@ -11,6 +11,10 @@ import TourOverlay from '@/components/TourOverlay';
 
 export { ErrorBoundary } from 'expo-router';
 
+// Where the router falls back when no route is given. Signed-out users
+// start at the login screen rather than the intro.
+export const unstable_settings = { anchor: '(auth)' };
+
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
@@ -57,9 +61,15 @@ function RootNavigator() {
         <Stack.Screen name="faq" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!isAuthed}>
+        {/* A signed-out user lands straight on the login screen: it is declared
+            first here and named as the anchor above. The intro animation and
+            the 3-slide onboarding are still built and routable (/intro,
+            /onboarding) -- they are just no longer in the way of signing up.
+            To put them back, move "(auth)" below them again and set the
+            anchor to "intro". */}
+        <Stack.Screen name="(auth)" />
         <Stack.Screen name="intro" options={{ animation: 'none' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'none' }} />
-        <Stack.Screen name="(auth)" />
       </Stack.Protected>
     </Stack>
   );

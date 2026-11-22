@@ -20,6 +20,7 @@ import { useAuth } from '@/context/auth'
 import { recordPositiveAction } from '@/lib/reviewPrompt'
 import { getGroup, getActiveRound } from '@/firebase/groups'
 import { uploadProof, getMyProofForRound, type PaymentProof } from '@/firebase/proofs'
+import { notify } from '@/lib/confirm'
 
 
 export default function MemberViewScreen() {
@@ -53,7 +54,7 @@ export default function MemberViewScreen() {
       : await ImagePicker.requestMediaLibraryPermissionsAsync()
 
     if (!permission.granted) {
-      Alert.alert(t('payment.permissionNeeded'), t('payment.permissionBody', { source }))
+      notify(t('payment.permissionNeeded'), t('payment.permissionBody', { source }))
       return
     }
 
@@ -82,7 +83,7 @@ export default function MemberViewScreen() {
       setProof(saved)
       recordPositiveAction()
     } catch (e: any) {
-      Alert.alert(t('payment.uploadFailed'), e.message)
+      notify(t('payment.uploadFailed'), e.message)
     } finally {
       setUploading(false)
     }

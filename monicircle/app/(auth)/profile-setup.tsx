@@ -8,13 +8,14 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
   Image,
 } from 'react-native'
 import { Text, TextInput } from '../../components/AppText'
 import { useAuth } from '@/context/auth'
 import { createOrUpdateUserProfile } from '@/firebase/auth'
 import { colors } from '../../constants/colors'
+import { t } from '@/i18n'
+import { notify } from '@/lib/confirm'
 
 const strings = {
   en: {
@@ -66,7 +67,7 @@ export default function ProfileSetupScreen() {
       await createOrUpdateUserProfile(user, { name, phone })
       await refreshAuthState()
     } catch (e: any) {
-      Alert.alert('Error', e.message)
+      notify(t('common.error'), e.message)
     } finally {
       setLoading(false)
     }

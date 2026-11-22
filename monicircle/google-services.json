@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1070488440475",
+    "project_id": "monicircle",
+    "storage_bucket": "monicircle.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1070488440475:android:3048caaf395a02b9ddc03e",
+        "android_client_info": {
+          "package_name": "com.monicircle.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1070488440475-4qcr0dh61mfso0nmc9kccb3ag58q4347.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.monicircle.app",
+            "certificate_hash": "bc393a944945c14da25b38522aabe6ed319495bb"
+          }
+        },
+        {
+          "client_id": "1070488440475-rsj5d9jkivnuj7hjm8uhovvnaktkq36p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfJz9J1dX_zI-oR4Cd5Du0CLSefhEs4Fc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1070488440475-rsj5d9jkivnuj7hjm8uhovvnaktkq36p.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

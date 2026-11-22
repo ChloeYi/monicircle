@@ -5,7 +5,6 @@ import {
   FlatList,
   TouchableOpacity,
   SafeAreaView,
-  Alert,
 } from 'react-native'
 import { Text } from '../../components/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -17,6 +16,8 @@ import { colors } from '@/constants/colors';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 import BrandHeader from '@/components/BrandHeader';
+import { notify } from '@/lib/confirm'
+import { FEATURES } from '../../constants/features';
 
 type CalendarEvent = {
   id: string;
@@ -58,10 +59,10 @@ export default function CalendarScreen() {
   async function addAllToCalendar() {
     const { status } = await ExpoCalendar.requestCalendarPermissionsAsync();
     if (status !== 'granted') {
-      Alert.alert(t('common.error'), 'Calendar permission denied');
+      notify(t('common.error'), t('calendar.permissionDenied'));
       return;
     }
-    Alert.alert('Done', `${events.length} events would be added to your calendar.`);
+    notify(t('common.done'), t('calendar.addAllResult', { n: events.length }));
   }
 
   const formatDate = (d: Date) =>
@@ -75,11 +76,11 @@ export default function CalendarScreen() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <BrandHeader right={
+      <BrandHeader right={FEATURES.calendarExport ? (
         <TouchableOpacity onPress={addAllToCalendar}>
           <Text style={styles.addBtn}>+ 캘린더</Text>
         </TouchableOpacity>
-      } />
+      ) : undefined} />
 
       {events.length === 0 ? (
         <View style={styles.empty}>

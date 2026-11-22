@@ -21,7 +21,8 @@
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
     "agreePrefix": "By continuing you agree to our ",
-    "agreeMid": " and "
+    "agreeMid": " and ",
+    "signInUnavailable": "Google sign-in is unavailable right now. Please try again later."
   },
   "home": {
     "title": "My Circles",
@@ -130,7 +131,18 @@
     "goToGroup": "Go to circle →",
     "turnRequested": "Requested #%{n}",
     "turnNone": "No turn yet",
-    "organizerSuffix": " · Organizer"
+    "organizerSuffix": " · Organizer",
+    "turnCheckTitle": "Check the turn numbers",
+    "turnCheckBody": "Give every member a different number from 1 to %{total}.",
+    "completeTitle": "Close this circle",
+    "completeBody": "Has everyone been paid out? This cannot be undone.",
+    "completeAction": "Close it",
+    "completedBody": "The circle is complete.",
+    "restartTitle": "Restart with the same terms",
+    "restartBody": "A new circle starts with the same settings. Members have to request a place again.",
+    "restartAction": "Restart",
+    "restartedBody": "The new circle is ready.",
+    "viewNew": "Open it"
   },
   "payment": {
     "uploadProof": "Upload payment proof",
@@ -182,7 +194,9 @@
     "proofSection": "PAYMENT PROOF — AWAITING (%{n})",
     "memberView": "Round %{n} · my payment",
     "selfRecorded": "Payment recorded",
-    "youReceiveThisRound": "You receive this round"
+    "youReceiveThisRound": "You receive this round",
+    "cameraDenied": "Camera permission denied",
+    "proofSubmittedBody": "Your payment proof was submitted. The organizer will review it."
   },
   "create": {
     "title": "Create Circle",
@@ -260,7 +274,9 @@
     "statusDone": "Done",
     "statusActive": "Active",
     "statusSoon": "Soon",
-    "thisMonth": " · this month"
+    "thisMonth": " · this month",
+    "permissionDenied": "Calendar permission denied",
+    "addAllResult": "%{n} events would be added to your calendar."
   },
   "notifications": {
     "title": "Notifications",
@@ -331,7 +347,8 @@
     "no": "No",
     "clear": "Clear",
     "close": "Close",
-    "skipTour": "Skip tour"
+    "skipTour": "Skip tour",
+    "done": "Done"
   },
   "weekdays": {
     "mon": "Mon",

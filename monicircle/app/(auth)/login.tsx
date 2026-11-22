@@ -6,55 +6,98 @@ import {
   SafeAreaView,
   Image,
   Dimensions,
-  Alert,
   ActivityIndicator,
 } from 'react-native'
 import { Text } from '../../components/AppText'
 import { t } from '@/i18n'
-import * as WebBrowser from 'expo-web-browser'
-import * as Google from 'expo-auth-session/providers/google'
-import { makeRedirectUri } from 'expo-auth-session'
 import { Platform } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useAuth } from '@/context/auth'
 import { colors } from '../../constants/colors'
-
-WebBrowser.maybeCompleteAuthSession()
+import { notify } from '@/lib/confirm'
+import { FEATURES } from '../../constants/features'
 
 const { height } = Dimensions.get('window')
 
-export default function LoginScreen() {
-  const { signInWithGoogle, signInWithGoogleWeb, state } = useAuth()
-  const isLoading = state.status === 'loading'
+/**
+ * Is Google Sign-In configured for the platform we are running on?
+ *
+ * Native (Android/iOS) goes through the native Google Sign-In SDK, which is
+ * configured with the Firebase "Web client ID" -- Play Services / Apple's
+ * SDK match the request against the platform-specific OAuth client
+ * (package name + SHA-1 for Android) on Google's side, so only the web
+ * client id is ever passed into code. The web platform goes through
+ * Firebase's own popup flow (signInWithGoogleWeb) instead and needs no
+ * client id here.
+ */
+function hasGoogleClientId(): boolean {
+  if (Platform.OS === 'web') return true
+  return !!process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
+}
 
-  const [request, response, promptAsync] = Google.useAuthRequest({
-    androidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
-    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-    redirectUri: makeRedirectUri({ scheme: 'monicircle' }),
-  })
+/**
+ * Switched from expo-auth-session's browser-redirect flow to the native
+ * Google Sign-In SDK. Google disabled the custom-URI-scheme redirect method
+ * for Android OAuth clients by default (Oct 2023 security change), and the
+ * Google Cloud console for this client has no option left to re-enable it --
+ * the browser-redirect approach is a dead end here. The native SDK talks to
+ * Play Services directly and never goes through a redirect URI at all.
+ *
+ * The package is loaded with require() inside the handlers below, not a
+ * static import, so it is never evaluated on web, where it has no native
+ * module to load (same reasoning as firebase/notifications.ts).
+ */
+function GoogleSignInButton({ isLoading }: { isLoading: boolean }) {
+  const { signInWithGoogle, signInWithGoogleWeb } = useAuth()
 
   useEffect(() => {
-    if (response?.type === 'success') {
-      const { id_token } = response.params
-      signInWithGoogle(id_token).catch((e: any) =>
-        Alert.alert(t('auth.signInFailed'), e.message)
-      )
-    } else if (response?.type === 'error') {
-      Alert.alert(t('auth.signInFailed'), response.error?.message ?? 'Unknown error')
-    }
-  }, [response])
+    if (Platform.OS === 'web') return
+    const { GoogleSignin } = require('@react-native-google-signin/google-signin')
+    GoogleSignin.configure({
+      webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+    })
+  }, [])
 
   const handleGoogleLogin = async () => {
     if (Platform.OS === 'web') {
       signInWithGoogleWeb().catch((e: any) =>
-        Alert.alert(t('auth.signInFailed'), e.message)
+        notify(t('auth.signInFailed'), e.message)
       )
-    } else {
-      await promptAsync()
+      return
+    }
+
+    try {
+      const { GoogleSignin, isSuccessResponse } = require('@react-native-google-signin/google-signin')
+      await GoogleSignin.hasPlayServices()
+      const result = await GoogleSignin.signIn()
+      const idToken = isSuccessResponse(result) ? result.data.idToken : null
+      if (!idToken) return // user cancelled
+      await signInWithGoogle(idToken)
+    } catch (e: any) {
+      if (e?.code === 'SIGN_IN_CANCELLED' || e?.code === '12501') return
+      notify(t('auth.signInFailed'), e?.message ?? String(e))
     }
   }
 
+  const disabled = isLoading
+
+  return (
+    <TouchableOpacity style={[styles.googleBtn, disabled && { opacity: 0.6 }]} onPress={handleGoogleLogin} disabled={disabled} activeOpacity={0.85}>
+      <View style={styles.googleIcon}>
+        <Text style={styles.googleIconText}>G</Text>
+      </View>
+      <Text style={styles.googleBtnText}>{t('auth.signInWithGoogle')}</Text>
+    </TouchableOpacity>
+  )
+}
+
+export default function LoginScreen() {
+  const { state } = useAuth()
+  const isLoading = state.status === 'loading'
+  const googleConfigured = hasGoogleClientId()
+
+  // Not wired up yet. Kept so the button below works the moment Apple Sign In
+  // is implemented; hidden until then via FEATURES.appleSignIn.
   const handleAppleLogin = async () => {
     // TODO: implement Apple Sign In
   }
@@ -125,17 +168,26 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.buttonSection}>
-          <TouchableOpacity style={[styles.googleBtn, (!request || isLoading) && { opacity: 0.6 }]} onPress={handleGoogleLogin} disabled={!request || isLoading} activeOpacity={0.85}>
-            <View style={styles.googleIcon}>
-              <Text style={styles.googleIconText}>G</Text>
-            </View>
-            <Text style={styles.googleBtnText}>{t('auth.signInWithGoogle')}</Text>
-          </TouchableOpacity>
+          {googleConfigured ? (
+            <GoogleSignInButton isLoading={isLoading} />
+          ) : (
+            <>
+              <TouchableOpacity style={[styles.googleBtn, { opacity: 0.6 }]} disabled activeOpacity={1}>
+                <View style={styles.googleIcon}>
+                  <Text style={styles.googleIconText}>G</Text>
+                </View>
+                <Text style={styles.googleBtnText}>{t('auth.signInWithGoogle')}</Text>
+              </TouchableOpacity>
+              <Text style={styles.terms}>{t('auth.signInUnavailable')}</Text>
+            </>
+          )}
 
-          <TouchableOpacity style={styles.appleBtn} onPress={handleAppleLogin} activeOpacity={0.85}>
-            <MaterialCommunityIcons name="apple" size={20} color={colors.text} />
-            <Text style={styles.appleBtnText}>{t('auth.signInWithApple')}</Text>
-          </TouchableOpacity>
+          {FEATURES.appleSignIn && (
+            <TouchableOpacity style={styles.appleBtn} onPress={handleAppleLogin} activeOpacity={0.85}>
+              <MaterialCommunityIcons name="apple" size={20} color={colors.text} />
+              <Text style={styles.appleBtnText}>{t('auth.signInWithApple')}</Text>
+            </TouchableOpacity>
+          )}
 
           <Text style={styles.terms}>
             {t('auth.agreePrefix')}

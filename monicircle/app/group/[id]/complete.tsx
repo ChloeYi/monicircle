@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   SafeAreaView,
   ActivityIndicator,
-  Alert,
 } from 'react-native'
 import { Text } from '../../../components/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -26,6 +25,7 @@ import { FEATURES } from '@/constants/features';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 import { recordPositiveAction } from '@/lib/reviewPrompt';
+import { confirmAction, notify } from '@/lib/confirm';
 
 type MemberSummary = {
   id: string;
@@ -88,57 +88,42 @@ export default function CompleteScreen() {
 
   async function handleComplete() {
     if (!groupId || !isGyeju) return;
-    Alert.alert(
-      '계 완료 확정',
-      '모든 멤버의 정산이 완료되었습니까? 이 작업은 되돌릴 수 없습니다.',
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: '완료 확정',
-          style: 'destructive',
-          onPress: async () => {
-            setCompleting(true);
-            try {
-              await completeGroup(groupId);
-              recordPositiveAction();
-              Alert.alert('완료', '계 모임이 성공적으로 완료되었습니다!', [
-                { text: '확인', onPress: () => router.replace('/(tabs)') },
-              ]);
-            } catch (e: any) {
-              Alert.alert(t('common.error'), e.message);
-            } finally {
-              setCompleting(false);
-            }
-          },
-        },
-      ]
+    confirmAction(
+      t('group.completeTitle'),
+      t('group.completeBody'),
+      async () => {
+        setCompleting(true);
+        try {
+          await completeGroup(groupId);
+          recordPositiveAction();
+          notify(t('common.done'), t('group.completedBody'), () => router.replace('/(tabs)'));
+        } catch (e: any) {
+          notify(t('common.error'), e.message);
+        } finally {
+          setCompleting(false);
+        }
+      },
+      { confirmLabel: t('group.completeAction'), destructive: true },
     );
   }
 
   async function handleRestart() {
     if (!groupId || !currentUser || !isGyeju) return;
-    Alert.alert(
-      '같은 조건으로 재시작',
-      '같은 설정으로 새 계를 시작합니다. 멤버들이 다시 참여 신청을 해야 합니다.',
-      [
-        { text: t('common.cancel'), style: 'cancel' },
-        {
-          text: '재시작',
-          onPress: async () => {
-            setRestarting(true);
-            try {
-              const newId = await restartGroup(groupId, currentUser.uid);
-              Alert.alert('완료', '새 계가 생성되었습니다!', [
-                { text: '보러 가기', onPress: () => router.replace(`/group/${newId}`) },
-              ]);
-            } catch (e: any) {
-              Alert.alert(t('common.error'), e.message);
-            } finally {
-              setRestarting(false);
-            }
-          },
-        },
-      ]
+    confirmAction(
+      t('group.restartTitle'),
+      t('group.restartBody'),
+      async () => {
+        setRestarting(true);
+        try {
+          const newId = await restartGroup(groupId, currentUser.uid);
+          notify(t('common.done'), t('group.restartedBody'), () => router.replace(`/group/${newId}`));
+        } catch (e: any) {
+          notify(t('common.error'), e.message);
+        } finally {
+          setRestarting(false);
+        }
+      },
+      { confirmLabel: t('group.restartAction') },
     );
   }
 

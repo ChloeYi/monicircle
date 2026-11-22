@@ -6,12 +6,13 @@ import {
   ScrollView,
   StyleSheet,
   SafeAreaView,
-  Alert,
 } from 'react-native'
 import { Text, TextInput } from './AppText'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '@/constants/colors'
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme'
+import { t } from '@/i18n'
+import { notify } from '@/lib/confirm'
 
 export type OrderMember = {
   id: string
@@ -87,7 +88,7 @@ export default function OrderEditor({ visible, members, saving, onClose, onSave 
     let assignments: { memberId: string; turnNumber: number }[]
     if (mode === 'number') {
       if (!numbersValid) {
-        Alert.alert('순번 확인', `1부터 ${total}까지 겹치지 않게 모든 멤버의 번호를 입력해주세요.`)
+        notify(t('group.turnCheckTitle'), t('group.turnCheckBody', { total }))
         return
       }
       assignments = parsed.map(({ id, n }) => ({ memberId: id, turnNumber: n }))
