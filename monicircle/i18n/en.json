@@ -46,7 +46,7 @@
   },
   "home": {
     "title": "My Circles",
-    "createNew": "Create new 계",
+    "createNew": "Create a new circle",
     "publicGroups": "Browse public circles",
     "empty": "You haven't joined any circles yet",
     "emptySubtitle": "Create a new circle or browse public ones",
