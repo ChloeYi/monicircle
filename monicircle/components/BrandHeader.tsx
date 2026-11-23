@@ -8,6 +8,7 @@ import { Text } from './AppText'
 import { t } from '@/i18n'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '@/constants/colors'
+import BrandMark from './BrandMark'
 
 // On web the app is served under /app while the marketing landing page lives at
 // the site root, so "exit" returns to the landing page. Native builds have no
@@ -23,18 +24,7 @@ export default function BrandHeader({ right }: { right?: React.ReactNode }) {
     <View style={styles.topbar}>
       <View style={styles.brand}>
         <View style={styles.logoBox}>
-          <View style={styles.logoCircleOuter}>
-            <View style={styles.logoCircleInner} />
-          </View>
-          {[0,1,2,3,4,5].map((i) => {
-            const angle = (i * 60 - 90) * (Math.PI / 180)
-            return (
-              <View key={i} style={[styles.logoDot, {
-                left: 14 + 8 * Math.cos(angle) - 2,
-                top: 14 + 8 * Math.sin(angle) - 2,
-              }]} />
-            )
-          })}
+          <BrandMark size={28} />
         </View>
         <Text style={styles.title}>{t('app.name')}</Text>
       </View>

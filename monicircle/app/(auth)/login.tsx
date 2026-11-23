@@ -18,8 +18,16 @@ import { colors } from '../../constants/colors'
 import { notify } from '@/lib/confirm'
 import { authErrorKey, sendPasswordReset } from '@/firebase/auth'
 import { FEATURES } from '../../constants/features'
+import BrandMark from '@/components/BrandMark'
+import Svg, { Circle } from 'react-native-svg'
 
 const { height } = Dimensions.get('window')
+
+// 로그인 화면 일러스트용 예시 값. 실제 사용자 데이터가 아니다.
+const SAMPLE = ['KM', 'LC', 'JH', 'PJ', 'OH', 'SY']
+const SAMPLE_CURRENT = 1
+const ORBIT = 200
+const ORBIT_R = 76
 
 /**
  * Is Google Sign-In configured for the platform we are running on?
@@ -142,60 +150,74 @@ export default function LoginScreen() {
 
         <View style={styles.logoSection}>
           <View style={styles.logoBox}>
-            <View style={styles.logoCircleOuter}>
-              <View style={styles.logoCircleInner} />
-            </View>
-            {[0, 1, 2, 3, 4, 5].map((i) => {
-              const angle = (i * 60 - 90) * (Math.PI / 180)
-              const r = 20
-              const cx = 36
-              const cy = 36
-              return (
-                <View
-                  key={i}
-                  style={[
-                    styles.logoDot,
-                    {
-                      left: cx + r * Math.cos(angle) - 4,
-                      top: cy + r * Math.sin(angle) - 4,
-                    },
-                  ]}
-                />
-              )
-            })}
+            <BrandMark size={56} />
           </View>
           <Text style={styles.appName}>{t('app.name')}</Text>
           <Text style={styles.tagline}>{t('app.tagline')}</Text>
         </View>
 
         <View style={styles.illustrationSection}>
-          <View style={styles.circleWrap}>
-            {['KM', 'LC', 'JH', 'PJ', 'OH', 'SY'].map((initials, i) => {
-              const angle = (i * 60 - 90) * (Math.PI / 180)
-              const radius = 80
-              const x = Math.cos(angle) * radius
-              const y = Math.sin(angle) * radius
-              const isActive = i < 2
+          {/*
+            계가 어떻게 돌아가는지 한 장으로 보여 주는 그림. 앱 안의
+            RotationOrbit 과 같은 규칙을 쓴다: 점선 링은 아직 오지 않은 회차,
+            굵은 호는 이미 지나간 회차, 이번 차례인 사람만 크게 채워 그린다.
+            여기 숫자와 이니셜은 설명용 예시다.
+          */}
+          <View style={styles.orbit}>
+            <Svg width={ORBIT} height={ORBIT} style={StyleSheet.absoluteFill}>
+              <Circle
+                cx={ORBIT / 2} cy={ORBIT / 2} r={ORBIT_R}
+                fill="none" stroke={colors.primaryLighter} strokeWidth={2}
+                strokeDasharray="2 6" strokeLinecap="round"
+              />
+              <Circle
+                cx={ORBIT / 2} cy={ORBIT / 2} r={ORBIT_R}
+                fill="none" stroke={colors.primary} strokeWidth={4} strokeLinecap="round"
+                strokeDasharray={`${(2 * Math.PI * ORBIT_R) / SAMPLE.length} ${2 * Math.PI * ORBIT_R}`}
+                transform={`rotate(-90 ${ORBIT / 2} ${ORBIT / 2})`}
+              />
+            </Svg>
+
+            {SAMPLE.map((initials, i) => {
+              const angle = (i * (360 / SAMPLE.length) - 90) * (Math.PI / 180)
+              const isCurrent = i === SAMPLE_CURRENT
+              const isPast = i < SAMPLE_CURRENT
+              const size = isCurrent ? 46 : 34
               return (
                 <View
                   key={initials}
                   style={[
                     styles.memberDot,
                     {
-                      transform: [{ translateX: x }, { translateY: y }],
-                      backgroundColor: isActive ? colors.primary : colors.primaryBg,
-                      borderColor: isActive ? colors.primary : colors.primaryLighter,
+                      width: size,
+                      height: size,
+                      borderRadius: size / 2,
+                      left: ORBIT / 2 + ORBIT_R * Math.cos(angle) - size / 2,
+                      top: ORBIT / 2 + ORBIT_R * Math.sin(angle) - size / 2,
                     },
+                    isCurrent
+                      ? { backgroundColor: colors.primary, borderColor: colors.primary }
+                      : isPast
+                      ? { backgroundColor: colors.primaryLighter, borderColor: colors.primary }
+                      : { backgroundColor: colors.surface, borderColor: colors.primaryLighter, borderStyle: 'dashed' },
                   ]}
                 >
-                  <Text style={[styles.memberInitials, { color: isActive ? colors.onPrimary : colors.primaryLight }]}>
+                  <Text
+                    style={[
+                      styles.memberInitials,
+                      isCurrent
+                        ? { color: colors.onPrimary, fontSize: 14 }
+                        : { color: colors.textSecondary },
+                    ]}
+                  >
                     {initials}
                   </Text>
                 </View>
               )
             })}
-            <View style={styles.circlePotBox}>
-              <Text style={styles.circlePotAmount}>₩4,000,000</Text>
+
+            <View style={styles.circlePotBox} pointerEvents="none">
+              <Text style={styles.circlePotAmount}>{'\u20A9'}4,000,000</Text>
               <Text style={styles.circlePotLabel}>{t('auth.thisRound')}</Text>
             </View>
           </View>
@@ -354,23 +376,15 @@ const styles = StyleSheet.create({
   illustrationSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    height: height * 0.28,
+    height: height * 0.3,
   },
-  circleWrap: {
-    width: 160,
-    height: 160,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 80,
-    borderWidth: 2,
-    borderColor: colors.primaryLighter,
-    backgroundColor: colors.primaryBg,
+  orbit: {
+    width: ORBIT,
+    height: ORBIT,
+    alignSelf: 'center',
   },
   memberDot: {
     position: 'absolute',
-    width: 36,
-    height: 36,
-    borderRadius: 18,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
@@ -380,17 +394,23 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   circlePotBox: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: ORBIT / 2 - 24,
     alignItems: 'center',
   },
   circlePotAmount: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: colors.primary,
+    fontSize: 22,
+    fontWeight: '600',
+    color: colors.text,
+    letterSpacing: -0.5,
   },
   circlePotLabel: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    marginTop: 2,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.primary,
+    marginTop: 3,
   },
   buttonSection: {
     gap: 12,
