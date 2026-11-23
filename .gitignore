@@ -1,0 +1,6 @@
+apks-out/
+bridge/
+shots/
+*.aab
+*.apks
+proof-test.png

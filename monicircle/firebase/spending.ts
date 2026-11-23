@@ -10,8 +10,8 @@ import {
   serverTimestamp,
   type Unsubscribe,
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from './config';
+import { db } from './config';
+import { toCompressedDataUri } from '@/lib/imageData';
 
 export async function proposeSpending(
   groupId: string,
@@ -21,11 +21,9 @@ export async function proposeSpending(
   roundId: string,
   receiptUri: string
 ) {
-  const blob = await (await fetch(receiptUri)).blob();
-  const contentType = blob.type && blob.type.startsWith('image/') ? blob.type : 'image/jpeg';
-  const storageRef = ref(storage, `receipts/${groupId}/${Date.now()}`);
-  await uploadBytes(storageRef, blob, { contentType });
-  const receiptImageUrl = await getDownloadURL(storageRef);
+  // Cloud Storage 는 Blaze 요금제가 필요해 쓰지 않는다. 압축한 영수증을
+  // data URI 로 만들어 문서에 직접 담는다. (lib/imageData.ts 참고)
+  const receiptImageUrl = await toCompressedDataUri(receiptUri);
 
   return addDoc(collection(db, 'groups', groupId, 'spending'), {
     proposedBy,

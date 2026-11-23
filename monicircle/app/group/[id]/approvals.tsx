@@ -42,7 +42,10 @@ export default function ApprovalsScreen() {
 
   useEffect(() => {
     if (!groupId) return
-    const unsub = subscribeProofs(groupId, setProofs)
+    // subscribeProofs 는 전체를 넘긴다. 이 화면은 대기 중인 건만 다룬다.
+    const unsub = subscribeProofs(groupId, (all) =>
+      setProofs(all.filter((p) => p.status === 'pending')),
+    )
     return unsub
   }, [groupId])
 

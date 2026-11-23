@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Platform, View } from 'react-native'
+import { View } from 'react-native'
 
 // Google 공식 테스트 배너 ID (개발 중엔 항상 이걸 써야 함 — 실제 ID로 테스트 클릭 시 계정 정지됨)
 const TEST_BANNER = 'ca-app-pub-3940256099942544/6300978111'
@@ -21,7 +21,6 @@ function loadAds(): any {
  * 패키지가 아직 설치/빌드 안 된 환경에서는 require가 실패해도 조용히 null 반환.
  */
 export default function AdBanner() {
-  if (Platform.OS === 'web') return null
 
   const ads = loadAds()
 

@@ -6,8 +6,8 @@ import {
   updateDoc,
   serverTimestamp,
 } from 'firebase/firestore';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { db, storage } from './config';
+import { db } from './config';
+import { toCompressedDataUri } from '@/lib/imageData';
 
 export type PaymentStatus = 'pending' | 'approved' | 'rejected' | 'overdue';
 
@@ -17,10 +17,9 @@ export async function submitPaymentProof(
   memberId: string,
   imageUri: string
 ) {
-  const blob = await (await fetch(imageUri)).blob();
-  const storageRef = ref(storage, `proofs/${groupId}/${roundId}/${memberId}_${Date.now()}`);
-  await uploadBytes(storageRef, blob);
-  const proofImageUrl = await getDownloadURL(storageRef);
+  // Cloud Storage 는 Blaze 요금제가 필요해 쓰지 않는다. 압축한 이미지를
+  // data URI 로 만들어 문서에 직접 담는다. (lib/imageData.ts 참고)
+  const proofImageUrl = await toCompressedDataUri(imageUri);
 
   return addDoc(collection(db, 'groups', groupId, 'rounds', roundId, 'payments'), {
     memberId,
