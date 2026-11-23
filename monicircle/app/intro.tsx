@@ -18,6 +18,7 @@ import Svg, { Circle, G } from 'react-native-svg'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useRouter } from 'expo-router'
 import { colors } from '@/constants/colors'
+import { t } from '@/i18n'
 
 function LogoMark({ size = 72 }: { size?: number }) {
   const r = size / 2
@@ -122,7 +123,7 @@ export default function IntroScreen() {
 
         {/* Tagline */}
         <Animated.Text style={[styles.tagline, taglineStyle]}>
-          함께 모아, 차례로 받아요
+          {t('app.tagline')}
         </Animated.Text>
       </View>
     </Animated.View>

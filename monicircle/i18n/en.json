@@ -59,7 +59,9 @@
     "tourNotifBody": "Payment reminders, approval requests, and circle updates all land here.",
     "legendActive": "Active",
     "legendPaid": "Paid",
-    "legendWaiting": "Waiting"
+    "legendWaiting": "Waiting",
+    "neighborEmptyTitle": "Start a neighborhood circle",
+    "neighborEmptyBody": "Create a circle with the neighbors around you."
   },
   "group": {
     "gyeju": "Organizer",
@@ -142,7 +144,23 @@
     "restartBody": "A new circle starts with the same settings. Members have to request a place again.",
     "restartAction": "Restart",
     "restartedBody": "The new circle is ready.",
-    "viewNew": "Open it"
+    "viewNew": "Open it",
+    "notFound": "Circle not found",
+    "joinTitle": "Join this circle",
+    "contributionLabel": "Contribution",
+    "totalMembersLabel": "Total members",
+    "cycleLabel": "Payment cycle",
+    "joinNotice": "💡 Your place is confirmed once the organizer approves you. The organizer sets the turn order, and transfers happen outside the app.",
+    "joinAction": "Request to join",
+    "memberApproved": "Joined",
+    "memberPending": "Pending",
+    "memberRejected": "Declined",
+    "membersTitle": "Members (%{n}/%{total})",
+    "pendingCount": "%{n} awaiting approval",
+    "assignManual": "Set the order myself",
+    "assignAuto": "Assign the order automatically",
+    "startCircle": "Start the circle",
+    "dayOfMonth": "Day %{n}"
   },
   "payment": {
     "uploadProof": "Upload payment proof",
@@ -196,7 +214,15 @@
     "selfRecorded": "Payment recorded",
     "youReceiveThisRound": "You receive this round",
     "cameraDenied": "Camera permission denied",
-    "proofSubmittedBody": "Your payment proof was submitted. The organizer will review it."
+    "proofSubmittedBody": "Your payment proof was submitted. The organizer will review it.",
+    "recipientBadge": "Recipient",
+    "chooseAgain": "Choose another",
+    "submitProof": "Submit",
+    "camera": "Camera",
+    "gallery": "Gallery",
+    "selectMethod": "Choose a payment method",
+    "imageTooLarge": "That photo is too large. Please try a smaller one.",
+    "imageFailed": "Couldn't process that photo. Please try a different one."
   },
   "create": {
     "title": "Create Circle",
@@ -255,7 +281,8 @@
     "inviteHint": "Tap Create and your invite link appears here",
     "copyFailed": "Copy failed",
     "goToGroup": "Go to circle →",
-    "createCircle": "Create circle"
+    "createCircle": "Create circle",
+    "inviteCopy": "Copy invite link"
   },
   "calendar": {
     "title": "My Calendar",
@@ -276,7 +303,9 @@
     "statusSoon": "Soon",
     "thisMonth": " · this month",
     "permissionDenied": "Calendar permission denied",
-    "addAllResult": "%{n} events would be added to your calendar."
+    "addAllResult": "%{n} events would be added to your calendar.",
+    "addShort": "+ Calendar",
+    "emptyJoinFirst": "Your schedule appears once you join a circle"
   },
   "notifications": {
     "title": "Notifications",
@@ -332,7 +361,11 @@
     "receipt": "Upload receipt",
     "voting": "Voting",
     "approved": "Approved",
-    "rejected": "Rejected"
+    "rejected": "Rejected",
+    "proposedBy": "Proposed by %{name}",
+    "ofMembers": "(of %{n})",
+    "votedApprove": "✓ You approved",
+    "votedReject": "✕ You rejected"
   },
   "common": {
     "save": "Save",
@@ -348,7 +381,9 @@
     "clear": "Clear",
     "close": "Close",
     "skipTour": "Skip tour",
-    "done": "Done"
+    "done": "Done",
+    "goBack": "← Go back",
+    "exit": "Exit"
   },
   "weekdays": {
     "mon": "Mon",
@@ -358,5 +393,62 @@
     "fri": "Fri",
     "sat": "Sat",
     "sun": "Sun"
+  },
+  "onboarding": {
+    "whatBadge": "What is a 계 (gye)?",
+    "whatHeadline": "Save together,\ntake turns",
+    "whatBody": "A trust-based savings circle: friends, family\nor colleagues pay in a set amount each month,\nand one member takes the pot each round.",
+    "howBadge": "How does it work?",
+    "howHeadline": "Pay in monthly,\ncollect on your turn",
+    "howBody": "Once everyone has paid for the round,\nthat round's recipient takes the whole pot.\nIt repeats until everyone has received.",
+    "manageBadge": "Managing it with MoniCircle",
+    "manageHeadline": "One app,\neverything in the open",
+    "manageBody": "Upload payment proof, check the turn order,\nget due-date reminders — organizers and\nmembers manage it all in one place.",
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Get started →"
+  },
+  "discover": {
+    "searchPlaceholder": "Search circle names...",
+    "all": "All",
+    "under500k": "Under ₩500,000",
+    "empty": "No public circles match these filters",
+    "joinRequest": "Request to join →"
+  },
+  "complete": {
+    "title": "Wrap up the circle",
+    "roundsDone": "All %{n} rounds complete",
+    "roundsPlanned": "%{n} rounds planned",
+    "badge": "Circle complete",
+    "totalRounds": "Total rounds",
+    "roundsUnit": "%{n}",
+    "perRound": "Paid per round",
+    "receivedEach": "Each member received",
+    "leftoverTitle": "Shared fund — splitting what is left",
+    "totalPooled": "Total pooled",
+    "totalSpent": "Total spent",
+    "refundEach": "Refund per member",
+    "memberSummary": "Settlement by member",
+    "paidReceived": "Paid ₩%{paid} · received ",
+    "notReceived": "not yet",
+    "plusRefund": "+ refund ₩%{amount}",
+    "netLabel": "Net",
+    "recordOnly": "This app only keeps the record. Check with each other and send the money yourselves.",
+    "confirmAll": "Confirm everyone is settled",
+    "restartSame": "Restart with the same terms",
+    "startNewSame": "Start a new circle with the same terms"
+  },
+  "order": {
+    "title": "Set the order myself",
+    "modeNumber": "Type numbers",
+    "modeReorder": "Drag to reorder",
+    "hintNumber": "Enter the order you agreed offline. Use each number from 1 to %{total} once.",
+    "hintReorder": "Move members with the arrows. The top one goes first.",
+    "turnOf": "%{name}'s turn number",
+    "requested": "Requested #%{n}",
+    "moveUp": "Move %{name} up",
+    "moveDown": "Move %{name} down",
+    "saving": "Saving…",
+    "save": "Save the order"
   }
 }

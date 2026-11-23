@@ -45,7 +45,7 @@ export default function BrandHeader({ right }: { right?: React.ReactNode }) {
             onPress={exitToLanding}
             style={styles.exitBtn}
             accessibilityRole="button"
-            accessibilityLabel="나가기"
+            accessibilityLabel={t('common.exit')}
           >
             <MaterialCommunityIcons name="close" size={22} color={colors.text} />
           </TouchableOpacity>

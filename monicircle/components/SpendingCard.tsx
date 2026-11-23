@@ -51,7 +51,7 @@ export default function SpendingCard({
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Text style={styles.amount}>₩{item.amount.toLocaleString()}</Text>
-          <Text style={styles.proposedBy}>{item.proposedByName} 제안</Text>
+          <Text style={styles.proposedBy}>{t('spending.proposedBy', { name: item.proposedByName })}</Text>
         </View>
         <View style={[styles.statusBadge, { backgroundColor: cfg.bg }]}>
           <Text style={[styles.statusText, { color: cfg.color }]}>{t(cfg.label)}</Text>
@@ -68,11 +68,11 @@ export default function SpendingCard({
 
       <View style={styles.voteRow}>
         <Text style={styles.voteCount}>
-          ✓ {approveCount}  ✕ {rejectCount}  ({totalMembers}명 중)
+          ✓ {approveCount}  ✕ {rejectCount}  {t('spending.ofMembers', { n: totalMembers })}
         </Text>
         {myVote && (
           <Text style={styles.myVote}>
-            {myVote === 'approve' ? '✓ 승인함' : '✕ 거절함'}
+            {myVote === 'approve' ? t('spending.votedApprove') : t('spending.votedReject')}
           </Text>
         )}
       </View>

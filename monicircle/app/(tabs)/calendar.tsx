@@ -78,14 +78,14 @@ export default function CalendarScreen() {
     <SafeAreaView style={styles.container}>
       <BrandHeader right={FEATURES.calendarExport ? (
         <TouchableOpacity onPress={addAllToCalendar}>
-          <Text style={styles.addBtn}>+ 캘린더</Text>
+          <Text style={styles.addBtn}>{t('calendar.addShort')}</Text>
         </TouchableOpacity>
       ) : undefined} />
 
       {events.length === 0 ? (
         <View style={styles.empty}>
           <MaterialCommunityIcons name="calendar-outline" size={56} color={colors.textLight} />
-          <Text style={styles.emptyText}>계 모임에 참여하면 일정이 표시됩니다</Text>
+          <Text style={styles.emptyText}>{t('calendar.emptyJoinFirst')}</Text>
         </View>
       ) : (
         <FlatList

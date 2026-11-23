@@ -102,15 +102,15 @@ export default function OrderEditor({ visible, members, saving, onClose, onSave 
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={styles.container}>
         <View style={styles.header}>
-          <TouchableOpacity onPress={onClose} accessibilityLabel="닫기">
+          <TouchableOpacity onPress={onClose} accessibilityLabel={t('common.close')}>
             <MaterialCommunityIcons name="close" size={22} color={colors.textSecondary} />
           </TouchableOpacity>
-          <Text style={styles.title}>순번 직접 정하기</Text>
+          <Text style={styles.title}>{t('order.title')}</Text>
           <View style={{ width: 22 }} />
         </View>
 
         <View style={styles.tabs}>
-          {([['number', '번호 입력'], ['reorder', '순서 바꾸기']] as [Mode, string][]).map(([m, label]) => (
+          {([['number', t('order.modeNumber')], ['reorder', t('order.modeReorder')]] as [Mode, string][]).map(([m, label]) => (
             <TouchableOpacity
               key={m}
               style={[styles.tab, mode === m && styles.tabActive]}
@@ -123,8 +123,8 @@ export default function OrderEditor({ visible, members, saving, onClose, onSave 
 
         <Text style={styles.hint}>
           {mode === 'number'
-            ? `오프라인에서 정한 순번을 멤버별로 입력하세요. 1부터 ${total}까지 겹치지 않아야 해요.`
-            : '화살표로 멤버를 위아래로 옮기세요. 맨 위가 1번 순번이에요.'}
+            ? t('order.hintNumber', { total })
+            : t('order.hintReorder')}
         </Text>
 
         <ScrollView contentContainerStyle={styles.list}>
@@ -144,7 +144,7 @@ export default function OrderEditor({ visible, members, saving, onClose, onSave 
                     maxLength={2}
                     placeholder="-"
                     placeholderTextColor={colors.textLight}
-                    accessibilityLabel={`${m.name} 순번`}
+                    accessibilityLabel={t('order.turnOf', { name: m.name })}
                   />
                 ) : (
                   <View style={styles.rank}><Text style={styles.rankText}>{i + 1}</Text></View>
@@ -152,7 +152,7 @@ export default function OrderEditor({ visible, members, saving, onClose, onSave 
                 <View style={{ flex: 1 }}>
                   <Text style={styles.name}>{m.name}</Text>
                   {m.requestedTurn != null && (
-                    <Text style={styles.meta}>희망 순번 {m.requestedTurn}</Text>
+                    <Text style={styles.meta}>{t('order.requested', { n: m.requestedTurn })}</Text>
                   )}
                 </View>
                 {mode === 'reorder' && (
@@ -160,14 +160,14 @@ export default function OrderEditor({ visible, members, saving, onClose, onSave 
                     <TouchableOpacity
                       style={[styles.arrowBtn, i === 0 && styles.arrowOff]}
                       onPress={() => move(i, -1)}
-                      accessibilityLabel={`${m.name} 위로`}
+                      accessibilityLabel={t('order.moveUp', { name: m.name })}
                     >
                       <MaterialCommunityIcons name="chevron-up" size={20} color={colors.primary} />
                     </TouchableOpacity>
                     <TouchableOpacity
                       style={[styles.arrowBtn, i === order.length - 1 && styles.arrowOff]}
                       onPress={() => move(i, 1)}
-                      accessibilityLabel={`${m.name} 아래로`}
+                      accessibilityLabel={t('order.moveDown', { name: m.name })}
                     >
                       <MaterialCommunityIcons name="chevron-down" size={20} color={colors.primary} />
                     </TouchableOpacity>
@@ -184,7 +184,7 @@ export default function OrderEditor({ visible, members, saving, onClose, onSave 
             onPress={handleSave}
             disabled={saving}
           >
-            <Text style={styles.saveBtnText}>{saving ? '저장 중…' : '순번 저장'}</Text>
+            <Text style={styles.saveBtnText}>{saving ? t('order.saving') : t('order.save')}</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>

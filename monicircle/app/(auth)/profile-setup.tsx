@@ -14,7 +14,7 @@ import { Text, TextInput } from '../../components/AppText'
 import { useAuth } from '@/context/auth'
 import { createOrUpdateUserProfile } from '@/firebase/auth'
 import { colors } from '../../constants/colors'
-import { t } from '@/i18n'
+import { t, isKorean } from '@/i18n'
 import { notify } from '@/lib/confirm'
 
 const strings = {
@@ -50,7 +50,8 @@ export default function ProfileSetupScreen() {
   const [phone, setPhone] = useState('')
   const [selectedMethod, setSelectedMethod] = useState('')
   const [loading, setLoading] = useState(false)
-  const [lang, setLang] = useState<'en' | 'ko'>('en')
+  // 기기 언어를 기본값으로 쓴다. 'en' 고정이라 한국어 사용자에게도 영어로 떴다.
+  const [lang, setLang] = useState<'en' | 'ko'>(isKorean() ? 'ko' : 'en')
   const s = strings[lang]
 
   const user = state.status === 'needs-profile' ? state.user : null

@@ -91,7 +91,7 @@ export default function DiscoverScreen() {
       <View style={styles.searchRow}>
         <TextInput
           style={styles.searchInput}
-          placeholder="계 이름 검색..."
+          placeholder={t('discover.searchPlaceholder')}
           placeholderTextColor={colors.textLight}
           value={search}
           onChangeText={setSearch}
@@ -116,7 +116,7 @@ export default function DiscoverScreen() {
               color={filters.category === item ? colors.primary : colors.textSecondary}
             />
             <Text style={[styles.chipText, filters.category === item && styles.chipTextActive]}>
-              {item === 'all' ? '전체' : t(`categories.${item}`)}
+              {item === 'all' ? t('discover.all') : t(`categories.${item}`)}
             </Text>
           </TouchableOpacity>
         )}
@@ -131,7 +131,7 @@ export default function DiscoverScreen() {
             onPress={() => setFilters((f) => ({ ...f, cycle: c }))}
           >
             <Text style={[styles.filterTabText, filters.cycle === c && styles.filterTabTextActive]}>
-              {c === 'all' ? '전체' : c === 'monthly' ? t('create.monthly') : t('create.weekly')}
+              {c === 'all' ? t('discover.all') : c === 'monthly' ? t('create.monthly') : t('create.weekly')}
             </Text>
           </TouchableOpacity>
         ))}
@@ -140,7 +140,7 @@ export default function DiscoverScreen() {
           onPress={() => setFilters((f) => ({ ...f, maxAmount: f.maxAmount ? null : 500000 }))}
         >
           <Text style={[styles.filterTabText, !!filters.maxAmount && styles.filterTabTextActive]}>
-            50만원 이하
+            {t('discover.under500k')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -158,7 +158,7 @@ export default function DiscoverScreen() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <MaterialCommunityIcons name="magnify" size={48} color={colors.textLight} />
-              <Text style={styles.emptyText}>조건에 맞는 공개 계 모임이 없습니다</Text>
+              <Text style={styles.emptyText}>{t('discover.empty')}</Text>
             </View>
           }
           renderItem={({ item }) => (
@@ -183,25 +183,25 @@ export default function DiscoverScreen() {
               <View style={styles.cardStats}>
                 <View style={styles.cardStat}>
                   <Text style={styles.cardStatValue}>₩{item.contributionAmount?.toLocaleString()}</Text>
-                  <Text style={styles.cardStatLabel}>납입금{t('group.contribution')}</Text>
+                  <Text style={styles.cardStatLabel}>{t('group.contributionLabel')}{t('group.contribution')}</Text>
                 </View>
                 <View style={styles.divider} />
                 <View style={styles.cardStat}>
-                  <Text style={styles.cardStatValue}>{item.totalMembers}명</Text>
-                  <Text style={styles.cardStatLabel}>총 인원</Text>
+                  <Text style={styles.cardStatValue}>{t('group.membersCount', { n: item.totalMembers })}</Text>
+                  <Text style={styles.cardStatLabel}>{t('group.totalMembersLabel')}</Text>
                 </View>
                 <View style={styles.divider} />
                 <View style={styles.cardStat}>
                   <Text style={styles.cardStatValue}>
-                    {item.paymentDay}일
+                    {t('group.dayOfMonth', { n: item.paymentDay })}
                   </Text>
-                  <Text style={styles.cardStatLabel}>납입일</Text>
+                  <Text style={styles.cardStatLabel}>{t('group.dueDate')}</Text>
                 </View>
               </View>
 
               <View style={styles.joinRow}>
                 <Text style={styles.joinStatus}>{t(`group.${item.status}`)}</Text>
-                <Text style={styles.joinBtn}>참여 요청 →</Text>
+                <Text style={styles.joinBtn}>{t('discover.joinRequest')}</Text>
               </View>
             </TouchableOpacity>
           )}

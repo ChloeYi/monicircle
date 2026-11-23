@@ -55,12 +55,12 @@ export default function PaymentRow({
           <Text style={styles.name}>{name}</Text>
           {isRecipient && (
             <View style={styles.recipientBadge}>
-              <Text style={styles.recipientText}>수령자</Text>
+              <Text style={styles.recipientText}>{t('payment.recipientBadge')}</Text>
             </View>
           )}
         </View>
         <Text style={styles.turn}>
-          {turnNumber != null ? `${turnNumber}번째 순번` : '순번 미정'}
+          {turnNumber != null ? t('group.turnNo', { n: turnNumber }) : t('group.turnPending')}
         </Text>
       </View>
 

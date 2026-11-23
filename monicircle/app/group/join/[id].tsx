@@ -22,8 +22,8 @@ import { notify } from '@/lib/confirm';
 type PaymentMethod = 'kakao' | 'toss' | 'bank';
 
 const PAYMENT_METHODS: { id: PaymentMethod; label: string; koreanOnly: boolean }[] = [
-  { id: 'kakao', label: '카카오페이', koreanOnly: true },
-  { id: 'toss',  label: '토스',       koreanOnly: true },
+  { id: 'kakao', label: t('payment.kakao'), koreanOnly: true },
+  { id: 'toss',  label: t('payment.toss'), koreanOnly: true },
   { id: 'bank',  label: t('payment.bank'), koreanOnly: false },
 ];
 
@@ -82,8 +82,8 @@ export default function JoinGroupScreen() {
   if (!group) {
     return (
       <SafeAreaView style={styles.center}>
-        <Text style={styles.errorText}>계 모임을 찾을 수 없습니다</Text>
-        <TouchableOpacity onPress={() => router.back()}><Text style={styles.backLink}>← 돌아가기</Text></TouchableOpacity>
+        <Text style={styles.errorText}>{t('group.notFound')}</Text>
+        <TouchableOpacity onPress={() => router.back()}><Text style={styles.backLink}>{t('common.goBack')}</Text></TouchableOpacity>
       </SafeAreaView>
     );
   }
@@ -94,7 +94,7 @@ export default function JoinGroupScreen() {
         <TouchableOpacity onPress={() => router.back()}>
           <Text style={styles.back}>‹</Text>
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>계 참여하기</Text>
+        <Text style={styles.headerTitle}>{t('group.joinTitle')}</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
@@ -107,17 +107,17 @@ export default function JoinGroupScreen() {
           <View style={styles.stats}>
             <View style={styles.stat}>
               <Text style={styles.statValue}>₩{group.contributionAmount?.toLocaleString()}</Text>
-              <Text style={styles.statLabel}>납입금{t('group.contribution')}</Text>
+              <Text style={styles.statLabel}>{t('group.contributionLabel')}{t('group.contribution')}</Text>
             </View>
             <View style={styles.divider} />
             <View style={styles.stat}>
-              <Text style={styles.statValue}>{group.totalMembers}명</Text>
-              <Text style={styles.statLabel}>총 인원</Text>
+              <Text style={styles.statValue}>{t('group.membersCount', { n: group.totalMembers })}</Text>
+              <Text style={styles.statLabel}>{t('group.totalMembersLabel')}</Text>
             </View>
             <View style={styles.divider} />
             <View style={styles.stat}>
               <Text style={styles.statValue}>{t(`create.${group.cycle}`)}</Text>
-              <Text style={styles.statLabel}>납입 주기</Text>
+              <Text style={styles.statLabel}>{t('group.cycleLabel')}</Text>
             </View>
           </View>
         </View>
@@ -142,7 +142,7 @@ export default function JoinGroupScreen() {
           </View>
         ) : (
           <>
-            <Text style={styles.sectionTitle}>납입 방법 선택</Text>
+            <Text style={styles.sectionTitle}>{t('payment.selectMethod')}</Text>
             <View style={styles.methodList}>
               {availableMethods.map((m) => (
                 <TouchableOpacity
@@ -162,7 +162,7 @@ export default function JoinGroupScreen() {
 
             <View style={styles.notice}>
               <Text style={styles.noticeText}>
-                💡 계주 승인 후 순번을 선택할 수 있습니다. 납입금은 앱 외부에서 직접 송금합니다.
+                {t('group.joinNotice')}
               </Text>
             </View>
 
@@ -173,7 +173,7 @@ export default function JoinGroupScreen() {
             >
               {joining
                 ? <ActivityIndicator color={colors.surface} />
-                : <Text style={styles.joinBtnText}>참여 요청하기</Text>
+                : <Text style={styles.joinBtnText}>{t('group.joinAction')}</Text>
               }
             </TouchableOpacity>
           </>

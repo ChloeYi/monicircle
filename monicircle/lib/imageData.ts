@@ -1,4 +1,5 @@
 import { manipulateAsync, SaveFormat } from 'expo-image-manipulator'
+import { t } from '@/i18n'
 
 /**
  * 증빙 사진을 Cloud Storage 대신 Firestore 문서에 직접 넣기 위한 변환기.
@@ -38,7 +39,7 @@ export async function toCompressedDataUri(uri: string): Promise<string> {
 
   throw new Error(
     produced
-      ? '사진 용량이 너무 큽니다. 더 작은 사진으로 다시 시도해 주세요.'
-      : '사진을 처리하지 못했습니다. 다른 사진으로 다시 시도해 주세요.',
+      ? t('payment.imageTooLarge')
+      : t('payment.imageFailed'),
   )
 }

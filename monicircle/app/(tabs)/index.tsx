@@ -352,8 +352,8 @@ export default function HomeScreen() {
                 >
                   <MaterialCommunityIcons name="home-city-outline" size={22} color={colors.primary} />
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.neighborEmptyTitle}>이웃 계모임 시작하기</Text>
-                    <Text style={styles.neighborEmptyBody}>동네 이웃들과 함께하는 계모임을 만들어보세요.</Text>
+                    <Text style={styles.neighborEmptyTitle}>{t('home.neighborEmptyTitle')}</Text>
+                    <Text style={styles.neighborEmptyBody}>{t('home.neighborEmptyBody')}</Text>
                   </View>
                   <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textSecondary} />
                 </TouchableOpacity>

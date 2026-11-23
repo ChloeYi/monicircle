@@ -138,7 +138,7 @@ export default function CompleteScreen() {
   if (!group) {
     return (
       <SafeAreaView style={styles.center}>
-        <Text style={styles.errorText}>계 모임을 찾을 수 없습니다</Text>
+        <Text style={styles.errorText}>{t('group.notFound')}</Text>
       </SafeAreaView>
     );
   }
@@ -162,7 +162,7 @@ export default function CompleteScreen() {
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <MaterialCommunityIcons name="arrow-left" size={20} color={colors.primary} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>계 마무리</Text>
+        <Text style={styles.headerTitle}>{t('complete.title')}</Text>
         <View style={{ width: 36 }} />
       </View>
 
@@ -172,12 +172,12 @@ export default function CompleteScreen() {
           <MaterialCommunityIcons name="party-popper" size={56} color={colors.primary} />
           <Text style={styles.heroTitle}>{group.title}</Text>
           <Text style={styles.heroSub}>
-            {totalRounds}회 완주 {isAlreadyComplete ? '완료' : '예정'}
+            {isAlreadyComplete ? t('complete.roundsDone', { n: totalRounds }) : t('complete.roundsPlanned', { n: totalRounds })}
           </Text>
           {isAlreadyComplete && (
             <View style={styles.completeBadge}>
               <MaterialCommunityIcons name="check" size={14} color={colors.success} />
-              <Text style={styles.completeBadgeText}>계 완료</Text>
+              <Text style={styles.completeBadgeText}>{t('complete.badge')}</Text>
             </View>
           )}
         </View>
@@ -185,15 +185,15 @@ export default function CompleteScreen() {
         {/* Summary Stats */}
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
-            <Text style={styles.statLabel}>총 회차</Text>
-            <Text style={styles.statValue}>{totalRounds}회</Text>
+            <Text style={styles.statLabel}>{t('complete.totalRounds')}</Text>
+            <Text style={styles.statValue}>{t('complete.roundsUnit', { n: totalRounds })}</Text>
           </View>
           <View style={styles.statCard}>
-            <Text style={styles.statLabel}>회당 납입액</Text>
+            <Text style={styles.statLabel}>{t('complete.perRound')}</Text>
             <Text style={styles.statValue}>₩{contribution.toLocaleString()}</Text>
           </View>
           <View style={styles.statCard}>
-            <Text style={styles.statLabel}>1인당 받은 금액</Text>
+            <Text style={styles.statLabel}>{t('complete.receivedEach')}</Text>
             <Text style={styles.statValue}>
               ₩{(contribution * totalRounds).toLocaleString()}
             </Text>
@@ -203,22 +203,22 @@ export default function CompleteScreen() {
         {/* Shared Fund Leftover */}
         {FEATURES.sharedFund && leftover && (
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>공동 적립금 잔액 분배</Text>
+            <Text style={styles.sectionTitle}>{t('complete.leftoverTitle')}</Text>
             <View style={styles.leftoverCard}>
               <View style={styles.leftoverRow}>
-                <Text style={styles.leftoverLabel}>총 적립</Text>
+                <Text style={styles.leftoverLabel}>{t('complete.totalPooled')}</Text>
                 <Text style={styles.leftoverValue}>
                   ₩{(sharedFund * totalRounds * totalRounds).toLocaleString()}
                 </Text>
               </View>
               <View style={styles.leftoverRow}>
-                <Text style={styles.leftoverLabel}>총 지출</Text>
+                <Text style={styles.leftoverLabel}>{t('complete.totalSpent')}</Text>
                 <Text style={[styles.leftoverValue, { color: colors.danger }]}>
                   -₩{totalSpent.toLocaleString()}
                 </Text>
               </View>
               <View style={[styles.leftoverRow, styles.leftoverTotal]}>
-                <Text style={styles.leftoverTotalLabel}>1인당 환급</Text>
+                <Text style={styles.leftoverTotalLabel}>{t('complete.refundEach')}</Text>
                 <Text style={styles.leftoverTotalValue}>
                   ₩{Math.floor(leftover.perMember).toLocaleString()}
                 </Text>
@@ -229,7 +229,7 @@ export default function CompleteScreen() {
 
         {/* Member Summary */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>멤버별 정산 요약</Text>
+          <Text style={styles.sectionTitle}>{t('complete.memberSummary')}</Text>
           <View style={styles.memberList}>
             {members
               .sort((a, b) => (a.turnNumber ?? 99) - (b.turnNumber ?? 99))
@@ -250,19 +250,19 @@ export default function CompleteScreen() {
                   <View style={styles.memberInfo}>
                     <Text style={styles.memberName}>{member.name}</Text>
                     <Text style={styles.memberMeta}>
-                      납입 ₩{member.totalPaid.toLocaleString()} · 수령{' '}
+                      {t('complete.paidReceived', { paid: member.totalPaid.toLocaleString() })}
                       {member.potReceived > 0
                         ? `₩${member.potReceived.toLocaleString()}`
-                        : '미수령'}
+                        : t('complete.notReceived')}
                     </Text>
                     {FEATURES.sharedFund && leftover && (
                       <Text style={styles.memberRefund}>
-                        + 환급 ₩{Math.floor(leftover.perMember).toLocaleString()}
+                        {t('complete.plusRefund', { amount: Math.floor(leftover.perMember).toLocaleString() })}
                       </Text>
                     )}
                   </View>
                   <View style={styles.memberNetWrap}>
-                    <Text style={styles.memberNetLabel}>실수령</Text>
+                    <Text style={styles.memberNetLabel}>{t('complete.netLabel')}</Text>
                     <Text
                       style={[
                         styles.memberNet,
@@ -284,7 +284,7 @@ export default function CompleteScreen() {
         <View style={styles.notice}>
           <MaterialCommunityIcons name="information-outline" size={16} color={colors.text} style={{ marginTop: 1 }} />
           <Text style={styles.noticeText}>
-            이 앱은 기록 전용입니다. 실제 송금은 각자 확인 후 직접 진행하세요.
+            {t('complete.recordOnly')}
           </Text>
         </View>
 
@@ -299,7 +299,7 @@ export default function CompleteScreen() {
               {completing ? (
                 <ActivityIndicator color={colors.surface} size="small" />
               ) : (
-                <Text style={styles.primaryBtnText}>모두 정산 완료 확정</Text>
+                <Text style={styles.primaryBtnText}>{t('complete.confirmAll')}</Text>
               )}
             </TouchableOpacity>
             <TouchableOpacity
@@ -310,7 +310,7 @@ export default function CompleteScreen() {
               {restarting ? (
                 <ActivityIndicator color={colors.primary} size="small" />
               ) : (
-                <Text style={styles.secondaryBtnText}>같은 조건으로 재시작</Text>
+                <Text style={styles.secondaryBtnText}>{t('complete.restartSame')}</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -327,7 +327,7 @@ export default function CompleteScreen() {
               {restarting ? (
                 <ActivityIndicator color={colors.primary} size="small" />
               ) : (
-                <Text style={styles.secondaryBtnText}>같은 조건으로 새 계 시작</Text>
+                <Text style={styles.secondaryBtnText}>{t('complete.startNewSame')}</Text>
               )}
             </TouchableOpacity>
           </View>

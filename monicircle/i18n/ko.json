@@ -59,7 +59,9 @@
     "tourNotifBody": "납입일 알림, 승인 요청, 계모임 소식이 여기로 옵니다.",
     "legendActive": "진행 중",
     "legendPaid": "납입 완료",
-    "legendWaiting": "대기"
+    "legendWaiting": "대기",
+    "neighborEmptyTitle": "이웃 계모임 시작하기",
+    "neighborEmptyBody": "동네 이웃들과 함께하는 계모임을 만들어보세요."
   },
   "group": {
     "gyeju": "계주",
@@ -142,7 +144,23 @@
     "restartBody": "같은 설정으로 새 계를 시작합니다. 멤버들이 다시 참여 신청을 해야 합니다.",
     "restartAction": "재시작",
     "restartedBody": "새 계가 생성되었습니다!",
-    "viewNew": "보러 가기"
+    "viewNew": "보러 가기",
+    "notFound": "계 모임을 찾을 수 없습니다",
+    "joinTitle": "계 참여하기",
+    "contributionLabel": "납입금",
+    "totalMembersLabel": "총 인원",
+    "cycleLabel": "납입 주기",
+    "joinNotice": "💡 계주가 승인하면 참여가 확정됩니다. 순번은 계주가 정하며, 납입금은 앱 외부에서 직접 송금합니다.",
+    "joinAction": "참여 요청하기",
+    "memberApproved": "참여 중",
+    "memberPending": "대기 중",
+    "memberRejected": "거절됨",
+    "membersTitle": "멤버 (%{n}/%{total})",
+    "pendingCount": "%{n}명 승인 대기",
+    "assignManual": "순번 직접 정하기",
+    "assignAuto": "순번 자동 배정",
+    "startCircle": "계 시작하기",
+    "dayOfMonth": "%{n}일"
   },
   "payment": {
     "uploadProof": "납입 증빙 업로드",
@@ -196,7 +214,15 @@
     "selfRecorded": "납입 기록됨",
     "youReceiveThisRound": "이번 회차는 내가 받습니다",
     "cameraDenied": "카메라 접근이 거부되었습니다",
-    "proofSubmittedBody": "납입 증빙이 제출되었습니다. 계주 승인을 기다려주세요."
+    "proofSubmittedBody": "납입 증빙이 제출되었습니다. 계주 승인을 기다려주세요.",
+    "recipientBadge": "수령자",
+    "chooseAgain": "다시 선택",
+    "submitProof": "제출하기",
+    "camera": "촬영",
+    "gallery": "갤러리",
+    "selectMethod": "납입 방법 선택",
+    "imageTooLarge": "사진 용량이 너무 큽니다. 더 작은 사진으로 다시 시도해 주세요.",
+    "imageFailed": "사진을 처리하지 못했습니다. 다른 사진으로 다시 시도해 주세요."
   },
   "create": {
     "title": "계 만들기",
@@ -255,7 +281,8 @@
     "inviteHint": "만들기를 누르면 초대 링크가 생성돼요",
     "copyFailed": "복사 실패",
     "goToGroup": "모임으로 이동 →",
-    "createCircle": "계 만들기"
+    "createCircle": "계 만들기",
+    "inviteCopy": "초대 링크 복사"
   },
   "calendar": {
     "title": "내 캘린더",
@@ -276,7 +303,9 @@
     "statusSoon": "예정",
     "thisMonth": " · 이번 달",
     "permissionDenied": "캘린더 접근이 거부되었습니다",
-    "addAllResult": "%{n}개의 일정이 캘린더에 추가될 예정입니다."
+    "addAllResult": "%{n}개의 일정이 캘린더에 추가될 예정입니다.",
+    "addShort": "+ 캘린더",
+    "emptyJoinFirst": "계 모임에 참여하면 일정이 표시됩니다"
   },
   "notifications": {
     "title": "알림",
@@ -332,7 +361,11 @@
     "receipt": "영수증 업로드",
     "voting": "투표 중",
     "approved": "승인됨",
-    "rejected": "거절됨"
+    "rejected": "거절됨",
+    "proposedBy": "%{name} 제안",
+    "ofMembers": "(%{n}명 중)",
+    "votedApprove": "✓ 승인함",
+    "votedReject": "✕ 거절함"
   },
   "common": {
     "save": "저장",
@@ -348,7 +381,9 @@
     "clear": "지우기",
     "close": "닫기",
     "skipTour": "둘러보기 건너뛰기",
-    "done": "완료"
+    "done": "완료",
+    "goBack": "← 돌아가기",
+    "exit": "나가기"
   },
   "weekdays": {
     "mon": "월",
@@ -358,5 +393,62 @@
     "fri": "금",
     "sat": "토",
     "sun": "일"
+  },
+  "onboarding": {
+    "whatBadge": "계(稧)란?",
+    "whatHeadline": "함께 모아,\n차례로 받아요",
+    "whatBody": "친구·가족·동료와 매달 일정 금액을 넣고\n순번에 따라 한 사람씩 목돈을 받아가는\n신뢰 기반 저축 모임이에요.",
+    "howBadge": "어떻게 작동하나요?",
+    "howHeadline": "매달 납입,\n내 순번에 목돈을",
+    "howBody": "모든 멤버가 회차마다 납입하면\n그 회차의 수령자가 전액을 가져가요.\n마지막 사람까지 모두 받을 때까지 반복해요.",
+    "manageBadge": "모니서클로 관리하기",
+    "manageHeadline": "앱 하나로\n모든 것을 투명하게",
+    "manageBody": "납입 증빙 업로드, 순번 확인,\n납입일 알림까지 — 계주와 멤버 모두\n모니서클 하나로 쉽게 관리해요.",
+    "skip": "건너뛰기",
+    "next": "다음",
+    "start": "시작하기 →"
+  },
+  "discover": {
+    "searchPlaceholder": "계 이름 검색...",
+    "all": "전체",
+    "under500k": "50만원 이하",
+    "empty": "조건에 맞는 공개 계 모임이 없습니다",
+    "joinRequest": "참여 요청 →"
+  },
+  "complete": {
+    "title": "계 마무리",
+    "roundsDone": "%{n}회 완주 완료",
+    "roundsPlanned": "%{n}회 완주 예정",
+    "badge": "계 완료",
+    "totalRounds": "총 회차",
+    "roundsUnit": "%{n}회",
+    "perRound": "회당 납입액",
+    "receivedEach": "1인당 받은 금액",
+    "leftoverTitle": "공동 적립금 잔액 분배",
+    "totalPooled": "총 적립",
+    "totalSpent": "총 지출",
+    "refundEach": "1인당 환급",
+    "memberSummary": "멤버별 정산 요약",
+    "paidReceived": "납입 ₩%{paid} · 수령 ",
+    "notReceived": "미수령",
+    "plusRefund": "+ 환급 ₩%{amount}",
+    "netLabel": "실수령",
+    "recordOnly": "이 앱은 기록 전용입니다. 실제 송금은 각자 확인 후 직접 진행하세요.",
+    "confirmAll": "모두 정산 완료 확정",
+    "restartSame": "같은 조건으로 재시작",
+    "startNewSame": "같은 조건으로 새 계 시작"
+  },
+  "order": {
+    "title": "순번 직접 정하기",
+    "modeNumber": "번호 입력",
+    "modeReorder": "순서 바꾸기",
+    "hintNumber": "오프라인에서 정한 순번을 멤버별로 입력하세요. 1부터 %{total}까지 겹치지 않아야 해요.",
+    "hintReorder": "화살표로 멤버를 위아래로 옮기세요. 맨 위가 1번 순번이에요.",
+    "turnOf": "%{name} 순번",
+    "requested": "희망 순번 %{n}",
+    "moveUp": "%{name} 위로",
+    "moveDown": "%{name} 아래로",
+    "saving": "저장 중…",
+    "save": "순번 저장"
   }
 }

@@ -136,9 +136,9 @@ export default function MembersScreen() {
   }
 
   const STATUS_CONFIG: Record<string, { color: string; bg: string; label: string }> = {
-    approved: { color: colors.success,       bg: colors.success + '20', label: '참여 중' },
-    pending:  { color: colors.warning,       bg: colors.warning + '20', label: '대기 중' },
-    rejected: { color: colors.danger,        bg: colors.danger  + '15', label: '거절됨' },
+    approved: { color: colors.success,       bg: colors.success + '20', label: t('group.memberApproved') },
+    pending:  { color: colors.warning,       bg: colors.warning + '20', label: t('group.memberPending') },
+    rejected: { color: colors.danger,        bg: colors.danger  + '15', label: t('group.memberRejected') },
   };
 
   const approved = members.filter((m) => m.status === 'approved');
@@ -155,9 +155,9 @@ export default function MembersScreen() {
           <MaterialCommunityIcons name="arrow-left" size={20} color={colors.primary} />
         </TouchableOpacity>
         <View style={styles.headerInfo}>
-          <Text style={styles.title}>멤버 ({approved.length}/{group?.totalMembers ?? '?'})</Text>
+          <Text style={styles.title}>{t('group.membersTitle', { n: approved.length, total: group?.totalMembers ?? '?' })}</Text>
           {pending.length > 0 && isGyeju && (
-            <Text style={styles.subtitle}>{pending.length}명 승인 대기</Text>
+            <Text style={styles.subtitle}>{t('group.pendingCount', { n: pending.length })}</Text>
           )}
         </View>
       </View>
@@ -174,7 +174,7 @@ export default function MembersScreen() {
               color={copied ? colors.successText : colors.primary}
             />
             <Text style={[styles.inviteBtnText, copied && { color: colors.successText }]}>
-              {copied ? '초대 링크 복사됨!' : '초대 링크 복사'}
+              {copied ? t('create.inviteCopied') : t('create.inviteCopy')}
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -182,15 +182,15 @@ export default function MembersScreen() {
           <View style={styles.footer}>
             <TouchableOpacity style={styles.shuffleBtn} onPress={() => setOrderOpen(true)}>
               <MaterialCommunityIcons name="format-list-numbered" size={16} color={colors.primary} />
-              <Text style={styles.shuffleBtnText}>순번 직접 정하기</Text>
+              <Text style={styles.shuffleBtnText}>{t('group.assignManual')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.shuffleBtn} onPress={handleShuffleTurns}>
               <MaterialCommunityIcons name="shuffle-variant" size={16} color={colors.primary} />
-              <Text style={styles.shuffleBtnText}>순번 자동 배정</Text>
+              <Text style={styles.shuffleBtnText}>{t('group.assignAuto')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.startBtn} onPress={handleStartGroup}>
               <MaterialCommunityIcons name="play-circle-outline" size={18} color={colors.onPrimary} />
-              <Text style={styles.startBtnText}>계 시작하기</Text>
+              <Text style={styles.startBtnText}>{t('group.startCircle')}</Text>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -219,10 +219,10 @@ export default function MembersScreen() {
                 {isGyeju && item.status === 'pending' && (
                   <View style={styles.actions}>
                     <TouchableOpacity style={styles.approveBtn} onPress={() => handleApprove(item.id)}>
-                      <Text style={styles.approveBtnText}>승인</Text>
+                      <Text style={styles.approveBtnText}>{t('payment.approveAction')}</Text>
                     </TouchableOpacity>
                     <TouchableOpacity style={styles.rejectBtn} onPress={() => handleReject(item.id)}>
-                      <Text style={styles.rejectBtnText}>거절</Text>
+                      <Text style={styles.rejectBtnText}>{t('group.rejectAction')}</Text>
                     </TouchableOpacity>
                   </View>
                 )}

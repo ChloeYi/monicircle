@@ -69,7 +69,7 @@ export default function ProofUploader({ groupId, roundId, memberId, onSuccess }:
           <Image source={{ uri: imageUri }} style={styles.previewImage} />
           <View style={styles.previewActions}>
             <TouchableOpacity style={styles.changeBtn} onPress={pickImage}>
-              <Text style={styles.changeBtnText}>다시 선택</Text>
+              <Text style={styles.changeBtnText}>{t('payment.chooseAgain')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.submitBtn, uploading && styles.disabled]}
@@ -79,7 +79,7 @@ export default function ProofUploader({ groupId, roundId, memberId, onSuccess }:
               {uploading ? (
                 <ActivityIndicator color={colors.surface} size="small" />
               ) : (
-                <Text style={styles.submitBtnText}>제출하기</Text>
+                <Text style={styles.submitBtnText}>{t('payment.submitProof')}</Text>
               )}
             </TouchableOpacity>
           </View>
@@ -91,11 +91,11 @@ export default function ProofUploader({ groupId, roundId, memberId, onSuccess }:
           <View style={styles.pickerButtons}>
             <TouchableOpacity style={styles.pickerBtn} onPress={takePhoto}>
               <Text style={styles.pickerBtnIcon}>📷</Text>
-              <Text style={styles.pickerBtnLabel}>촬영</Text>
+              <Text style={styles.pickerBtnLabel}>{t('payment.camera')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.pickerBtn} onPress={pickImage}>
               <Text style={styles.pickerBtnIcon}>🖼️</Text>
-              <Text style={styles.pickerBtnLabel}>갤러리</Text>
+              <Text style={styles.pickerBtnLabel}>{t('payment.gallery')}</Text>
             </TouchableOpacity>
           </View>
         </View>

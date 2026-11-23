@@ -14,28 +14,14 @@ import Svg, {
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useRouter } from 'expo-router'
 import { colors, tones } from '@/constants/colors'
+import { t } from '@/i18n'
 
 const { width, height } = Dimensions.get('window')
 
 const SLIDES = [
-  {
-    key: 'what',
-    badge: '계(稧)란?',
-    headline: '함께 모아,\n차례로 받아요',
-    body: '친구·가족·동료와 매달 일정 금액을 넣고\n순번에 따라 한 사람씩 목돈을 받아가는\n신뢰 기반 저축 모임이에요.',
-  },
-  {
-    key: 'how',
-    badge: '어떻게 작동하나요?',
-    headline: '매달 납입,\n내 순번에 목돈을',
-    body: '모든 멤버가 회차마다 납입하면\n그 회차의 수령자가 전액을 가져가요.\n마지막 사람까지 모두 받을 때까지 반복해요.',
-  },
-  {
-    key: 'manage',
-    badge: '모니서클로 관리하기',
-    headline: '앱 하나로\n모든 것을 투명하게',
-    body: '납입 증빙 업로드, 순번 확인,\n납입일 알림까지 — 계주와 멤버 모두\n모니서클 하나로 쉽게 관리해요.',
-  },
+  { key: 'what',   badge: t('onboarding.whatBadge'),   headline: t('onboarding.whatHeadline'),   body: t('onboarding.whatBody') },
+  { key: 'how',    badge: t('onboarding.howBadge'),    headline: t('onboarding.howHeadline'),    body: t('onboarding.howBody') },
+  { key: 'manage', badge: t('onboarding.manageBadge'), headline: t('onboarding.manageHeadline'), body: t('onboarding.manageBody') },
 ]
 
 // ── Per-slide illustrations ───────────────────────────────────────────────────
@@ -226,7 +212,7 @@ export default function OnboardingScreen() {
         <View style={{ flex: 1 }} />
         {!isLast && (
           <TouchableOpacity onPress={finish} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
-            <Text style={styles.skipText}>건너뛰기</Text>
+            <Text style={styles.skipText}>{t('onboarding.skip')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -270,7 +256,7 @@ export default function OnboardingScreen() {
           activeOpacity={0.85}
         >
           <Text style={styles.btnText}>
-            {isLast ? '시작하기 →' : '다음'}
+            {isLast ? t('onboarding.start') : t('onboarding.next')}
           </Text>
         </TouchableOpacity>
       </View>
