@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/context/auth';
-import { LanguageProvider } from '@/context/language';
+import { LanguageProvider, useLanguage } from '@/context/language';
 import { TourProvider } from '@/context/tour';
 import TourOverlay from '@/components/TourOverlay';
 
@@ -22,12 +22,28 @@ export default function RootLayout() {
     <LanguageProvider>
       <AuthProvider>
         <TourProvider>
-          <RootNavigator />
-          <TourOverlay />
+          <RemountOnLanguageChange>
+            <RootNavigator />
+            <TourOverlay />
+          </RemountOnLanguageChange>
         </TourProvider>
       </AuthProvider>
     </LanguageProvider>
   );
+}
+
+/**
+ * t() 는 i18n.locale 을 그때그때 읽는 평범한 함수라, 언어를 바꿔도 React 는
+ * 문자열이 달라진 걸 모른다. 그래서 프로필에서 EN/한국어를 눌러도 탭 바만
+ * 바뀌고 이미 그려진 화면은 예전 언어 그대로 남아 있었다.
+ *
+ * 키를 언어로 두어 화면 트리만 다시 마운트한다. AuthProvider 바깥이 아니라
+ * 안쪽에 두는 이유는, 위에 두면 언어를 바꿀 때마다 로그인 상태까지 다시
+ * 평가되기 때문이다.
+ */
+function RemountOnLanguageChange({ children }: { children: React.ReactNode }) {
+  const { lang } = useLanguage();
+  return <React.Fragment key={lang}>{children}</React.Fragment>;
 }
 
 function RootNavigator() {
