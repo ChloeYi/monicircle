@@ -5,8 +5,8 @@ import {
   TouchableOpacity,
   ScrollView,
   StyleSheet,
-  SafeAreaView,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text, TextInput } from './AppText'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '@/constants/colors'
@@ -100,7 +100,7 @@ export default function OrderEditor({ visible, members, saving, onClose, onSave 
 
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
         <View style={styles.header}>
           <TouchableOpacity onPress={onClose} accessibilityLabel={t('common.close')}>
             <MaterialCommunityIcons name="close" size={22} color={colors.textSecondary} />

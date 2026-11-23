@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react';
 import {
   StyleSheet,
   View,
-  SafeAreaView,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
   Alert,
   Platform,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../../components/AppText';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/context/auth';
@@ -76,22 +76,22 @@ export default function JoinGroupScreen() {
   };
 
   if (loading) {
-    return <SafeAreaView style={styles.center}><ActivityIndicator color={colors.primary} size="large" /></SafeAreaView>;
+    return <SafeAreaView edges={['top', 'left', 'right']} style={styles.center}><ActivityIndicator color={colors.primary} size="large" /></SafeAreaView>;
   }
 
   if (!group) {
     return (
-      <SafeAreaView style={styles.center}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.center}>
         <Text style={styles.errorText}>{t('group.notFound')}</Text>
-        <TouchableOpacity onPress={() => router.back()}><Text style={styles.backLink}>{t('common.goBack')}</Text></TouchableOpacity>
+        <TouchableOpacity hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}><Text style={styles.backLink}>{t('common.goBack')}</Text></TouchableOpacity>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}>
+        <TouchableOpacity hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}>
           <Text style={styles.back}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('group.joinTitle')}</Text>

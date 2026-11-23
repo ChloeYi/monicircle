@@ -3,13 +3,13 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
   Image,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text, TextInput } from '../../components/AppText'
 import { useAuth } from '@/context/auth'
 import { createOrUpdateUserProfile } from '@/firebase/auth'
@@ -75,7 +75,7 @@ export default function ProfileSetupScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <View style={styles.topBar}>
         <TouchableOpacity
           style={styles.langToggle}

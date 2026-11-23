@@ -3,9 +3,9 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../components/AppText'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '../../constants/colors'
@@ -61,7 +61,7 @@ export default function NotificationsScreen() {
     )
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <BrandHeader right={
         isEmpty ? undefined : (
           <TouchableOpacity>

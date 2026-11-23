@@ -3,12 +3,12 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text, TextInput } from '../../components/AppText'
 import { useRouter } from 'expo-router'
 import { useAuth } from '@/context/auth'
@@ -111,9 +111,9 @@ export default function CreateGroupScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <View style={styles.topbar}>
-        <TouchableOpacity onPress={() => step > 1 ? setStep(s => s - 1) : router.back()}>
+        <TouchableOpacity hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={() => (step > 1 ? setStep(s => s - 1) : (router.canGoBack() ? router.back() : router.replace('/(tabs)')))}>
           <MaterialCommunityIcons
             name={step > 1 ? 'arrow-left' : 'close'}
             size={20}

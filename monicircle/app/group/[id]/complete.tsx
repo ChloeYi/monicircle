@@ -4,9 +4,9 @@ import {
   View,
   ScrollView,
   TouchableOpacity,
-  SafeAreaView,
   ActivityIndicator,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../../components/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -129,7 +129,7 @@ export default function CompleteScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.center}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.center}>
         <ActivityIndicator color={colors.primary} size="large" />
       </SafeAreaView>
     );
@@ -137,7 +137,7 @@ export default function CompleteScreen() {
 
   if (!group) {
     return (
-      <SafeAreaView style={styles.center}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={styles.center}>
         <Text style={styles.errorText}>{t('group.notFound')}</Text>
       </SafeAreaView>
     );
@@ -156,10 +156,10 @@ export default function CompleteScreen() {
   const isAlreadyComplete = group.status === 'complete';
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+        <TouchableOpacity hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))} style={styles.backBtn}>
           <MaterialCommunityIcons name="arrow-left" size={20} color={colors.primary} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('complete.title')}</Text>

@@ -5,8 +5,8 @@ import {
   TouchableOpacity,
   FlatList,
   Dimensions,
-  SafeAreaView,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../components/AppText'
 import Svg, {
   Circle, Rect, Path, G, Line, Defs, LinearGradient, Stop,
@@ -206,7 +206,7 @@ export default function OnboardingScreen() {
   const isLast = current === SLIDES.length - 1
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       {/* Skip */}
       <View style={styles.topBar}>
         <View style={{ flex: 1 }} />

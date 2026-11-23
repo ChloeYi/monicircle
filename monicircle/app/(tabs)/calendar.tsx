@@ -4,8 +4,8 @@ import {
   View,
   FlatList,
   TouchableOpacity,
-  SafeAreaView,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../components/AppText';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import * as ExpoCalendar from 'expo-calendar';
@@ -75,7 +75,7 @@ export default function CalendarScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <BrandHeader right={FEATURES.calendarExport ? (
         <TouchableOpacity onPress={addAllToCalendar}>
           <Text style={styles.addBtn}>{t('calendar.addShort')}</Text>

@@ -3,10 +3,10 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ScrollView,
   ActivityIndicator,
 } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../components/AppText'
 import { useRouter } from 'expo-router'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
@@ -256,7 +256,7 @@ export default function HomeScreen() {
   const visibleGroups = myGroups.filter(g => !FEATURES.neighborCategory || g.category !== 'neighbor')
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <BrandHeader right={
         <TouchableOpacity ref={refBell} style={styles.bellBtn}>
           <MaterialCommunityIcons name="bell-outline" size={22} color={colors.text} />
