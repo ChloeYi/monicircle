@@ -15,6 +15,11 @@ import { colors } from '@/constants/colors'
 const { width: W, height: H } = Dimensions.get('window')
 const PAD = 8
 const TOOLTIP_W = 280
+// Height the tooltip card needs at its tallest (title + two body lines + button)
+// plus the margins that keep it clear of the status bar and the nav bar.
+const TOOLTIP_H = 170
+const TOP_SAFE = 56
+const BOTTOM_SAFE = 56
 
 type HighlightRect = { x: number; y: number; width: number; height: number }
 
@@ -47,9 +52,14 @@ export default function TourOverlay() {
 
   const step = steps[currentStep]
   const placement = step?.placement ?? (rect.y > H / 2 ? 'top' : 'bottom')
-  const tooltipTop = placement === 'bottom'
+  // The tooltip holds the only way out of the tour (Next / Skip). If the
+  // highlighted element sits near an edge the raw position can land off-screen,
+  // leaving a full-screen modal with nothing tappable — the app looks frozen.
+  // Clamp it so the card is always reachable.
+  const rawTop = placement === 'bottom'
     ? rect.y + rect.height + 16
-    : rect.y - 16 - 120
+    : rect.y - 16 - TOOLTIP_H
+  const tooltipTop = Math.min(Math.max(rawTop, TOP_SAFE), H - TOOLTIP_H - BOTTOM_SAFE)
   const tooltipLeft = Math.min(Math.max((W - TOOLTIP_W) / 2, 16), W - TOOLTIP_W - 16)
 
   return (

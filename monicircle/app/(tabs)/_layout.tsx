@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { colors } from '@/constants/colors';
 import { t } from '@/i18n';
@@ -9,6 +10,10 @@ export default function TabLayout() {
   // Subscribe to language so the tab titles re-render on toggle; without this
   // the navigator keeps the labels from first render.
   useLanguage();
+  // Android gesture bar / 3-button nav bar sits on top of the tab bar unless we
+  // add its height ourselves; React Navigation does not do it for us here.
+  const insets = useSafeAreaInsets();
+  const bottomInset = Platform.OS === 'android' ? insets.bottom : 0;
   return (
     <Tabs
       screenOptions={{
@@ -18,8 +23,8 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
-          paddingBottom: Platform.OS === 'ios' ? 20 : 8,
-          height: Platform.OS === 'ios' ? 84 : 64,
+          paddingBottom: (Platform.OS === 'ios' ? 20 : 8) + bottomInset,
+          height: (Platform.OS === 'ios' ? 84 : 64) + bottomInset,
         },
         tabBarLabelStyle: {
           fontSize: 12,
