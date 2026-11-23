@@ -44,7 +44,8 @@
         {
           "androidAppId": "ca-app-pub-3664085412765149~1296066412"
         }
-      ]
+      ],
+      "./plugins/withPortraitOptional.js"
     ],
     "experiments": {
       "typedRoutes": true,
