@@ -30,7 +30,10 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow create: if isUser(userId);
       allow update: if isUser(userId);
-      allow delete: if false;
+      // 본인만 자기 프로필을 지울 수 있다. 구글 플레이는 앱에서 계정을 만들 수
+      // 있으면 앱 안에 계정 삭제 경로를 두도록 요구한다. 계모임 안의 납입 기록은
+      // 다른 참여자들의 장부이기도 해서 함께 지우지 않는다 (앱과 웹 안내에 명시).
+      allow delete: if isUser(userId);
     }
 
     // ── Members, across every group (collection-group query) ────────────────

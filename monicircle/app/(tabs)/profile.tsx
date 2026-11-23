@@ -12,6 +12,7 @@ import {
 import { Text } from '../../components/AppText'
 import { t } from '@/i18n'
 import { confirmAction, notify } from '@/lib/confirm'
+import { deleteAccount } from '@/firebase/auth'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '../../constants/colors'
 import { useAuth } from '@/context/auth'
@@ -54,6 +55,27 @@ export default function ProfileScreen() {
       t('profile.signOutConfirm'),
       () => signOut(),
       { confirmLabel: t('profile.signOut'), destructive: true },
+    )
+  }
+
+  // 구글 플레이는 앱에서 계정을 만들 수 있으면 앱 안에 계정 삭제 경로를 두도록
+  // 요구한다. 되돌릴 수 없는 작업이라 무엇이 지워지고 무엇이 남는지 먼저 알린다.
+  const handleDeleteAccount = () => {
+    confirmAction(
+      t('profile.deleteConfirmTitle'),
+      t('profile.deleteConfirmBody'),
+      async () => {
+        try {
+          await deleteAccount()
+          notify(t('profile.deleteDoneTitle'), t('profile.deleteDoneBody'))
+        } catch (e: any) {
+          const msg = e?.code === 'auth/requires-recent-login'
+            ? t('profile.deleteRecentLogin')
+            : (e?.message ?? String(e))
+          notify(t('profile.deleteFailed'), msg)
+        }
+      },
+      { confirmLabel: t('profile.deleteAction'), destructive: true },
     )
   }
 
@@ -139,6 +161,10 @@ export default function ProfileScreen() {
           <Text style={styles.logoutText}>{t('profile.signOut')}</Text>
         </TouchableOpacity>
 
+        <TouchableOpacity style={styles.deleteBtn} onPress={handleDeleteAccount}>
+          <Text style={styles.deleteText}>{t('profile.deleteAccount')}</Text>
+        </TouchableOpacity>
+
         <Text style={styles.version}>{t('profile.version')}</Text>
       </ScrollView>
     </SafeAreaView>
@@ -180,6 +206,16 @@ const styles = StyleSheet.create({
   langOptionActive: { color: colors.primary },
   langDivider: { fontSize: 14, color: colors.textLight },
   logoutBtn: { backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border, borderRadius: 12, padding: 14, alignItems: 'center' },
+  deleteBtn: {
+    alignItems: 'center',
+    paddingVertical: 12,
+    marginTop: 4,
+  },
+  deleteText: {
+    fontSize: 13,
+    color: colors.textLight,
+    textDecorationLine: 'underline',
+  },
   logoutText: { fontSize: 15, color: colors.danger },
   version: { fontSize: 13, color: colors.textLight, textAlign: 'center' },
 })

@@ -5,11 +5,12 @@ import {
   signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
+  deleteUser,
   signOut as firebaseSignOut,
   updateProfile,
   type User,
 } from 'firebase/auth';
-import { doc, setDoc, getDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { auth, db } from './config';
 
 export async function signInWithGoogle(idToken: string) {
@@ -64,6 +65,26 @@ export function authErrorKey(e: any): string {
     case 'auth/operation-not-allowed':    return 'auth.errNotEnabled';
     default:                              return 'auth.errGeneric';
   }
+}
+
+/**
+ * 계정과 프로필을 지운다.
+ *
+ * 구글 플레이 정책: 앱에서 계정을 만들 수 있으면 앱 안에 계정 삭제 경로가 있어야
+ * 한다. 프로필 문서와 로그인 계정을 지우고, 계모임 안의 납입 기록은 남긴다 —
+ * 그 기록은 같은 계에 돈을 넣은 다른 사람들의 장부이기도 하다. 전체 삭제를
+ * 원하면 안내 페이지의 연락처로 요청할 수 있다.
+ *
+ * Firebase 는 민감한 작업에 최근 로그인을 요구한다. 오래된 세션이면
+ * auth/requires-recent-login 이 돌아오므로 호출부에서 다시 로그인하도록 안내한다.
+ */
+export async function deleteAccount() {
+  const user = auth.currentUser;
+  if (!user) throw new Error('not-signed-in');
+  await deleteDoc(doc(db, 'users', user.uid)).catch(() => {
+    // 프로필 문서가 이미 없을 수 있다. 계정 삭제는 계속 진행한다.
+  });
+  await deleteUser(user);
 }
 
 export async function signOut() {

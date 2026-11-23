@@ -358,7 +358,15 @@
     "faq": "FAQ",
     "termsOfService": "Terms of service",
     "privacyPolicy": "Privacy policy",
-    "version": "MoniCircle v1.0.0"
+    "version": "MoniCircle v1.0.0",
+    "deleteAccount": "Delete account",
+    "deleteConfirmTitle": "Delete your account?",
+    "deleteConfirmBody": "Your sign-in and your profile (name, phone number) will be deleted and you will not be able to sign in again.\n\nPayment records in circles you joined stay, because they are also the ledger of the people who saved alongside you. To have those removed as well, write to hello@fairfamily.site.\n\nThis cannot be undone.",
+    "deleteAction": "Delete",
+    "deleteDoneTitle": "Account deleted",
+    "deleteDoneBody": "Thank you for using MoniCircle.",
+    "deleteRecentLogin": "For security, please sign in again before deleting your account.",
+    "deleteFailed": "Couldn't delete your account"
   },
   "categories": {
     "friends": "Friends",
