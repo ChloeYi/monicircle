@@ -74,7 +74,9 @@ export default function MemberViewScreen() {
         userName: user.displayName ?? 'Unknown',
         userInitials: (user.displayName ?? 'U').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2),
         method: group?.paymentMethod ?? '',
-        amount: round.amount ?? group?.contributionAmount ?? 0,
+        // round.amount 는 그 회차 수령자가 받는 총액(1인당 금액 x 회차 수)이다.
+        // 증빙에 적어야 할 값은 '이 사람이 낸 돈', 즉 1인당 납입금이다.
+        amount: group?.contributionAmount ?? 0,
         recipient: round.recipientName ?? '',
         imageUri: result.assets[0].uri,
         preApproved: group?.gyejuId === user.uid,
