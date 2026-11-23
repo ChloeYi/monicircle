@@ -19,6 +19,8 @@ import { colors } from '../../../constants/colors'
 import { useAuth } from '@/context/auth'
 import { subscribeGroup, getSharedFundBalance } from '@/firebase/groups'
 import { subscribeSpending, castVote, proposeSpending } from '@/firebase/spending'
+import { notify } from '@/lib/confirm'
+import { t } from '@/i18n'
 
 export default function SpendingScreen() {
   const router = useRouter()
@@ -74,7 +76,7 @@ export default function SpendingScreen() {
     try {
       await castVote(id, spendingId, user.uid, vote, group?.totalMembers ?? 1)
     } catch (e: any) {
-      Alert.alert('Error', e.message)
+      notify(t('common.error'), e.message)
       setMyVotes((prev) => { const n = { ...prev }; delete n[spendingId]; return n })
     }
   }
@@ -84,15 +86,9 @@ export default function SpendingScreen() {
     if (!result.canceled) setReceiptUri(result.assets[0].uri)
   }
 
-  function notify(title: string, message: string) {
-    // React Native's Alert doesn't render on web — use window.alert there
-    if (Platform.OS === 'web') window.alert(`${title}\n\n${message}`)
-    else Alert.alert(title, message)
-  }
-
   async function handlePropose() {
     if (!id || !user || !proposeAmount || !proposeDesc || !receiptUri) {
-      notify('Missing info', 'Please fill all fields and attach a receipt.')
+      notify(t('spending.missingInfo'), t('spending.missingInfoBody'))
       return
     }
     setSubmitting(true)
@@ -103,7 +99,7 @@ export default function SpendingScreen() {
       setReceiptUri(null)
       setProposing(false)
     } catch (e: any) {
-      notify('Error', e?.message ?? String(e))
+      notify(t('common.error'), e?.message ?? String(e))
     } finally {
       setSubmitting(false)
     }
@@ -181,7 +177,7 @@ export default function SpendingScreen() {
                       <View style={styles.receiptInfo}>
                         <Text style={styles.receiptTitle}>Receipt attached</Text>
                       </View>
-                      <TouchableOpacity style={styles.viewBtn} onPress={() => Alert.alert('Receipt', item.receiptImageUrl)}>
+                      <TouchableOpacity style={styles.viewBtn} onPress={() => notify(t('spending.receipt'), item.receiptImageUrl)}>
                         <Text style={styles.viewBtnText}>View</Text>
                       </TouchableOpacity>
                     </View>

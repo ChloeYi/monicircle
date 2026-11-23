@@ -1,7 +1,14 @@
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { auth } from '@/firebase/config';
-import { signInWithGoogle, signInWithGoogleWeb, signOut as fbSignOut, hasCompletedProfile } from '@/firebase/auth';
+import {
+  signInWithGoogle,
+  signInWithGoogleWeb,
+  signInWithEmail,
+  signUpWithEmail,
+  signOut as fbSignOut,
+  hasCompletedProfile,
+} from '@/firebase/auth';
 import { registerPushToken } from '@/firebase/notifications';
 
 type AuthState =
@@ -14,6 +21,8 @@ type AuthContextValue = {
   state: AuthState;
   signInWithGoogle: (idToken: string) => Promise<void>;
   signInWithGoogleWeb: () => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<void>;
+  signUpWithEmail: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   refreshAuthState: () => Promise<void>;
 };
@@ -59,6 +68,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
     await resolveUserState(user);
   }
 
+  async function handleSignInWithEmail(email: string, password: string) {
+    const user = await signInWithEmail(email, password);
+    await resolveUserState(user);
+  }
+
+  async function handleSignUpWithEmail(email: string, password: string) {
+    const user = await signUpWithEmail(email, password);
+    await resolveUserState(user);
+  }
+
   async function handleSignOut() {
     await fbSignOut();
     setState({ status: 'unauthenticated' });
@@ -73,6 +92,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
       state,
       signInWithGoogle: handleSignInWithGoogle,
       signInWithGoogleWeb: handleSignInWithGoogleWeb,
+      signInWithEmail: handleSignInWithEmail,
+      signUpWithEmail: handleSignUpWithEmail,
       signOut: handleSignOut,
       refreshAuthState,
     }}>

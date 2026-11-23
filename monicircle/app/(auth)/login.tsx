@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   View,
   StyleSheet,
@@ -7,6 +7,7 @@ import {
   Image,
   Dimensions,
   ActivityIndicator,
+  TextInput,
 } from 'react-native'
 import { Text } from '../../components/AppText'
 import { t } from '@/i18n'
@@ -15,6 +16,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useAuth } from '@/context/auth'
 import { colors } from '../../constants/colors'
 import { notify } from '@/lib/confirm'
+import { authErrorKey, sendPasswordReset } from '@/firebase/auth'
 import { FEATURES } from '../../constants/features'
 
 const { height } = Dimensions.get('window')
@@ -92,9 +94,41 @@ function GoogleSignInButton({ isLoading }: { isLoading: boolean }) {
 }
 
 export default function LoginScreen() {
-  const { state } = useAuth()
+  const { state, signInWithEmail, signUpWithEmail } = useAuth()
   const isLoading = state.status === 'loading'
   const googleConfigured = hasGoogleClientId()
+
+  // 이메일 + 비밀번호 경로. 구글 계정이 없거나 쓰고 싶지 않은 사람을 위한 것이고,
+  // 스토어 검토자가 쓸 계정을 만들어 줄 수단이기도 하다.
+  const [mode, setMode] = useState<'signin' | 'signup'>('signin')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const handleEmailSubmit = async () => {
+    if (busy) return
+    if (!email.trim()) { notify(t('auth.signInFailed'), t('auth.enterEmailFirst')); return }
+    if (!password) { notify(t('auth.signInFailed'), t('auth.errMissingPassword')); return }
+    setBusy(true)
+    try {
+      if (mode === 'signin') await signInWithEmail(email, password)
+      else await signUpWithEmail(email, password)
+    } catch (e: any) {
+      notify(t('auth.signInFailed'), t(authErrorKey(e)))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const handlePasswordReset = async () => {
+    if (!email.trim()) { notify(t('auth.signInFailed'), t('auth.enterEmailFirst')); return }
+    try {
+      await sendPasswordReset(email)
+      notify(t('auth.resetSentTitle'), t('auth.resetSentBody', { email: email.trim() }))
+    } catch (e: any) {
+      notify(t('auth.signInFailed'), t(authErrorKey(e)))
+    }
+  }
 
   // Not wired up yet. Kept so the button below works the moment Apple Sign In
   // is implemented; hidden until then via FEATURES.appleSignIn.
@@ -181,6 +215,62 @@ export default function LoginScreen() {
               <Text style={styles.terms}>{t('auth.signInUnavailable')}</Text>
             </>
           )}
+
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>{t('auth.orDivider')}</Text>
+            <View style={styles.dividerLine} />
+          </View>
+
+          <TextInput
+            style={styles.input}
+            value={email}
+            onChangeText={setEmail}
+            placeholder={t('auth.email')}
+            placeholderTextColor={colors.textLight}
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            editable={!busy}
+          />
+          <TextInput
+            style={styles.input}
+            value={password}
+            onChangeText={setPassword}
+            placeholder={t('auth.password')}
+            placeholderTextColor={colors.textLight}
+            autoCapitalize="none"
+            autoCorrect={false}
+            secureTextEntry
+            editable={!busy}
+            onSubmitEditing={handleEmailSubmit}
+          />
+          <TouchableOpacity
+            style={[styles.emailBtn, busy && { opacity: 0.6 }]}
+            onPress={handleEmailSubmit}
+            disabled={busy}
+            activeOpacity={0.85}
+          >
+            {busy
+              ? <ActivityIndicator color={colors.onPrimary} />
+              : <Text style={styles.emailBtnText}>
+                  {mode === 'signin' ? t('auth.signInEmail') : t('auth.signUpEmail')}
+                </Text>}
+          </TouchableOpacity>
+
+          <View style={styles.linkRow}>
+            <TouchableOpacity onPress={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>
+              <Text style={styles.linkText}>
+                {mode === 'signin' ? t('auth.noAccount') : t('auth.haveAccount')}
+              </Text>
+            </TouchableOpacity>
+            {mode === 'signin' && (
+              <TouchableOpacity onPress={handlePasswordReset}>
+                <Text style={styles.linkText}>{t('auth.forgot')}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
 
           {FEATURES.appleSignIn && (
             <TouchableOpacity style={styles.appleBtn} onPress={handleAppleLogin} activeOpacity={0.85}>
@@ -333,6 +423,55 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: '500',
     color: colors.text,
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 16,
+    marginBottom: 12,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    marginHorizontal: 12,
+    fontSize: 13,
+    color: colors.textLight,
+  },
+  input: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: colors.text,
+    marginBottom: 8,
+  },
+  emailBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 4,
+  },
+  emailBtnText: {
+    color: colors.onPrimary,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  linkRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 10,
+  },
+  linkText: {
+    fontSize: 13,
+    color: colors.primary,
   },
   appleBtn: {
     flexDirection: 'row',

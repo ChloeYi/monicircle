@@ -46,10 +46,9 @@ export default function ProfileScreen() {
   const photoUrl = user?.photoURL
 
   const handleLogout = () => {
-    if (Platform.OS === 'web') {
-      if (window.confirm('Log out?')) signOut()
-      return
-    }
+    // 예전에는 웹에서 window.confirm 을 직접 띄웠다. 문구가 영어로 고정돼 있었고
+    // 브라우저 기본 대화상자는 탭을 멈춰 세운다. confirmAction 이 이제 웹에서도
+    // 앱 안 모달을 띄우므로 분기할 이유가 없다.
     confirmAction(
       t('profile.signOut'),
       t('profile.signOutConfirm'),

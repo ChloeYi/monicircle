@@ -22,7 +22,27 @@
     "privacy": "개인정보처리방침",
     "agreePrefix": "계속하면 다음에 동의하는 것으로 간주됩니다: ",
     "agreeMid": " 및 ",
-    "signInUnavailable": "지금은 Google 로그인을 사용할 수 없습니다. 잠시 후 다시 시도해 주세요."
+    "signInUnavailable": "지금은 Google 로그인을 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.",
+    "orDivider": "또는",
+    "email": "이메일",
+    "password": "비밀번호",
+    "signInEmail": "이메일로 로그인",
+    "signUpEmail": "이메일로 가입하기",
+    "noAccount": "계정이 없나요? 가입하기",
+    "haveAccount": "이미 계정이 있나요? 로그인",
+    "forgot": "비밀번호 재설정",
+    "enterEmailFirst": "이메일을 먼저 입력해 주세요",
+    "resetSentTitle": "메일을 보냈습니다",
+    "resetSentBody": "%{email} 로 비밀번호 재설정 링크를 보냈습니다. 받은 편지함을 확인해 주세요.",
+    "errInvalidEmail": "이메일 주소 형식이 올바르지 않습니다",
+    "errMissingPassword": "비밀번호를 입력해 주세요",
+    "errWeakPassword": "비밀번호는 6자 이상이어야 합니다",
+    "errEmailInUse": "이미 가입된 이메일입니다. 로그인해 주세요.",
+    "errWrongCredentials": "이메일 또는 비밀번호가 맞지 않습니다",
+    "errTooMany": "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+    "errNetwork": "네트워크 연결을 확인해 주세요",
+    "errNotEnabled": "이메일 로그인이 아직 활성화되지 않았습니다",
+    "errGeneric": "로그인에 실패했습니다"
   },
   "home": {
     "title": "내 계 모임",
@@ -365,7 +385,9 @@
     "proposedBy": "%{name} 제안",
     "ofMembers": "(%{n}명 중)",
     "votedApprove": "✓ 승인함",
-    "votedReject": "✕ 거절함"
+    "votedReject": "✕ 거절함",
+    "missingInfo": "입력이 필요합니다",
+    "missingInfoBody": "모든 항목을 채우고 영수증을 첨부해 주세요."
   },
   "common": {
     "save": "저장",
