@@ -8,7 +8,7 @@
     "scheme": "monicircle",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true,
+      "supportsTablet": false,
       "bundleIdentifier": "com.monicircle.app",
       "usesAppleSignIn": true,
       "infoPlist": {
@@ -52,7 +52,22 @@
           "iosAppId": "ca-app-pub-3664085412765149~2158465170"
         }
       ],
-      "./plugins/withPortraitOptional.js"
+      "./plugins/withPortraitOptional.js",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "납부 인증 사진과 프로필 사진을 고르기 위해 사진 보관함에 접근해요. / Access your photo library to choose payment proof and profile photos.",
+          "cameraPermission": "납부 인증 사진과 프로필 사진을 찍기 위해 카메라를 사용해요. / Use the camera to take payment proof and profile photos.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "계모임 일정을 캘린더에서 확인하기 위해 접근해요. / Access your calendar to show circle schedules."
+        }
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,
