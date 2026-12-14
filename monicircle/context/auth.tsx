@@ -4,6 +4,7 @@ import { auth } from '@/firebase/config';
 import {
   signInWithGoogle,
   signInWithGoogleWeb,
+  signInWithApple,
   signInWithEmail,
   signUpWithEmail,
   signOut as fbSignOut,
@@ -21,6 +22,7 @@ type AuthContextValue = {
   state: AuthState;
   signInWithGoogle: (idToken: string) => Promise<void>;
   signInWithGoogleWeb: () => Promise<void>;
+  signInWithApple: () => Promise<void>;
   signInWithEmail: (email: string, password: string) => Promise<void>;
   signUpWithEmail: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
@@ -68,6 +70,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
     await resolveUserState(user);
   }
 
+  async function handleSignInWithApple() {
+    const user = await signInWithApple();
+    await resolveUserState(user);
+  }
+
   async function handleSignInWithEmail(email: string, password: string) {
     const user = await signInWithEmail(email, password);
     await resolveUserState(user);
@@ -92,6 +99,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       state,
       signInWithGoogle: handleSignInWithGoogle,
       signInWithGoogleWeb: handleSignInWithGoogleWeb,
+      signInWithApple: handleSignInWithApple,
       signInWithEmail: handleSignInWithEmail,
       signUpWithEmail: handleSignUpWithEmail,
       signOut: handleSignOut,

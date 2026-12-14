@@ -5,10 +5,9 @@
  * - sharedFund:   shared spending fund + spending votes
  * - neighborCategory: "Neighbor" category and its home section
  * - appleSignIn: the Apple sign-in button on the login screen.
- *   handleAppleLogin is still a stub, so the button does nothing when
- *   pressed. Hidden for the Google Play launch. Implement Apple Sign In
- *   before turning this on -- iOS review requires it once Google
- *   sign-in is offered.
+ *   Implemented (firebase/auth.ts signInWithApple). The login screen only
+ *   shows it on iOS, so the Android build is unaffected. App Store review
+ *   requires it once Google sign-in is offered.
  * - calendarExport: the "+ 캘린더" button on the calendar tab.
  *   addAllToCalendar() asks for calendar permission and then only shows a
  *   message -- expo-calendar is never called to write anything, so the
@@ -20,6 +19,6 @@ export const FEATURES = {
   publicGroups: false,
   sharedFund: false,
   neighborCategory: false,
-  appleSignIn: false,
+  appleSignIn: true,
   calendarExport: false,
 }

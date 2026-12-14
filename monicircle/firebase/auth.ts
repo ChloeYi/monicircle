@@ -1,5 +1,8 @@
 import {
   GoogleAuthProvider,
+  OAuthProvider,
+  reauthenticateWithCredential,
+  revokeAccessToken,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
   signInWithCredential,
@@ -11,11 +14,54 @@ import {
   type User,
 } from 'firebase/auth';
 import { doc, setDoc, getDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { Platform } from 'react-native';
 import { auth, db } from './config';
 
 export async function signInWithGoogle(idToken: string) {
   const credential = GoogleAuthProvider.credential(idToken);
   const result = await signInWithCredential(auth, credential);
+  return result.user;
+}
+
+/**
+ * Apple 로그인 (iOS 전용).
+ *
+ * Apple 은 nonce 의 해시(SHA-256)를 받고, Firebase 는 원본 nonce 를 받아
+ * 둘이 맞는지 검증한다. 패키지는 웹에서 평가되지 않도록 함수 안에서 require 한다.
+ * Firebase 콘솔 Authentication > Sign-in method 에서 'Apple' 공급자가 켜져 있어야 한다.
+ */
+async function getAppleCredential() {
+  const AppleAuthentication = require('expo-apple-authentication');
+  const Crypto = require('expo-crypto');
+  const rawNonce: string = Crypto.randomUUID();
+  const hashedNonce: string = await Crypto.digestStringAsync(
+    Crypto.CryptoDigestAlgorithm.SHA256,
+    rawNonce,
+  );
+  const apple = await AppleAuthentication.signInAsync({
+    requestedScopes: [
+      AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+      AppleAuthentication.AppleAuthenticationScope.EMAIL,
+    ],
+    nonce: hashedNonce,
+  });
+  if (!apple.identityToken) throw new Error('apple-no-identity-token');
+  const credential = new OAuthProvider('apple.com').credential({
+    idToken: apple.identityToken,
+    rawNonce,
+  });
+  return { credential, authorizationCode: apple.authorizationCode as string | null, fullName: apple.fullName };
+}
+
+export async function signInWithApple() {
+  if (Platform.OS !== 'ios') throw new Error('apple-sign-in-ios-only');
+  const { credential, fullName } = await getAppleCredential();
+  const result = await signInWithCredential(auth, credential);
+  // Apple 은 이름을 최초 로그인 때 한 번만 준다. 프로필에 이름이 없으면 채워 둔다.
+  if (!result.user.displayName && fullName?.givenName) {
+    const name = [fullName.familyName, fullName.givenName].filter(Boolean).join('');
+    await updateProfile(result.user, { displayName: name }).catch(() => {});
+  }
   return result.user;
 }
 
@@ -81,6 +127,15 @@ export function authErrorKey(e: any): string {
 export async function deleteAccount() {
   const user = auth.currentUser;
   if (!user) throw new Error('not-signed-in');
+  // Apple 로 가입한 계정은 App Store 규정상 삭제할 때 Apple 토큰도 취소해야 한다.
+  // 취소에 쓸 authorizationCode 는 방금 받은 것만 유효하므로 Apple 로 다시
+  // 인증한다 (사용자가 취소하면 삭제도 중단된다).
+  const isApple = user.providerData.some((p) => p.providerId === 'apple.com');
+  if (isApple && Platform.OS === 'ios') {
+    const { credential, authorizationCode } = await getAppleCredential();
+    await reauthenticateWithCredential(user, credential);
+    if (authorizationCode) await revokeAccessToken(auth, authorizationCode);
+  }
   await deleteDoc(doc(db, 'users', user.uid)).catch(() => {
     // 프로필 문서가 이미 없을 수 있다. 계정 삭제는 계속 진행한다.
   });

@@ -8,7 +8,12 @@
     "scheme": "monicircle",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.monicircle.app",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.monicircle.app",
@@ -38,11 +43,13 @@
         }
       ],
       "expo-localization",
+      "expo-apple-authentication",
       "@react-native-google-signin/google-signin",
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-3664085412765149~1296066412"
+          "androidAppId": "ca-app-pub-3664085412765149~1296066412",
+          "iosAppId": "ca-app-pub-3664085412765149~2158465170"
         }
       ],
       "./plugins/withPortraitOptional.js"

@@ -102,7 +102,7 @@ function GoogleSignInButton({ isLoading }: { isLoading: boolean }) {
 }
 
 export default function LoginScreen() {
-  const { state, signInWithEmail, signUpWithEmail } = useAuth()
+  const { state, signInWithEmail, signUpWithEmail, signInWithApple } = useAuth()
   const isLoading = state.status === 'loading'
   const googleConfigured = hasGoogleClientId()
 
@@ -138,10 +138,14 @@ export default function LoginScreen() {
     }
   }
 
-  // Not wired up yet. Kept so the button below works the moment Apple Sign In
-  // is implemented; hidden until then via FEATURES.appleSignIn.
+  // Apple 로그인은 iOS 에서만 보인다. 사용자가 시트를 닫으면 오류가 아니다.
   const handleAppleLogin = async () => {
-    // TODO: implement Apple Sign In
+    try {
+      await signInWithApple()
+    } catch (e: any) {
+      if (e?.code === 'ERR_REQUEST_CANCELED') return
+      notify(t('auth.signInFailed'), e?.message ?? String(e))
+    }
   }
 
   return (
@@ -294,7 +298,7 @@ export default function LoginScreen() {
             )}
           </View>
 
-          {FEATURES.appleSignIn && (
+          {FEATURES.appleSignIn && Platform.OS === 'ios' && (
             <TouchableOpacity style={styles.appleBtn} onPress={handleAppleLogin} activeOpacity={0.85}>
               <MaterialCommunityIcons name="apple" size={20} color={colors.text} />
               <Text style={styles.appleBtnText}>{t('auth.signInWithApple')}</Text>

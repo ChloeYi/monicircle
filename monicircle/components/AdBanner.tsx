@@ -1,10 +1,17 @@
 import { useEffect } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 
-// Google 공식 테스트 배너 ID (개발 중엔 항상 이걸 써야 함 — 실제 ID로 테스트 클릭 시 계정 정지됨)
-const TEST_BANNER = 'ca-app-pub-3940256099942544/6300978111'
-// TODO: AdMob 콘솔에서 발급받은 실제 배너 광고단위 ID로 교체
-const PROD_BANNER = 'ca-app-pub-3664085412765149/2062800284'
+// Google 공식 테스트 배너 ID (개발 중엔 항상 이걸 써야 함 — 실제 ID로 테스트 클릭 시 계정 정지됨).
+// 플랫폼마다 테스트 ID가 다르다.
+const TEST_BANNER = Platform.select({
+  ios: 'ca-app-pub-3940256099942544/2934735716',
+  default: 'ca-app-pub-3940256099942544/6300978111',
+}) as string
+// AdMob 콘솔에서 발급받은 실제 배너 광고단위 ID. iOS 는 "MoniCircle (iOS)" 앱의 "MoniCircle iOS Banner".
+const PROD_BANNER = Platform.select({
+  ios: 'ca-app-pub-3664085412765149/9945280845',
+  default: 'ca-app-pub-3664085412765149/2062800284',
+}) as string
 
 let initialized = false
 
