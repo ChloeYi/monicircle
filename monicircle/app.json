@@ -44,7 +44,12 @@
       ],
       "expo-localization",
       "expo-apple-authentication",
-      "@react-native-google-signin/google-signin",
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.1070488440475-g5gk8k3jgc64lmcb8ksq13k0bcpg6u85"
+        }
+      ],
       [
         "react-native-google-mobile-ads",
         {

@@ -42,7 +42,9 @@ const ORBIT_R = 76
  */
 function hasGoogleClientId(): boolean {
   if (Platform.OS === 'web') return true
-  return !!process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID
+  if (!process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID) return false
+  if (Platform.OS === 'ios') return !!process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID
+  return true
 }
 
 /**
@@ -65,6 +67,9 @@ function GoogleSignInButton({ isLoading }: { isLoading: boolean }) {
     const { GoogleSignin } = require('@react-native-google-signin/google-signin')
     GoogleSignin.configure({
       webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+      // iOS 는 네이티브 SDK 가 자기 OAuth 클라이언트를 알아야 한다. 안드로이드는
+      // 패키지명 + SHA-1 로 구글이 서버에서 찾아주지만 iOS 에는 그 경로가 없다.
+      iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
     })
   }, [])
 
