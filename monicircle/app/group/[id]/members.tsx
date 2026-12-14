@@ -19,6 +19,7 @@ import {
 } from '@/firebase/groups';
 import { colors } from '@/constants/colors';
 import OrderEditor from '@/components/OrderEditor';
+import TurnDrawModal from '@/components/TurnDrawModal';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n'
 import { confirmAction, notify } from '@/lib/confirm';
@@ -33,16 +34,22 @@ export default function MembersScreen() {
   const [copied, setCopied] = useState(false);
   const [orderOpen, setOrderOpen] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
+  // 뽑기 연출. 순서는 열 때 한 번 섞어 두고, 확정 버튼에서만 저장한다.
+  const [drawOrder, setDrawOrder] = useState<string[] | null>(null);
+  const [drawSaving, setDrawSaving] = useState(false);
 
   const currentUser = state.status === 'authenticated' ? state.user : null;
   const isGyeju = group?.gyejuId === currentUser?.uid;
 
   // Invite links point to the public join route. On web we reuse the current
   // origin (the app is served under /app); native builds fall back to prod.
+  // 초대 링크는 /invite?g=<id> 로 보낸다. 그 페이지는 OG 메타태그(미리보기 카드)만
+  // 들고 있다가 /app/group/join/<id> 로 넘긴다. 카톡에 붙였을 때 맨 링크 대신
+  // 카드가 뜨게 하려는 것이고, 참여 흐름 자체는 그대로다.
   const inviteUrl =
     Platform.OS === 'web' && typeof window !== 'undefined'
-      ? `${window.location.origin}/app/group/join/${groupId}`
-      : `https://monicircle.web.app/app/group/join/${groupId}`;
+      ? `${window.location.origin}/invite?g=${groupId}`
+      : `https://monicircle.web.app/invite?g=${groupId}`;
 
   async function handleCopyInvite() {
     try {
@@ -91,13 +98,30 @@ export default function MembersScreen() {
     );
   }
 
-  async function handleShuffleTurns() {
+  function handleShuffleTurns() {
     const approvedMembers = members.filter((m) => m.status === 'approved');
     if (approvedMembers.length === 0) return;
-    const shuffled = [...approvedMembers].sort(() => Math.random() - 0.5);
-    const assignments = shuffled.map((m, i) => ({ memberId: m.id, turnNumber: i + 1 }));
-    await assignTurnNumbers(groupId!, assignments);
-    await loadMembers();
+    // Fisher–Yates. sort(() => Math.random() - 0.5) 는 고르게 섞이지 않는다.
+    const ids = approvedMembers.map((m) => m.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    setDrawOrder(ids);
+  }
+
+  async function handleConfirmDraw() {
+    if (!drawOrder) return;
+    setDrawSaving(true);
+    try {
+      await assignTurnNumbers(groupId!, drawOrder.map((memberId, i) => ({ memberId, turnNumber: i + 1 })));
+      await loadMembers();
+      setDrawOrder(null);
+    } catch (e: any) {
+      notify(t('common.error'), e.message);
+    } finally {
+      setDrawSaving(false);
+    }
   }
 
   async function handleSaveOrder(assignments: { memberId: string; turnNumber: number }[]) {
@@ -231,6 +255,16 @@ export default function MembersScreen() {
           );
         }}
       />
+      <TurnDrawModal
+        visible={drawOrder != null}
+        members={approved.map((m) => ({ id: m.id, name: m.name }))}
+        order={drawOrder ?? []}
+        saving={drawSaving}
+        onConfirm={handleConfirmDraw}
+        onRedo={handleShuffleTurns}
+        onClose={() => setDrawOrder(null)}
+      />
+
       <OrderEditor
         visible={orderOpen}
         members={approved}

@@ -81,7 +81,8 @@
     "legendPaid": "Paid",
     "legendWaiting": "Waiting",
     "neighborEmptyTitle": "Start a neighborhood circle",
-    "neighborEmptyBody": "Create a circle with the neighbors around you."
+    "neighborEmptyBody": "Create a circle with the neighbors around you.",
+    "emptyBody": "Got an invite link? You can join right away"
   },
   "group": {
     "gyeju": "Organizer",
@@ -242,7 +243,8 @@
     "gallery": "Gallery",
     "selectMethod": "Choose a payment method",
     "imageTooLarge": "That photo is too large. Please try a smaller one.",
-    "imageFailed": "Couldn't process that photo. Please try a different one."
+    "imageFailed": "Couldn't process that photo. Please try a different one.",
+    "allReviewedBody": "You've reviewed every proof that came in"
   },
   "create": {
     "title": "Create Circle",
@@ -317,7 +319,7 @@
     "splitMembers": "÷ %{n} members",
     "addAll": "Add all dates to my calendar",
     "emptyTitle": "No schedule yet",
-    "emptyBody": "Each round appears here once the turn order is locked",
+    "emptyBody": "Join a circle and your payment dates show up here",
     "statusDone": "Done",
     "statusActive": "Active",
     "statusSoon": "Soon",
@@ -334,7 +336,8 @@
     "today": "TODAY",
     "yesterday": "YESTERDAY",
     "earlier": "EARLIER",
-    "emptyBody": "Payment reminders and approval requests will appear here"
+    "emptyBody": "Payment reminders and approval requests will appear here",
+    "emptyBodyCute": "We'll tell you when a due date or your turn is coming"
   },
   "profile": {
     "title": "Profile",
@@ -480,5 +483,14 @@
     "moveDown": "Move %{name} down",
     "saving": "Saving…",
     "save": "Save the order"
+  },
+  "draw": {
+    "title": "Drawing the order",
+    "body": "Wherever the coin stops is number 1",
+    "doneTitle": "The order is set",
+    "doneBody": "Payouts rotate in this order",
+    "redo": "Draw again",
+    "confirm": "Use this order",
+    "saving": "Saving…"
   }
 }

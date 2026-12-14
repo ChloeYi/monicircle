@@ -19,6 +19,7 @@ import { colors, tones } from '../../../constants/colors'
 import { recordPositiveAction } from '@/lib/reviewPrompt'
 import { subscribeProofs, approveProof, rejectProof, type PaymentProof } from '@/firebase/proofs'
 import { getActiveRound } from '@/firebase/groups'
+import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
 
 // Was a hardcoded sample row naming a member who does not exist. The real
 // overdue list needs the round's due date and the set of members without an
@@ -111,8 +112,12 @@ export default function ApprovalsScreen() {
 
         {proofs.length === 0 && (
           <View style={styles.emptyCard}>
-            <MaterialCommunityIcons name="check-all" size={32} color={colors.successText} />
-            <Text style={styles.emptyText}>{t('payment.allReviewed')}</Text>
+            <EmptyState
+              illustration={ILLUSTRATIONS.allApproved}
+              title={t('payment.allReviewed')}
+              body={t('payment.allReviewedBody')}
+              compact
+            />
           </View>
         )}
 

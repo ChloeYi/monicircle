@@ -11,6 +11,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { colors } from '../../constants/colors'
 import BrandHeader from '@/components/BrandHeader'
 import { t } from '@/i18n'
+import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
 
 type NotifItem = {
   id: string
@@ -73,9 +74,12 @@ export default function NotificationsScreen() {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {isEmpty ? (
           <View style={styles.emptyWrap}>
-            <MaterialCommunityIcons name="bell-outline" size={40} color={colors.textLight} />
-            <Text style={styles.emptyTitle}>{t('notifications.empty')}</Text>
-            <Text style={styles.emptyBody}>{t('notifications.emptyBody')}</Text>
+            <EmptyState
+              illustration={ILLUSTRATIONS.emptyNotice}
+              title={t('notifications.empty')}
+              body={t('notifications.emptyBodyCute')}
+              size={168}
+            />
           </View>
         ) : (
           <>

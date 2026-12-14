@@ -81,7 +81,8 @@
     "legendPaid": "납입 완료",
     "legendWaiting": "대기",
     "neighborEmptyTitle": "이웃 계모임 시작하기",
-    "neighborEmptyBody": "동네 이웃들과 함께하는 계모임을 만들어보세요."
+    "neighborEmptyBody": "동네 이웃들과 함께하는 계모임을 만들어보세요.",
+    "emptyBody": "계주에게 초대 링크를 받으면 바로 참여할 수 있어요"
   },
   "group": {
     "gyeju": "계주",
@@ -242,7 +243,8 @@
     "gallery": "갤러리",
     "selectMethod": "납입 방법 선택",
     "imageTooLarge": "사진 용량이 너무 큽니다. 더 작은 사진으로 다시 시도해 주세요.",
-    "imageFailed": "사진을 처리하지 못했습니다. 다른 사진으로 다시 시도해 주세요."
+    "imageFailed": "사진을 처리하지 못했습니다. 다른 사진으로 다시 시도해 주세요.",
+    "allReviewedBody": "올라온 증빙을 모두 확인했어요"
   },
   "create": {
     "title": "계 만들기",
@@ -317,7 +319,7 @@
     "splitMembers": "÷ %{n}명",
     "addAll": "모든 일정 내 캘린더에 추가",
     "emptyTitle": "아직 일정이 없습니다",
-    "emptyBody": "순번이 확정되면 회차별 일정이 여기에 표시됩니다",
+    "emptyBody": "계에 참여하면 납입일이 여기에 쌓여요",
     "statusDone": "완료",
     "statusActive": "진행 중",
     "statusSoon": "예정",
@@ -334,7 +336,8 @@
     "today": "오늘",
     "yesterday": "어제",
     "earlier": "이전",
-    "emptyBody": "납입일과 승인 요청이 생기면 여기에 표시됩니다"
+    "emptyBody": "납입일과 승인 요청이 생기면 여기에 표시됩니다",
+    "emptyBodyCute": "납입일과 내 차례가 다가오면 알려줄게요"
   },
   "profile": {
     "title": "프로필",
@@ -480,5 +483,14 @@
     "moveDown": "%{name} 아래로",
     "saving": "저장 중…",
     "save": "순번 저장"
+  },
+  "draw": {
+    "title": "순번 뽑는 중",
+    "body": "금화가 멈추는 자리부터 1번이에요",
+    "doneTitle": "순번이 정해졌어요",
+    "doneBody": "이 순서대로 돌아가며 받아요",
+    "redo": "다시 뽑기",
+    "confirm": "이 순번으로 정하기",
+    "saving": "저장 중…"
   }
 }

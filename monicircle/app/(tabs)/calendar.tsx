@@ -18,6 +18,7 @@ import { t } from '@/i18n';
 import BrandHeader from '@/components/BrandHeader';
 import { notify } from '@/lib/confirm'
 import { FEATURES } from '../../constants/features';
+import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
 
 type CalendarEvent = {
   id: string;
@@ -84,8 +85,12 @@ export default function CalendarScreen() {
 
       {events.length === 0 ? (
         <View style={styles.empty}>
-          <MaterialCommunityIcons name="calendar-outline" size={56} color={colors.textLight} />
-          <Text style={styles.emptyText}>{t('calendar.emptyJoinFirst')}</Text>
+          <EmptyState
+            illustration={ILLUSTRATIONS.emptyCalendar}
+            title={t('calendar.emptyJoinFirst')}
+            body={t('calendar.emptyBody')}
+            size={168}
+          />
         </View>
       ) : (
         <FlatList

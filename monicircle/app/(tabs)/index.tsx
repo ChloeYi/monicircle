@@ -21,6 +21,7 @@ import { useAuth } from '@/context/auth'
 import { t, isKorean } from '@/i18n'
 import { getUserGroups, getPublicGroups, getActiveRound, getGroupMembers, getUserProfile } from '@/firebase/groups'
 import { calcPotAmount } from '@/firebase/calculations'
+import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
 
 const categoryIcon: Record<string, string> = {
   friends: 'account-group-outline',
@@ -332,7 +333,11 @@ export default function HomeScreen() {
               <Text style={styles.sectionTitle}>{t('home.circles')}</Text>
               {visibleGroups.length === 0 ? (
                 <View ref={refFirstCard} style={styles.emptyCard}>
-                  <Text style={styles.emptyText}>{t('home.empty')}</Text>
+                  <EmptyState
+                    illustration={ILLUSTRATIONS.emptyCircles}
+                    title={t('home.empty')}
+                    body={t('home.emptyBody')}
+                  />
                 </View>
               ) : visibleGroups.map((g, i) => (
                 <View key={g.id} ref={i === 0 ? refFirstCard : undefined}>
