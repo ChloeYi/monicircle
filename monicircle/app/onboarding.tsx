@@ -5,6 +5,7 @@ import {
   TouchableOpacity,
   FlatList,
   Dimensions,
+  Image,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../components/AppText'
@@ -15,6 +16,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useRouter } from 'expo-router'
 import { colors, tones } from '@/constants/colors'
 import { t } from '@/i18n'
+import { ILLUSTRATIONS as MASCOT } from '@/components/EmptyState'
 
 const { width, height } = Dimensions.get('window')
 
@@ -158,18 +160,20 @@ function IllustrationManage() {
   )
 }
 
+// 슬라이드 그림은 마스코트 사진으로 바꿨다. 아래 SVG 일러스트 함수들은 더 이상
+// 쓰지 않지만 되돌릴 수 있게 남겨 둔다.
+const MASCOT_SLIDES = [MASCOT.hello, MASCOT.myTurn, MASCOT.proof]
 const ILLUSTRATIONS = [IllustrationWhat, IllustrationHow, IllustrationManage]
-const ACCENT = [colors.primary, tones.green.fg, tones.violet.fg]
-const ACCENT_BG = [colors.primaryBg, tones.green.bg, tones.violet.bg]
+const ACCENT = [colors.primary, colors.primary, colors.primary]
+const ACCENT_BG = ['#DCEEFF', '#DCEEFF', '#DCEEFF']
 
 // ── Slide component ───────────────────────────────────────────────────────────
 
 function Slide({ item, index }: { item: typeof SLIDES[0]; index: number }) {
-  const Illustration = ILLUSTRATIONS[index]
   return (
     <View style={[styles.slide, { width }]}>
       <View style={[styles.illuWrap, { backgroundColor: ACCENT_BG[index] }]}>
-        <Illustration />
+        <Image source={MASCOT_SLIDES[index]} style={{ width: 220, height: 220 }} resizeMode="contain" />
       </View>
       <View style={[styles.badgeWrap, { backgroundColor: ACCENT[index] + '18' }]}>
         <Text style={[styles.badge, { color: ACCENT[index] }]}>{item.badge}</Text>

@@ -428,15 +428,15 @@
     "sun": "Sun"
   },
   "onboarding": {
-    "whatBadge": "What is a 계 (gye)?",
+    "whatBadge": "MoniCircle",
     "whatHeadline": "Save together,\ntake turns",
-    "whatBody": "A trust-based savings circle: friends, family\nor colleagues pay in a set amount each month,\nand one member takes the pot each round.",
-    "howBadge": "How does it work?",
-    "howHeadline": "Pay in monthly,\ncollect on your turn",
-    "howBody": "Once everyone has paid for the round,\nthat round's recipient takes the whole pot.\nIt repeats until everyone has received.",
-    "manageBadge": "Managing it with MoniCircle",
-    "manageHeadline": "One app,\neverything in the open",
-    "manageBody": "Upload payment proof, check the turn order,\nget due-date reminders — organizers and\nmembers manage it all in one place.",
+    "whatBody": "Chip in a little each month with friends,\nfamily or coworkers. One person gets the pot each round.",
+    "howBadge": "Your turn",
+    "howHeadline": "We'll tell you\nwhen it's your turn",
+    "howBody": "Due dates, your payout order and approvals —\nnothing slips by.",
+    "manageBadge": "Transparent",
+    "manageHeadline": "See who paid\nat a glance",
+    "manageBody": "Upload one transfer screenshot and done.\nOnce the organizer checks it, the photo is deleted.",
     "skip": "Skip",
     "next": "Next",
     "start": "Get started →"

@@ -13,7 +13,7 @@ export { ErrorBoundary } from 'expo-router';
 
 // Where the router falls back when no route is given. Signed-out users
 // start at the login screen rather than the intro.
-export const unstable_settings = { anchor: '(auth)' };
+export const unstable_settings = { anchor: 'intro' };
 
 SplashScreen.preventAutoHideAsync();
 
@@ -83,9 +83,9 @@ function RootNavigator() {
             /onboarding) -- they are just no longer in the way of signing up.
             To put them back, move "(auth)" below them again and set the
             anchor to "intro". */}
-        <Stack.Screen name="(auth)" />
         <Stack.Screen name="intro" options={{ animation: 'none' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'none' }} />
+        <Stack.Screen name="(auth)" />
       </Stack.Protected>
     </Stack>
   );

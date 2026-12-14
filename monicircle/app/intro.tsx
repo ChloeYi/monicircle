@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import {
   StyleSheet,
   View,
+  Image,
 } from 'react-native'
 import { Text } from '../components/AppText'
 import Animated, {
@@ -19,6 +20,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useRouter } from 'expo-router'
 import { colors } from '@/constants/colors'
 import { t } from '@/i18n'
+import { ILLUSTRATIONS as MASCOT } from '@/components/EmptyState'
 
 function LogoMark({ size = 72 }: { size?: number }) {
   const r = size / 2
@@ -69,6 +71,12 @@ export default function IntroScreen() {
   }
 
   useEffect(() => {
+    // 이미 소개를 본 사람은 기다리게 하지 않는다. 네이티브 스플래시가 이미
+    // 떴다 사라진 뒤라 여기서 또 2초를 잡아 두면 앱이 느리게 느껴진다.
+    let cancelled = false
+    AsyncStorage.getItem('onboarding_v1').then((v) => {
+      if (!cancelled && v === 'done') router.replace('/(auth)/login')
+    })
     // 1. Background fades in
     bgOpacity.value = withTiming(1, { duration: 300 })
 
@@ -91,7 +99,7 @@ export default function IntroScreen() {
 
     // 5. Exit after 2s total
     const timer = setTimeout(startExit, 2200)
-    return () => clearTimeout(timer)
+    return () => { cancelled = true; clearTimeout(timer) }
   }, [])
 
   const bgStyle = useAnimatedStyle(() => ({ opacity: bgOpacity.value }))
@@ -113,7 +121,7 @@ export default function IntroScreen() {
       <View style={styles.center}>
         {/* Logo box */}
         <Animated.View style={[styles.logoBox, logoStyle]}>
-          <LogoMark size={80} />
+          <Image source={MASCOT.hello} style={{ width: 140, height: 140 }} resizeMode="contain" />
         </Animated.View>
 
         {/* App name */}
@@ -145,10 +153,10 @@ const styles = StyleSheet.create({
     gap: 18,
   },
   logoBox: {
-    width: 100,
-    height: 100,
-    borderRadius: 26,
-    backgroundColor: colors.primaryLight,
+    width: 160,
+    height: 160,
+    borderRadius: 40,
+    backgroundColor: 'rgba(255,255,255,0.18)',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: colors.dark,
