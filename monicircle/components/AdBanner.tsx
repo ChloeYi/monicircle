@@ -53,6 +53,9 @@ export default function AdBanner() {
       <BannerAd
         unitId={unitId}
         size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
+        // 맞춤형 광고를 쓰지 않는다. 추적 허용 팝업(ATT)을 띄우지 않으므로 iOS 에서는
+        // 어차피 광고 식별자가 없고, 스토어 개인정보 라벨에도 "추적 안 함"으로 신고했다.
+        requestOptions={{ requestNonPersonalizedAdsOnly: true }}
         onAdFailedToLoad={() => {}}
       />
     </View>
