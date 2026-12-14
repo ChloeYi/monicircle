@@ -21,7 +21,7 @@ import { colors } from '@/constants/colors';
 import OrderEditor from '@/components/OrderEditor';
 import TurnDrawModal from '@/components/TurnDrawModal';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
-import { t } from '@/i18n'
+import { t, isKorean } from '@/i18n'
 import { confirmAction, notify } from '@/lib/confirm';
 
 export default function MembersScreen() {
@@ -46,10 +46,12 @@ export default function MembersScreen() {
   // 초대 링크는 /invite?g=<id> 로 보낸다. 그 페이지는 OG 메타태그(미리보기 카드)만
   // 들고 있다가 /app/group/join/<id> 로 넘긴다. 카톡에 붙였을 때 맨 링크 대신
   // 카드가 뜨게 하려는 것이고, 참여 흐름 자체는 그대로다.
+  // 영어로 쓰는 사람이 보낸 링크는 영어 카드가 뜨게 /invite-en 으로 보낸다.
+  const invitePath = isKorean() ? 'invite' : 'invite-en';
   const inviteUrl =
     Platform.OS === 'web' && typeof window !== 'undefined'
-      ? `${window.location.origin}/invite?g=${groupId}`
-      : `https://monicircle.web.app/invite?g=${groupId}`;
+      ? `${window.location.origin}/${invitePath}?g=${groupId}`
+      : `https://monicircle.web.app/${invitePath}?g=${groupId}`;
 
   async function handleCopyInvite() {
     try {
