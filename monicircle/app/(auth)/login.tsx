@@ -15,6 +15,7 @@ import { Platform } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useAuth } from '@/context/auth'
 import { useRouter } from 'expo-router'
+import * as Haptics from 'expo-haptics'
 import { useTheme } from '../../context/theme';
 import { notify } from '@/lib/confirm'
 import { authErrorKey, sendPasswordReset } from '@/firebase/auth'
@@ -74,6 +75,7 @@ function GoogleSignInButton({ isLoading, styles }: { isLoading: boolean; styles:
   }, [])
 
   const handleGoogleLogin = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     if (Platform.OS === 'web') {
       signInWithGoogleWeb().catch((e: any) =>
         notify(t('auth.signInFailed'), e.message)
@@ -373,6 +375,7 @@ export default function LoginScreen() {
 
   // Apple 로그인은 iOS 에서만 보인다. 사용자가 시트를 닫으면 오류가 아니다.
   const handleAppleLogin = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     try {
       await signInWithApple()
     } catch (e: any) {
@@ -463,7 +466,10 @@ export default function LoginScreen() {
         <View style={styles.buttonSection}>
           <TouchableOpacity
             style={styles.guestBtn}
-            onPress={() => router.replace('/(tabs)')}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+              router.replace('/(tabs)')
+            }}
             activeOpacity={0.7}
           >
             <Text style={styles.guestBtnText}>{t('auth.continueAsGuest')}</Text>
@@ -481,6 +487,17 @@ export default function LoginScreen() {
               </TouchableOpacity>
               <Text style={styles.terms}>{t('auth.signInUnavailable')}</Text>
             </>
+          )}
+
+          {FEATURES.appleSignIn && Platform.OS === 'ios' && (
+            <TouchableOpacity
+              style={styles.appleBtn}
+              onPress={handleAppleLogin}
+              activeOpacity={0.85}
+            >
+              <MaterialCommunityIcons name="apple" size={20} color={colors.text} />
+              <Text style={styles.appleBtnText}>{t('auth.signInWithApple')}</Text>
+            </TouchableOpacity>
           )}
 
           <View style={styles.dividerRow}>
@@ -515,7 +532,10 @@ export default function LoginScreen() {
           />
           <TouchableOpacity
             style={[styles.emailBtn, busy && { opacity: 0.6 }]}
-            onPress={handleEmailSubmit}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+              handleEmailSubmit()
+            }}
             disabled={busy}
             activeOpacity={0.85}
           >
@@ -538,13 +558,6 @@ export default function LoginScreen() {
               </TouchableOpacity>
             )}
           </View>
-
-          {FEATURES.appleSignIn && Platform.OS === 'ios' && (
-            <TouchableOpacity style={styles.appleBtn} onPress={handleAppleLogin} activeOpacity={0.85}>
-              <MaterialCommunityIcons name="apple" size={20} color={colors.text} />
-              <Text style={styles.appleBtnText}>{t('auth.signInWithApple')}</Text>
-            </TouchableOpacity>
-          )}
 
           <Text style={styles.terms}>
             {t('auth.agreePrefix')}
