@@ -44,7 +44,8 @@
     "errTooMany": "Too many attempts. Please try again in a little while.",
     "errNetwork": "Check your network connection",
     "errNotEnabled": "Email sign-in is not enabled yet",
-    "errGeneric": "Couldn't sign in"
+    "errGeneric": "Couldn't sign in",
+    "continueAsGuest": "Continue without signing in"
   },
   "home": {
     "title": "My Circles",

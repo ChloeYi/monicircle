@@ -113,11 +113,8 @@ export default function JoinGroupScreen() {
   }, [groupId, currentUser?.uid]);
 
   async function handleJoin() {
-    if (state.status === 'guest') {
-      notify(t('auth.signInRequiredTitle'), t('auth.signInRequiredBody'))
-      router.push('/(auth)/login')
-      return
-    }
+    // 2026-12-16: 게스트도 바로 참여 신청할 수 있다 — 로그인 화면으로
+    // 보내지 않는다.
     if (!currentUser || !groupId) return;
     setJoining(true);
     try {

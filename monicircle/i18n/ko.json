@@ -44,7 +44,8 @@
     "errTooMany": "시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.",
     "errNetwork": "네트워크 연결을 확인해 주세요",
     "errNotEnabled": "이메일 로그인이 아직 활성화되지 않았습니다",
-    "errGeneric": "로그인에 실패했습니다"
+    "errGeneric": "로그인에 실패했습니다",
+    "continueAsGuest": "로그인 없이 둘러보기"
   },
   "home": {
     "title": "내 계 모임",

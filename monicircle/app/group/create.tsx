@@ -210,12 +210,10 @@ export default function CreateGroupScreen() {
   const update = (key: string, val: string) => setForm((f) => ({ ...f, [key]: val }))
 
   async function handleCreate() {
-    if (state.status === 'guest') {
-      notify(t('auth.signInRequiredTitle'), t('auth.signInRequiredBody'))
-      router.push('/(auth)/login')
-      return
-    }
-    const user = state.status === 'authenticated' ? state.user : null
+    // 2026-12-16: 게스트(익명 로그인)도 바로 계모임을 만들 수 있다 — 가입
+    // 화면으로 튕기지 않는다. 데이터는 익명 계정에 그대로 쌓이고, 나중에
+    // 프로필에서 구글/이메일 계정으로 연결(link)하면 그대로 이어진다.
+    const user = state.status === 'authenticated' || state.status === 'guest' ? state.user : null
     if (!user) return
     if (iapAvailable && !isPro) {
       const ownedCount = await getOwnedGroupCount(user.uid)

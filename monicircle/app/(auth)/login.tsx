@@ -14,11 +14,11 @@ import { t } from '@/i18n'
 import { Platform } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useAuth } from '@/context/auth'
+import { useRouter } from 'expo-router'
 import { useTheme } from '../../context/theme';
 import { notify } from '@/lib/confirm'
 import { authErrorKey, sendPasswordReset } from '@/firebase/auth'
 import { FEATURES } from '../../constants/features'
-import BrandMark from '@/components/BrandMark'
 import Svg, { Circle } from 'react-native-svg'
 
 const { height } = Dimensions.get('window')
@@ -108,6 +108,7 @@ function GoogleSignInButton({ isLoading, styles }: { isLoading: boolean; styles:
 
 export default function LoginScreen() {
   const { colors } = useTheme();
+  const router = useRouter();
   const styles = StyleSheet.create({
     container: {
       flex: 1,
@@ -126,13 +127,18 @@ export default function LoginScreen() {
       alignItems: 'center',
     },
     logoBox: {
-      width: 72,
-      height: 72,
-      backgroundColor: colors.primary,
-      borderRadius: 20,
+      width: 84,
+      height: 84,
+      borderRadius: 42,
+      overflow: 'hidden',
       alignItems: 'center',
       justifyContent: 'center',
       marginBottom: 16,
+      backgroundColor: colors.surface,
+    },
+    logoImage: {
+      width: 84,
+      height: 84,
     },
     logoCircleOuter: {
       width: 40,
@@ -237,6 +243,17 @@ export default function LoginScreen() {
       fontSize: 15,
       fontWeight: '500',
       color: colors.text,
+    },
+    guestBtn: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: 12,
+    },
+    guestBtnText: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: colors.primary,
+      textDecorationLine: 'underline',
     },
     dividerRow: {
       flexDirection: 'row',
@@ -367,7 +384,7 @@ export default function LoginScreen() {
 
         <View style={styles.logoSection}>
           <View style={styles.logoBox}>
-            <BrandMark size={56} />
+            <Image source={require('@/assets/images/icon.png')} style={styles.logoImage} resizeMode="cover" />
           </View>
           <Text style={styles.appName}>{t('app.name')}</Text>
           <Text style={styles.tagline}>{t('app.tagline')}</Text>
@@ -441,6 +458,14 @@ export default function LoginScreen() {
         </View>
 
         <View style={styles.buttonSection}>
+          <TouchableOpacity
+            style={styles.guestBtn}
+            onPress={() => router.replace('/(tabs)')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.guestBtnText}>{t('auth.continueAsGuest')}</Text>
+          </TouchableOpacity>
+
           {googleConfigured ? (
             <GoogleSignInButton isLoading={isLoading} styles={styles} />
           ) : (
