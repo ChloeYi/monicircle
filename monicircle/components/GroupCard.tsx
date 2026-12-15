@@ -18,9 +18,20 @@ type GroupCardProps = {
     totalMembers: number;
     cycle: string;
     orderLocked: boolean;
+    emoji?: string;
+    color?: string;
   };
   onPress: () => void;
 };
+
+const ACCENT_COLORS: Record<string, string> = {
+  blue: '#378ADD',
+  teal: '#00CEC9',
+  green: '#2E7D32',
+  orange: '#FF9800',
+  coral: '#E17055',
+  violet: '#7E57C2',
+}
 
 const CATEGORY_EMOJI: Record<string, string> = {
   friends: '👥',
@@ -50,7 +61,14 @@ export default function GroupCard({ group, onPress }: GroupCardProps) {
       elevation: 2,
     },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-    emoji: { fontSize: 32 },
+    emoji: { fontSize: 24 },
+    emojiBadge: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     info: { flex: 1 },
     title: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
     meta: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
@@ -75,7 +93,9 @@ export default function GroupCard({ group, onPress }: GroupCardProps) {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
       <View style={styles.row}>
-        <Text style={styles.emoji}>{CATEGORY_EMOJI[group.category] ?? '⭕'}</Text>
+        <View style={[styles.emojiBadge, { backgroundColor: (ACCENT_COLORS[group.color ?? ''] ?? colors.primary) + '26' }]}>
+          <Text style={styles.emoji}>{group.emoji || CATEGORY_EMOJI[group.category] || '⭕'}</Text>
+        </View>
         <View style={styles.info}>
           <Text style={styles.title} numberOfLines={1}>{group.title}</Text>
           <Text style={styles.meta}>

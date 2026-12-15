@@ -307,7 +307,9 @@
     "copyFailed": "복사 실패",
     "goToGroup": "모임으로 이동 →",
     "createCircle": "계 만들기",
-    "inviteCopy": "초대 링크 복사"
+    "inviteCopy": "초대 링크 복사",
+    "emoji": "아이콘",
+    "color": "색상"
   },
   "calendar": {
     "title": "내 캘린더",

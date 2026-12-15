@@ -33,6 +33,25 @@ const categoryIcon: Record<string, string> = {
   other: 'circle-outline',
 }
 
+const categoryEmoji: Record<string, string> = {
+  friends: '👥',
+  family: '👪',
+  church: '⛪',
+  work: '💼',
+  study: '📚',
+  neighbor: '🏘️',
+  other: '✨',
+}
+
+const groupAccentColor: Record<string, string> = {
+  blue: '#378ADD',
+  teal: '#00CEC9',
+  green: '#2E7D32',
+  orange: '#FF9800',
+  coral: '#E17055',
+  violet: '#7E57C2',
+}
+
 const won = (n: number) => `₩${Math.round(n).toLocaleString()}`
 
 function toDate(v: any): Date | null {
@@ -90,10 +109,15 @@ function GroupCard({ group, onPress, styles, colors }: { group: any; onPress: ()
   const isForming = group.status === 'forming'
   const isComplete = group.status === 'complete'
 
+  const accent = groupAccentColor[group.color] ?? colors.primary
   return (
     <TouchableOpacity style={styles.groupCard} onPress={onPress} activeOpacity={0.85}>
-      <View style={styles.groupIcon}>
-        <MaterialCommunityIcons name={(categoryIcon[group.category] ?? 'circle-outline') as any} size={22} color={colors.primary} />
+      <View style={[styles.groupIcon, { backgroundColor: accent + '26' }]}>
+        {group.emoji ? (
+          <Text style={styles.groupIconText}>{group.emoji}</Text>
+        ) : (
+          <MaterialCommunityIcons name={(categoryIcon[group.category] ?? 'circle-outline') as any} size={22} color={accent} />
+        )}
       </View>
       <View style={styles.groupInfo}>
         <Text style={styles.groupTitle}>{group.title}</Text>
@@ -122,6 +146,8 @@ function toGroupCardShape(g: any) {
     id: g.id,
     title: g.title ?? '—',
     category: g.category ?? 'other',
+    emoji: g.emoji ?? undefined,
+    color: g.color ?? undefined,
     members: g.totalMembers ?? 0,
     totalRounds: g.totalMembers ?? 0,
     status: g.status ?? 'forming',

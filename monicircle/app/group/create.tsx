@@ -34,6 +34,16 @@ const ALL_CATEGORIES = [
 ]
 const CATEGORIES = ALL_CATEGORIES.filter((c) => FEATURES.neighborCategory || c.id !== 'neighbor')
 
+const GROUP_EMOJIS = ['💰', '👥', '👪', '🏠', '⛪', '📚', '🎓', '✈️', '🎉', '🍀', '⭐', '🐷']
+const GROUP_COLORS: { key: string; swatch: string }[] = [
+  { key: 'blue', swatch: '#378ADD' },
+  { key: 'teal', swatch: '#00CEC9' },
+  { key: 'green', swatch: '#2E7D32' },
+  { key: 'orange', swatch: '#FF9800' },
+  { key: 'coral', swatch: '#E17055' },
+  { key: 'violet', swatch: '#7E57C2' },
+]
+
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 export default function CreateGroupScreen() {
@@ -93,6 +103,31 @@ export default function CreateGroupScreen() {
     catPillActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
     catLabel: { fontSize: 13, color: colors.textSecondary },
     catLabelActive: { color: colors.successText, fontWeight: '500' },
+    emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    emojiPill: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    emojiPillActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
+    emojiText: { fontSize: 20 },
+    colorRow: { flexDirection: 'row', gap: 12 },
+    colorSwatch: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      borderWidth: 2,
+      borderColor: 'transparent',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    colorSwatchActive: { borderColor: colors.text },
+    colorSwatchInner: { width: 24, height: 24, borderRadius: 12 },
     optGrid: { flexDirection: 'row', gap: 10 },
     optCard: {
       flex: 1,
@@ -194,6 +229,8 @@ export default function CreateGroupScreen() {
   const [form, setForm] = useState({
     title: '',
     category: 'friends',
+    emoji: '',
+    color: 'blue',
     isPrivate: true,
     cycle: 'monthly',
     paymentDay: '4',
@@ -232,6 +269,8 @@ export default function CreateGroupScreen() {
       const groupId = await createGroup({
         title: form.title,
         category: form.category as any,
+        emoji: form.emoji || undefined,
+        color: form.color,
         isPublic: !form.isPrivate,
         gyejuId: user.uid,
         contributionAmount: parseInt(form.amount) || 0,
@@ -305,6 +344,36 @@ export default function CreateGroupScreen() {
                       <Text style={[styles.catLabel, form.category === c.id && styles.catLabelActive]}>
                         {t(`categories.${c.id}`)}
                       </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              <View style={styles.fieldWrap}>
+                <Text style={styles.label}>{t('create.emoji')}</Text>
+                <View style={styles.emojiGrid}>
+                  {GROUP_EMOJIS.map((e) => (
+                    <TouchableOpacity
+                      key={e}
+                      style={[styles.emojiPill, form.emoji === e && styles.emojiPillActive]}
+                      onPress={() => update('emoji', form.emoji === e ? '' : e)}
+                    >
+                      <Text style={styles.emojiText}>{e}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+
+              <View style={styles.fieldWrap}>
+                <Text style={styles.label}>{t('create.color')}</Text>
+                <View style={styles.colorRow}>
+                  {GROUP_COLORS.map((c) => (
+                    <TouchableOpacity
+                      key={c.key}
+                      style={[styles.colorSwatch, form.color === c.key && styles.colorSwatchActive]}
+                      onPress={() => update('color', c.key)}
+                    >
+                      <View style={[styles.colorSwatchInner, { backgroundColor: c.swatch }]} />
                     </TouchableOpacity>
                   ))}
                 </View>

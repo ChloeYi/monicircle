@@ -307,7 +307,9 @@
     "copyFailed": "Copy failed",
     "goToGroup": "Go to circle →",
     "createCircle": "Create circle",
-    "inviteCopy": "Copy invite link"
+    "inviteCopy": "Copy invite link",
+    "emoji": "Icon",
+    "color": "Color"
   },
   "calendar": {
     "title": "My Calendar",

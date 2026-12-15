@@ -37,6 +37,10 @@ export interface GroupData {
   sharedFundAmount?: number;
   status: GroupStatus;
   orderLocked: boolean;
+  /** Per-circle personalization: an emoji shown instead of the category icon. */
+  emoji?: string;
+  /** Per-circle personalization: a tone key (see constants/colors.ts Tones) used as the accent color. */
+  color?: string;
 }
 
 export async function createGroup(data: Omit<GroupData, 'status' | 'orderLocked'>) {
