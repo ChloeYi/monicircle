@@ -1,59 +1,68 @@
 import { Platform } from 'react-native';
 
-// RevenueCat API 키. 대시보드(app.revenuecat.com)에서 프로젝트 만들고
-// iOS/Android 앱 연결하면 발급됨. 아직 세팅 전이라 비어있으면 결제 기능은
-// 조용히 비활성화되고(계모임 개수 제한 없음), 앱이 죽지 않는다.
-const IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_API_KEY || '';
-const ANDROID_KEY = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY || '';
-
+// react-native-iap으로 App Store(StoreKit) / Google Play에 직접 연결.
+// 중간 서버(RevenueCat 등) 없이, 기기에서 영수증/구매 상태를 직접 조회한다.
 export const PRO_ENTITLEMENT_ID = 'pro';
 
-let configured = false;
-let Purchases: any = null;
+export const PRODUCT_IDS = {
+  yearly: 'com.monicircle.app.pro.yearly',
+  lifetime: 'com.monicircle.app.pro.lifetime',
+} as const;
+
+const SUBSCRIPTION_SKUS = [PRODUCT_IDS.yearly];
+const NON_CONSUMABLE_SKUS = [PRODUCT_IDS.lifetime];
+
+let RNIap: any = null;
+let connected = false;
+let cachedIsPro: boolean | null = null;
+let proListeners: Array<(isPro: boolean) => void> = [];
 
 function loadSdk(): any {
-  if (Purchases) return Purchases;
+  if (RNIap) return RNIap;
   try {
-    Purchases = require('react-native-purchases').default;
+    RNIap = require('react-native-iap');
   } catch {
-    Purchases = null;
+    RNIap = null;
   }
-  return Purchases;
+  return RNIap;
 }
 
 export function isIapAvailable(): boolean {
-  const key = Platform.select({ ios: IOS_KEY, android: ANDROID_KEY, default: '' }) as string;
-  return !!key && !!loadSdk();
+  // 네이티브 모듈이 빌드에 포함돼 있어야 true. Expo Go/웹에서는 항상 false.
+  return !!loadSdk();
 }
 
 /**
- * 앱 시작/로그인 시 한 번 호출. userId가 있으면 RevenueCat에 같은 유저로
- * 묶어서(여러 기기·재설치해도 구매 유지) 연결한다. 키가 없으면 아무것도 안 함.
+ * 앱 시작/로그인 시 한 번 호출. StoreKit/Play Billing 커넥션을 연다.
  */
-export async function configureIap(userId?: string | null): Promise<void> {
+export async function configureIap(_userId?: string | null): Promise<void> {
   const sdk = loadSdk();
-  const key = Platform.select({ ios: IOS_KEY, android: ANDROID_KEY, default: '' }) as string;
-  if (!sdk || !key) return;
+  if (!sdk || connected) return;
   try {
-    if (!configured) {
-      sdk.configure({ apiKey: key, appUserID: userId || undefined });
-      configured = true;
-    } else if (userId) {
-      await sdk.logIn(userId);
-    }
+    await sdk.initConnection();
+    connected = true;
+    // 구매/업데이트 리스너 — 구매 성공 시 영수증 종료(finishTransaction) 처리
+    sdk.purchaseUpdatedListener(async (purchase: any) => {
+      try {
+        const isConsumable = false; // 둘 다 소모성 아님(구독/평생구매)
+        await sdk.finishTransaction({ purchase, isConsumable });
+        await refreshProStatus();
+      } catch (e) {
+        console.warn('[iap] finishTransaction failed', e);
+      }
+    });
+    sdk.purchaseErrorListener((e: any) => {
+      console.warn('[iap] purchase error', e);
+    });
+    await refreshProStatus();
   } catch (e) {
-    console.warn('[iap] configure failed', e);
+    console.warn('[iap] initConnection failed', e);
   }
 }
 
 export async function logOutIap(): Promise<void> {
-  const sdk = loadSdk();
-  if (!sdk || !configured) return;
-  try {
-    await sdk.logOut();
-  } catch (e) {
-    console.warn('[iap] logOut failed', e);
-  }
+  cachedIsPro = null;
+  emitPro(false);
 }
 
 export type IapOffering = {
@@ -65,17 +74,18 @@ export async function getCurrentOffering(): Promise<IapOffering | null> {
   const sdk = loadSdk();
   if (!sdk || !isIapAvailable()) return null;
   try {
-    const offerings = await sdk.getOfferings();
-    const current = offerings.current;
-    if (!current) return null;
-    return {
-      identifier: current.identifier,
-      packages: current.availablePackages.map((p: any) => ({
-        identifier: p.identifier,
-        product: { priceString: p.product.priceString, title: p.product.title },
-        raw: p,
-      })),
-    };
+    const subs = await sdk.getSubscriptions({ skus: SUBSCRIPTION_SKUS });
+    const nonConsumables = await sdk.getProducts({ skus: NON_CONSUMABLE_SKUS });
+    const packages = [...subs, ...nonConsumables].map((p: any) => ({
+      identifier: p.productId,
+      product: {
+        priceString: p.localizedPrice || p.price || '',
+        title: p.title || p.productId,
+      },
+      raw: p,
+    }));
+    if (packages.length === 0) return null;
+    return { identifier: 'default', packages };
   } catch (e) {
     console.warn('[iap] getOfferings failed', e);
     return null;
@@ -85,50 +95,57 @@ export async function getCurrentOffering(): Promise<IapOffering | null> {
 export async function purchasePackage(pkg: { raw: any }): Promise<boolean> {
   const sdk = loadSdk();
   if (!sdk) return false;
+  const productId = pkg.raw?.productId;
   try {
-    const { customerInfo } = await sdk.purchasePackage(pkg.raw);
-    return !!customerInfo.entitlements.active[PRO_ENTITLEMENT_ID];
+    if (productId === PRODUCT_IDS.yearly) {
+      await sdk.requestSubscription({ sku: productId });
+    } else {
+      await sdk.requestPurchase({ sku: productId });
+    }
+    // 실제 pro 반영은 purchaseUpdatedListener -> refreshProStatus 에서 처리됨.
+    // 짧게 기다렸다가 현재 상태 반환.
+    await new Promise((r) => setTimeout(r, 800));
+    return await refreshProStatus();
   } catch (e: any) {
-    if (e?.userCancelled) return false;
+    if (e?.code === 'E_USER_CANCELLED') return false;
     console.warn('[iap] purchase failed', e);
     throw e;
   }
 }
 
 export async function restorePurchases(): Promise<boolean> {
+  return refreshProStatus();
+}
+
+async function refreshProStatus(): Promise<boolean> {
   const sdk = loadSdk();
-  if (!sdk) return false;
+  if (!sdk || !isIapAvailable()) return false;
   try {
-    const customerInfo = await sdk.restorePurchases();
-    return !!customerInfo.entitlements.active[PRO_ENTITLEMENT_ID];
+    const purchases = await sdk.getAvailablePurchases();
+    const owned = (purchases || []).some(
+      (p: any) => p.productId === PRODUCT_IDS.yearly || p.productId === PRODUCT_IDS.lifetime
+    );
+    cachedIsPro = owned;
+    emitPro(owned);
+    return owned;
   } catch (e) {
-    console.warn('[iap] restore failed', e);
-    return false;
+    console.warn('[iap] getAvailablePurchases failed', e);
+    return cachedIsPro ?? false;
   }
 }
 
 export async function getIsPro(): Promise<boolean> {
-  const sdk = loadSdk();
-  if (!sdk || !isIapAvailable()) return false;
-  try {
-    const customerInfo = await sdk.getCustomerInfo();
-    return !!customerInfo.entitlements.active[PRO_ENTITLEMENT_ID];
-  } catch (e) {
-    console.warn('[iap] getCustomerInfo failed', e);
-    return false;
-  }
+  if (cachedIsPro !== null) return cachedIsPro;
+  return refreshProStatus();
 }
 
 export function addCustomerInfoListener(cb: (isPro: boolean) => void): () => void {
-  const sdk = loadSdk();
-  if (!sdk || !isIapAvailable()) return () => {};
-  const listener = (customerInfo: any) => {
-    cb(!!customerInfo?.entitlements?.active?.[PRO_ENTITLEMENT_ID]);
-  };
-  sdk.addCustomerInfoUpdateListener(listener);
+  proListeners.push(cb);
   return () => {
-    try {
-      sdk.removeCustomerInfoUpdateListener(listener);
-    } catch {}
+    proListeners = proListeners.filter((l) => l !== cb);
   };
+}
+
+function emitPro(isPro: boolean) {
+  proListeners.forEach((l) => l(isPro));
 }
