@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Platform, View } from 'react-native'
+import { useSubscription } from '@/context/subscription'
 
 // Google 공식 테스트 배너 ID (개발 중엔 항상 이걸 써야 함 — 실제 ID로 테스트 클릭 시 계정 정지됨).
 // 플랫폼마다 테스트 ID가 다르다.
@@ -28,6 +29,7 @@ function loadAds(): any {
  * 패키지가 아직 설치/빌드 안 된 환경에서는 require가 실패해도 조용히 null 반환.
  */
 export default function AdBanner() {
+  const { isPro } = useSubscription()
 
   const ads = loadAds()
 
@@ -42,6 +44,7 @@ export default function AdBanner() {
     }
   }, [ads])
 
+  if (isPro) return null
   if (!ads) return null
 
   const { BannerAd, BannerAdSize } = ads

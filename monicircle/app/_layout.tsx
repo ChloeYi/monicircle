@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from '@/context/auth';
 import { ThemeProvider } from '@/context/theme';
 import { LanguageProvider, useLanguage } from '@/context/language';
 import { TourProvider } from '@/context/tour';
+import { SubscriptionProvider } from '@/context/subscription';
 import TourOverlay from '@/components/TourOverlay';
 
 export { ErrorBoundary } from 'expo-router';
@@ -26,12 +27,14 @@ export default function RootLayout() {
     <ThemeProvider>
       <LanguageProvider>
         <AuthProvider>
+          <SubscriptionProvider>
           <TourProvider>
             <RemountOnLanguageChange>
               <RootNavigator />
               <TourOverlay />
             </RemountOnLanguageChange>
           </TourProvider>
+          </SubscriptionProvider>
         </AuthProvider>
       </LanguageProvider>
     </ThemeProvider>
@@ -84,6 +87,7 @@ function RootNavigator() {
         <Stack.Screen name="member" options={{ headerShown: false }} />
         <Stack.Screen name="discover" options={{ headerShown: false }} />
         <Stack.Screen name="faq" options={{ headerShown: false }} />
+        <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!isAuthed}>
         {/* Only reached for 'needs-profile' (signed in for real, profile not

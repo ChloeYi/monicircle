@@ -495,5 +495,30 @@
     "redo": "Draw again",
     "confirm": "Use this order",
     "saving": "Saving…"
+  },
+  "paywall": {
+    "title": "Upgrade to Pro",
+    "subtitle": "Run multiple circles and remove ads",
+    "freeNote": "Joining as a member is always free. Pro is only needed to lead more than one circle at a time.",
+    "yearlyTitle": "Yearly",
+    "yearlyNote": "Billed annually",
+    "lifetimeTitle": "Lifetime",
+    "lifetimeNote": "Pay once, use forever",
+    "featureMultiGroup": "Run multiple circles at once",
+    "featureNoAds": "Remove ads",
+    "purchaseButton": "Purchase",
+    "restoreButton": "Restore purchases",
+    "cancel": "Close",
+    "purchaseFailedTitle": "Purchase failed",
+    "purchaseFailedBody": "Something went wrong. Please try again in a moment.",
+    "restoreSuccessTitle": "Restored",
+    "restoreSuccessBody": "Your previous purchase has been restored.",
+    "restoreNoneTitle": "Nothing to restore",
+    "restoreNoneBody": "No purchases found for this account.",
+    "purchaseSuccessTitle": "Subscribed",
+    "purchaseSuccessBody": "You can now run more than one circle.",
+    "limitTitle": "Your first circle is free",
+    "limitBody": "Leading a second circle needs Pro. Joining as a member stays free either way.",
+    "goProButton": "See Pro"
   }
 }

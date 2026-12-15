@@ -69,6 +69,12 @@ export async function getGroup(groupId: string) {
   return snap.exists() ? { id: snap.id, ...snap.data() } : null;
 }
 
+export async function getOwnedGroupCount(userId: string): Promise<number> {
+  const gyejuQuery = query(collection(db, 'groups'), where('gyejuId', '==', userId));
+  const snap = await getDocs(gyejuQuery);
+  return snap.size;
+}
+
 export async function getUserGroups(userId: string) {
   const gyejuQuery = query(collection(db, 'groups'), where('gyejuId', '==', userId));
   const gyejuSnap = await getDocs(gyejuQuery);

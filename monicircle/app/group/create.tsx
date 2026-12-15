@@ -12,10 +12,11 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text, TextInput } from '../../components/AppText'
 import { useRouter } from 'expo-router'
 import { useAuth } from '@/context/auth'
-import { createGroup } from '@/firebase/groups'
+import { createGroup, getOwnedGroupCount } from '@/firebase/groups'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import * as Clipboard from 'expo-clipboard'
 import { useTheme } from '../../context/theme';
+import { useSubscription } from '@/context/subscription'
 import DatePickerField from '../../components/DatePickerField'
 import Stepper from '../../components/Stepper'
 import { FEATURES } from '../../constants/features'
@@ -37,6 +38,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 export default function CreateGroupScreen() {
   const { colors } = useTheme();
+  const { isPro, iapAvailable } = useSubscription();
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     topbar: {
@@ -215,6 +217,14 @@ export default function CreateGroupScreen() {
     }
     const user = state.status === 'authenticated' ? state.user : null
     if (!user) return
+    if (iapAvailable && !isPro) {
+      const ownedCount = await getOwnedGroupCount(user.uid)
+      if (ownedCount >= 1) {
+        notify(t('paywall.limitTitle'), t('paywall.limitBody'))
+        router.push('/paywall' as any)
+        return
+      }
+    }
     setLoading(true)
     try {
       const now = new Date()

@@ -495,5 +495,30 @@
     "redo": "다시 뽑기",
     "confirm": "이 순번으로 정하기",
     "saving": "저장 중…"
+  },
+  "paywall": {
+    "title": "프로로 업그레이드",
+    "subtitle": "계모임을 여러 개 운영하고, 광고 없이 쓰세요",
+    "freeNote": "계원으로 참여하는 건 언제나 무료예요. 계주로 여러 계모임을 동시에 운영하려면 프로가 필요해요.",
+    "yearlyTitle": "연간",
+    "yearlyNote": "매년 결제",
+    "lifetimeTitle": "평생",
+    "lifetimeNote": "한 번 결제, 평생 사용",
+    "featureMultiGroup": "계모임 여러 개 동시 운영",
+    "featureNoAds": "광고 제거",
+    "purchaseButton": "구매하기",
+    "restoreButton": "구매 복원",
+    "cancel": "닫기",
+    "purchaseFailedTitle": "구매 실패",
+    "purchaseFailedBody": "결제 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.",
+    "restoreSuccessTitle": "복원 완료",
+    "restoreSuccessBody": "이전 구매가 복원됐어요.",
+    "restoreNoneTitle": "복원할 구매 없음",
+    "restoreNoneBody": "이 계정으로 구매한 내역이 없어요.",
+    "purchaseSuccessTitle": "구독 완료",
+    "purchaseSuccessBody": "이제 계모임을 여러 개 운영할 수 있어요.",
+    "limitTitle": "계모임 1개까지는 무료예요",
+    "limitBody": "두 번째 계모임부터는 프로 구독이 필요해요. 계원으로 참여하는 건 계속 무료예요.",
+    "goProButton": "프로 보기"
   }
 }
