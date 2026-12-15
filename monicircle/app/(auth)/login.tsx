@@ -247,13 +247,16 @@ export default function LoginScreen() {
     guestBtn: {
       alignItems: 'center',
       justifyContent: 'center',
-      paddingVertical: 12,
+      borderWidth: 1.5,
+      borderColor: colors.primary,
+      borderRadius: 12,
+      paddingVertical: 14,
+      marginBottom: 12,
     },
     guestBtnText: {
       fontSize: 15,
       fontWeight: '600',
       color: colors.primary,
-      textDecorationLine: 'underline',
     },
     dividerRow: {
       flexDirection: 'row',
