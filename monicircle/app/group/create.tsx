@@ -34,14 +34,27 @@ const ALL_CATEGORIES = [
 ]
 const CATEGORIES = ALL_CATEGORIES.filter((c) => FEATURES.neighborCategory || c.id !== 'neighbor')
 
-const GROUP_EMOJIS = ['💰', '👥', '👪', '🏠', '⛪', '📚', '🎓', '✈️', '🎉', '🍀', '⭐', '🐷']
+const GROUP_EMOJIS = [
+  '💰', '💵', '👪', '🏠', '⛪', '🎓', '📚',
+  '✈️', '🧳', '🏖️',
+  '💍', '💐',
+  '🎨', '🎸', '📷', '🎮',
+  '⚽', '🏌️', '💪', '🏃',
+  '🍽️', '🍻', '☕',
+  '📰',
+  '🎉', '🍀', '⭐', '🎂', '🐶',
+]
 const GROUP_COLORS: { key: string; swatch: string }[] = [
   { key: 'blue', swatch: '#378ADD' },
   { key: 'teal', swatch: '#00CEC9' },
   { key: 'green', swatch: '#2E7D32' },
   { key: 'orange', swatch: '#FF9800' },
+  { key: 'amber', swatch: '#F5A623' },
   { key: 'coral', swatch: '#E17055' },
+  { key: 'red', swatch: '#E53935' },
+  { key: 'pink', swatch: '#EC4899' },
   { key: 'violet', swatch: '#7E57C2' },
+  { key: 'slate', swatch: '#64748B' },
 ]
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']

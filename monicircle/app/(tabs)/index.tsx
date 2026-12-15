@@ -48,8 +48,12 @@ const groupAccentColor: Record<string, string> = {
   teal: '#00CEC9',
   green: '#2E7D32',
   orange: '#FF9800',
+  amber: '#F5A623',
   coral: '#E17055',
+  red: '#E53935',
+  pink: '#EC4899',
   violet: '#7E57C2',
+  slate: '#64748B',
 }
 
 const won = (n: number) => `₩${Math.round(n).toLocaleString()}`
