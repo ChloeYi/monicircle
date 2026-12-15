@@ -55,9 +55,9 @@ export default function CalendarScreen() {
     },
     dot: { width: 10, height: 10, borderRadius: 5 },
     eventInfo: { flex: 1 },
-    eventLabel: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
-    eventGroup: { fontSize: fontSize.sm, color: colors.textSecondary, marginTop: 2 },
-    eventDate: { fontSize: fontSize.sm, color: colors.textSecondary },
+    eventLabel: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
+    eventGroup: { fontSize: fontSize.lg, color: colors.textSecondary, marginTop: 4 },
+    eventDate: { fontSize: fontSize.lg, color: colors.textSecondary },
   });
 
   const { state } = useAuth();
