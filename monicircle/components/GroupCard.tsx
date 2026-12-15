@@ -4,7 +4,7 @@ import {
   TouchableOpacity,
 } from 'react-native'
 import { Text } from './AppText';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 
@@ -22,12 +22,6 @@ type GroupCardProps = {
   onPress: () => void;
 };
 
-const STATUS_COLOR: Record<string, string> = {
-  forming: colors.warning,
-  active: colors.success,
-  complete: colors.textLight,
-};
-
 const CATEGORY_EMOJI: Record<string, string> = {
   friends: '👥',
   family: '👪',
@@ -38,6 +32,43 @@ const CATEGORY_EMOJI: Record<string, string> = {
 };
 
 export default function GroupCard({ group, onPress }: GroupCardProps) {
+  const { colors } = useTheme();
+  const STATUS_COLOR: Record<string, string> = {
+    forming: colors.warning,
+    active: colors.success,
+    complete: colors.textLight,
+  };
+  const styles = StyleSheet.create({
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      padding: spacing.md,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.06,
+      shadowRadius: 4,
+      elevation: 2,
+    },
+    row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    emoji: { fontSize: 32 },
+    info: { flex: 1 },
+    title: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
+    meta: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
+    statusBadge: {
+      borderRadius: radius.full,
+      paddingHorizontal: spacing.sm,
+      paddingVertical: 3,
+    },
+    statusText: { fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
+    footer: {
+      marginTop: spacing.sm,
+      paddingTop: spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    footerText: { fontSize: fontSize.xs, color: colors.textSecondary },
+  });
+
   const statusLabel = t(`group.${group.status}`);
   const amountStr = `₩${group.contributionAmount.toLocaleString()}`;
 
@@ -69,33 +100,3 @@ export default function GroupCard({ group, onPress }: GroupCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  emoji: { fontSize: 32 },
-  info: { flex: 1 },
-  title: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
-  meta: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
-  statusBadge: {
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-  },
-  statusText: { fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
-  footer: {
-    marginTop: spacing.sm,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  footerText: { fontSize: fontSize.xs, color: colors.textSecondary },
-});

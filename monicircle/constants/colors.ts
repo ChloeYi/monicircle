@@ -1,21 +1,9 @@
-import { Appearance } from 'react-native'
 import { palettes, type PaletteName } from './palettes'
 
-/** Palette used when the device is in light mode. */
+/** Palette used in light mode. */
 export const LIGHT_PALETTE: PaletteName = 'light'
-/** Palette used when the device is in dark mode. */
+/** Palette used in dark mode. */
 export const DARK_PALETTE: PaletteName = 'night'
-
-/**
- * These values feed StyleSheet.create calls all over the app, and those run
- * once at module load -- so the palette is chosen once, here, from the
- * device's appearance setting. Switching the phone between light and dark
- * while the app is open therefore takes effect on the next launch, not
- * immediately. A live toggle needs the colors to move into a React context
- * and every StyleSheet that reads them to be rebuilt as a hook.
- */
-export const ACTIVE_PALETTE: PaletteName =
-  Appearance.getColorScheme() === 'dark' ? DARK_PALETTE : LIGHT_PALETTE
 
 export type Tone = { fg: string; bg: string; text: string }
 export type Tones = Record<'green' | 'orange' | 'coral' | 'teal' | 'blue' | 'violet', Tone>
@@ -43,43 +31,60 @@ const lightTones: Tones = {
   violet: { fg: '#7E57C2', bg: '#EDE7F6', text: '#4527A0' },
 }
 
-const active = ACTIVE_PALETTE as PaletteName
-const isDark = active === 'charcoal' || active === 'sky' || active === 'skyVivid' || active === 'night'
-const isSky = active === 'sky' || active === 'skyVivid'
+/**
+ * 2026-12-15: builds the semantic color set for a given palette, so it can be
+ * recomputed live when the user flips the Settings dark/light toggle
+ * (context/theme.tsx), instead of being fixed once at module load.
+ */
+export function buildColors(paletteName: PaletteName) {
+  const isDark = paletteName === 'charcoal' || paletteName === 'sky' || paletteName === 'skyVivid' || paletteName === 'night'
+  const isSky = paletteName === 'sky' || paletteName === 'skyVivid'
 
-// On the sky palettes the primary is blue, so the secondary blue tone moves to periwinkle to stay distinct.
-const skyTones: Tones = { ...darkTones, blue: { fg: '#8E94D6', bg: '#2E3043', text: '#BFC3EE' } }
+  // On the sky palettes the primary is blue, so the secondary blue tone moves to periwinkle to stay distinct.
+  const skyTones: Tones = { ...darkTones, blue: { fg: '#8E94D6', bg: '#2E3043', text: '#BFC3EE' } }
+  const lightBlueBrandTones: Tones = { ...lightTones, blue: { fg: '#5B63C8', bg: '#ECEDFA', text: '#363C94' } }
+  const nightTones: Tones = { ...darkTones, blue: { fg: '#8E94D6', bg: '#2E3043', text: '#BFC3EE' } }
 
-const lightBlueBrandTones: Tones = { ...lightTones, blue: { fg: '#5B63C8', bg: '#ECEDFA', text: '#363C94' } }
+  const tones: Tones =
+    isSky ? skyTones
+    : paletteName === 'night' ? nightTones
+    : isDark ? darkTones
+    : paletteName === 'light' ? lightBlueBrandTones
+    : lightTones
 
-const nightTones: Tones = { ...darkTones, blue: { fg: '#8E94D6', bg: '#2E3043', text: '#BFC3EE' } }
+  const colors = {
+    ...palettes[paletteName],
+    success: tones.teal.fg,
+    successBg: tones.teal.bg,
+    successText: tones.teal.text,
+    warning: isDark ? tones.orange.fg : '#FDCB6E',
+    warningBg: isDark ? tones.orange.bg : '#FFF3CD',
+    warningText: isDark ? tones.orange.text : '#856404',
+    danger: tones.coral.fg,
+    dangerBg: tones.coral.bg,
+    dangerText: tones.coral.text,
+    // Status chips, sampled from the mockup.
+    chipBlueBg: isDark ? '#2E475B' : '#CFE5F3',
+    chipBlueText: isDark ? '#CFE5F3' : '#1E4D73',
+    chipGreenBg: isDark ? '#2A3523' : '#DBF4DF',
+    chipGreenText: isDark ? '#C6E6CB' : '#1E5128',
+    chipAmberBg: isDark ? '#343021' : '#F6EDCC',
+    chipAmberText: isDark ? '#E6D9A8' : '#6B5418',
+    info: tones.blue.fg,
+    infoBg: tones.blue.bg,
+    infoText: tones.blue.text,
+  }
 
-export const tones: Tones =
-  isSky ? skyTones
-  : active === 'night' ? nightTones
-  : isDark ? darkTones
-  : active === 'light' ? lightBlueBrandTones
-  : lightTones
-
-export const colors = {
-  ...palettes[ACTIVE_PALETTE],
-  success: tones.teal.fg,
-  successBg: tones.teal.bg,
-  successText: tones.teal.text,
-  warning: isDark ? tones.orange.fg : '#FDCB6E',
-  warningBg: isDark ? tones.orange.bg : '#FFF3CD',
-  warningText: isDark ? tones.orange.text : '#856404',
-  danger: tones.coral.fg,
-  dangerBg: tones.coral.bg,
-  dangerText: tones.coral.text,
-  // Status chips, sampled from the mockup.
-  chipBlueBg: isDark ? '#2E475B' : '#CFE5F3',
-  chipBlueText: isDark ? '#CFE5F3' : '#1E4D73',
-  chipGreenBg: isDark ? '#2A3523' : '#DBF4DF',
-  chipGreenText: isDark ? '#C6E6CB' : '#1E5128',
-  chipAmberBg: isDark ? '#343021' : '#F6EDCC',
-  chipAmberText: isDark ? '#E6D9A8' : '#6B5418',
-  info: tones.blue.fg,
-  infoBg: tones.blue.bg,
-  infoText: tones.blue.text,
+  return { colors, tones }
 }
+
+/**
+ * Static default (night), used only as the ACTIVE_PALETTE fallback and by
+ * code running outside the React tree. Everything inside the app reads the
+ * live values from context/theme.tsx's useTheme() instead, so it updates
+ * when the Settings toggle changes.
+ */
+export const ACTIVE_PALETTE: PaletteName = DARK_PALETTE
+const defaultBuilt = buildColors(ACTIVE_PALETTE)
+export const colors = defaultBuilt.colors
+export const tones = defaultBuilt.tones

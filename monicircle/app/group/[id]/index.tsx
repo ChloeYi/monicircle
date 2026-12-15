@@ -10,7 +10,7 @@ import { Text } from '../../../components/AppText'
 import Svg, { Circle, Text as SvgText } from 'react-native-svg'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors, tones } from '../../../constants/colors'
+import { useTheme } from '../../../context/theme';
 import { FEATURES } from '../../../constants/features'
 import { useAuth } from '@/context/auth'
 import { t, isKorean } from '@/i18n'
@@ -23,10 +23,8 @@ const CY = 150
 const R = 105
 const SW = 22
 
-const avatarColors = [tones.blue.bg, tones.green.bg, tones.violet.bg, tones.orange.bg, tones.coral.bg, tones.teal.bg, tones.violet.bg, tones.orange.bg]
-const avatarTextColors = [tones.blue.text, tones.green.text, tones.violet.text, tones.orange.text, tones.coral.text, tones.teal.text, tones.violet.text, tones.orange.text]
-
-function RotationCircle({ slots, currentRound, totalRounds, targetTotal, joined }: any) {
+function RotationCircle({ slots, currentRound, totalRounds, targetTotal, joined, styles }: any) {
+  const { colors } = useTheme()
   const circumference = 2 * Math.PI * R
   // Arc ends exactly at active member's dot position (index = currentRound - 1).
   // Before the circle starts currentRound is 0, which made this negative --
@@ -109,6 +107,156 @@ function RotationCircle({ slots, currentRound, totalRounds, targetTotal, joined 
 }
 
 export default function GroupDetailScreen() {
+  const { colors, tones } = useTheme();
+  const avatarColors = [tones.blue.bg, tones.green.bg, tones.violet.bg, tones.orange.bg, tones.coral.bg, tones.teal.bg, tones.violet.bg, tones.orange.bg]
+  const avatarTextColors = [tones.blue.text, tones.green.text, tones.violet.text, tones.orange.text, tones.coral.text, tones.teal.text, tones.violet.text, tones.orange.text]
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    topbar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderBottomWidth: 0.5,
+      borderBottomColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    backBtn: { padding: 4 },
+    topbarCenter: { flex: 1, alignItems: 'center' },
+    topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
+    topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
+    menuBtn: { padding: 4 },
+    myPaymentBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginHorizontal: 16,
+      marginBottom: 12,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.primaryLighter,
+      borderRadius: 12,
+      padding: 12,
+    },
+    myPaymentLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      flex: 1,
+    },
+    myPaymentIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 10,
+      backgroundColor: colors.primaryBg,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    myPaymentBtnDone: { borderColor: colors.successBg },
+    myPaymentTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
+    myPaymentSub: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+    proofBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
+    proofBadgeWarn: { backgroundColor: colors.warningBg },
+    proofBadgeDone: { backgroundColor: colors.successBg },
+    proofBadgeDanger: { backgroundColor: colors.dangerBg },
+    proofBadgeText: { fontSize: 12, fontWeight: '500' },
+    heroCard: {
+      backgroundColor: colors.primary,
+      margin: 16,
+      borderRadius: 14,
+      padding: 16,
+      alignItems: 'center',
+    },
+    heroLabel: { fontSize: 12, color: colors.primaryLighter, marginBottom: 4 },
+    heroAmount: { fontSize: 28, fontWeight: '500', color: colors.onPrimary },
+    heroSub: { fontSize: 13, color: colors.primaryLighter, marginTop: 4 },
+    progressBar: {
+      width: '100%',
+      height: 6,
+      backgroundColor: 'rgba(0,0,0,0.2)',
+      borderRadius: 3,
+      marginTop: 12,
+      overflow: 'hidden',
+    },
+    progressFill: {
+      height: '100%',
+      backgroundColor: colors.onPrimary,
+      borderRadius: 2,
+    },
+    heroProgress: { fontSize: 12, color: colors.onPrimary, marginTop: 6 },
+    circleSection: {
+      alignItems: 'center',
+      paddingVertical: 8,
+    },
+    circleWrap: {
+      width: SVG_SIZE,
+      height: SVG_SIZE,
+      alignSelf: 'center',
+    },
+    paymentsSection: {
+      paddingHorizontal: 16,
+      paddingBottom: 16,
+      gap: 8,
+    },
+    sectionLabel: {
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.textSecondary,
+      letterSpacing: 0.5,
+    },
+    paymentsCard: {
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 12,
+      paddingHorizontal: 12,
+    },
+    payRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      paddingVertical: 10,
+      borderBottomWidth: 0.5,
+      borderBottomColor: colors.borderLight,
+    },
+    avatar: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    },
+    avatarText: { fontSize: 12, fontWeight: '500' },
+    payInfo: { flex: 1 },
+    payName: { fontSize: 14, fontWeight: '500', color: colors.text },
+    payMeta: { fontSize: 12, color: colors.textSecondary },
+    badge: {
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 20,
+    },
+    badgeSuccess: { backgroundColor: colors.successBg },
+    badgeWarn: { backgroundColor: colors.warningBg },
+    badgeDanger: { backgroundColor: colors.dangerBg },
+    badgeNeutral: { backgroundColor: colors.grayBg },
+    badgeText: { fontSize: 12, fontWeight: '500' },
+    tabBar: {
+      flexDirection: 'row',
+      borderTopWidth: 0.5,
+      borderTopColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    tabBtn: {
+      flex: 1,
+      alignItems: 'center',
+      paddingVertical: 8,
+      gap: 2,
+    },
+    tabLabel: { fontSize: 12, color: colors.textLight },
+    tabLabelActive: { color: colors.primary },
+  })
+
   const [activeTab, setActiveTab] = useState('overview')
   const router = useRouter()
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -264,7 +412,7 @@ export default function GroupDetailScreen() {
         </View>
 
         <View style={styles.circleSection}>
-          <RotationCircle slots={slots} currentRound={currentRound} totalRounds={totalRounds || 1} targetTotal={targetTotal} joined={members.length} />
+          <RotationCircle slots={slots} currentRound={currentRound} totalRounds={totalRounds || 1} targetTotal={targetTotal} joined={members.length} styles={styles} />
         </View>
 
         {!isForming && !isRecipientThisRound && (
@@ -378,149 +526,3 @@ export default function GroupDetailScreen() {
   )
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  topbar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  backBtn: { padding: 4 },
-  topbarCenter: { flex: 1, alignItems: 'center' },
-  topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-  topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
-  menuBtn: { padding: 4 },
-  myPaymentBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginHorizontal: 16,
-    marginBottom: 12,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.primaryLighter,
-    borderRadius: 12,
-    padding: 12,
-  },
-  myPaymentLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    flex: 1,
-  },
-  myPaymentIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: colors.primaryBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  myPaymentBtnDone: { borderColor: colors.successBg },
-  myPaymentTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
-  myPaymentSub: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
-  proofBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
-  proofBadgeWarn: { backgroundColor: colors.warningBg },
-  proofBadgeDone: { backgroundColor: colors.successBg },
-  proofBadgeDanger: { backgroundColor: colors.dangerBg },
-  proofBadgeText: { fontSize: 12, fontWeight: '500' },
-  heroCard: {
-    backgroundColor: colors.primary,
-    margin: 16,
-    borderRadius: 14,
-    padding: 16,
-    alignItems: 'center',
-  },
-  heroLabel: { fontSize: 12, color: colors.primaryLighter, marginBottom: 4 },
-  heroAmount: { fontSize: 28, fontWeight: '500', color: colors.onPrimary },
-  heroSub: { fontSize: 13, color: colors.primaryLighter, marginTop: 4 },
-  progressBar: {
-    width: '100%',
-    height: 6,
-    backgroundColor: 'rgba(0,0,0,0.2)',
-    borderRadius: 3,
-    marginTop: 12,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.onPrimary,
-    borderRadius: 2,
-  },
-  heroProgress: { fontSize: 12, color: colors.onPrimary, marginTop: 6 },
-  circleSection: {
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  circleWrap: {
-    width: SVG_SIZE,
-    height: SVG_SIZE,
-    alignSelf: 'center',
-  },
-  paymentsSection: {
-    paddingHorizontal: 16,
-    paddingBottom: 16,
-    gap: 8,
-  },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: colors.textSecondary,
-    letterSpacing: 0.5,
-  },
-  paymentsCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-  },
-  payRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 10,
-    borderBottomWidth: 0.5,
-    borderBottomColor: colors.borderLight,
-  },
-  avatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  avatarText: { fontSize: 12, fontWeight: '500' },
-  payInfo: { flex: 1 },
-  payName: { fontSize: 14, fontWeight: '500', color: colors.text },
-  payMeta: { fontSize: 12, color: colors.textSecondary },
-  badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 20,
-  },
-  badgeSuccess: { backgroundColor: colors.successBg },
-  badgeWarn: { backgroundColor: colors.warningBg },
-  badgeDanger: { backgroundColor: colors.dangerBg },
-  badgeNeutral: { backgroundColor: colors.grayBg },
-  badgeText: { fontSize: 12, fontWeight: '500' },
-  tabBar: {
-    flexDirection: 'row',
-    borderTopWidth: 0.5,
-    borderTopColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  tabBtn: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 8,
-    gap: 2,
-  },
-  tabLabel: { fontSize: 12, color: colors.textLight },
-  tabLabelActive: { color: colors.primary },
-})

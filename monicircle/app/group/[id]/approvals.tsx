@@ -15,7 +15,7 @@ import { t } from '@/i18n'
 import { confirmAction, notify } from '@/lib/confirm'
 import { useRouter, useLocalSearchParams } from 'expo-router'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors, tones } from '../../../constants/colors'
+import { useTheme } from '../../../context/theme';
 import { recordPositiveAction } from '@/lib/reviewPrompt'
 import { subscribeProofs, approveProof, rejectProof, type PaymentProof } from '@/firebase/proofs'
 import { getActiveRound } from '@/firebase/groups'
@@ -26,10 +26,140 @@ import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
 // approved proof; until that is wired up, show nothing rather than a fiction.
 const MOCK_OVERDUE: { id: string; initials: string; name: string; round: number; dueDate: string }[] = []
 
-const avatarColors = [tones.orange.bg, tones.coral.bg, tones.violet.bg]
-const avatarTextColors = [tones.orange.text, tones.coral.text, tones.violet.text]
-
 export default function ApprovalsScreen() {
+  const { colors, tones } = useTheme();
+  const avatarColors = [tones.orange.bg, tones.coral.bg, tones.violet.bg]
+  const avatarTextColors = [tones.orange.text, tones.coral.text, tones.violet.text]
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    topbar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderBottomWidth: 0.5,
+      borderBottomColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    topbarCenter: { flex: 1, alignItems: 'center' },
+    topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
+    topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
+    scroll: { padding: 16, gap: 10, paddingBottom: 32 },
+    sectionLabel: {
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.textSecondary,
+      letterSpacing: 0.5,
+      marginBottom: 4,
+    },
+    proofCard: {
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 14,
+      gap: 12,
+    },
+    proofCardDone: { opacity: 0.6 },
+    overdueCard: { borderColor: colors.dangerBg },
+    proofHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    avatar: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    },
+    avatarText: { fontSize: 12, fontWeight: '500' },
+    proofHeaderInfo: { flex: 1 },
+    proofName: { fontSize: 14, fontWeight: '500', color: colors.text },
+    proofMeta: { fontSize: 12, color: colors.textSecondary },
+    badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
+    badgeSuccess: { backgroundColor: colors.successBg },
+    badgeWarn: { backgroundColor: colors.warningBg },
+    badgeDanger: { backgroundColor: colors.dangerBg },
+    badgeText: { fontSize: 12, fontWeight: '500' },
+    screenshotBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: colors.background,
+      borderRadius: 8,
+      padding: 10,
+    },
+    screenshotIcon: {
+      width: 40,
+      height: 40,
+      backgroundColor: colors.infoBg,
+      borderRadius: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    },
+    screenshotInfo: { flex: 1 },
+    screenshotTitle: { fontSize: 13, fontWeight: '500', color: colors.text },
+    screenshotMeta: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
+    viewBtn: {
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 6,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+    },
+    viewBtnText: { fontSize: 12, color: colors.textSecondary },
+    actionRow: { flexDirection: 'row', gap: 10 },
+    approveBtn: {
+      flex: 1,
+      backgroundColor: colors.successBg,
+      borderRadius: 8,
+      padding: 10,
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 4,
+    },
+    approveBtnText: { fontSize: 14, fontWeight: '500', color: colors.successText },
+    rejectBtn: {
+      flex: 1,
+      backgroundColor: colors.dangerBg,
+      borderRadius: 8,
+      padding: 10,
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 4,
+    },
+    rejectBtnText: { fontSize: 14, fontWeight: '500', color: colors.dangerText },
+    emptyCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 12,
+      padding: 24,
+      alignItems: 'center',
+      gap: 8,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+    },
+    emptyText: { fontSize: 14, color: colors.textSecondary },
+    imageModal: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.95)',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    imageModalClose: {
+      position: 'absolute',
+      top: 56,
+      right: 20,
+      zIndex: 10,
+      padding: 8,
+    },
+    imageModalImg: {
+      width: '100%',
+      height: '80%',
+    },
+  })
+
   const router = useRouter()
   const { id: groupId } = useLocalSearchParams<{ id: string }>()
   // The round number was hardcoded to 4 here.
@@ -192,132 +322,3 @@ export default function ApprovalsScreen() {
   )
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  topbar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  topbarCenter: { flex: 1, alignItems: 'center' },
-  topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-  topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
-  scroll: { padding: 16, gap: 10, paddingBottom: 32 },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: colors.textSecondary,
-    letterSpacing: 0.5,
-    marginBottom: 4,
-  },
-  proofCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 14,
-    gap: 12,
-  },
-  proofCardDone: { opacity: 0.6 },
-  overdueCard: { borderColor: colors.dangerBg },
-  proofHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  avatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  avatarText: { fontSize: 12, fontWeight: '500' },
-  proofHeaderInfo: { flex: 1 },
-  proofName: { fontSize: 14, fontWeight: '500', color: colors.text },
-  proofMeta: { fontSize: 12, color: colors.textSecondary },
-  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
-  badgeSuccess: { backgroundColor: colors.successBg },
-  badgeWarn: { backgroundColor: colors.warningBg },
-  badgeDanger: { backgroundColor: colors.dangerBg },
-  badgeText: { fontSize: 12, fontWeight: '500' },
-  screenshotBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: colors.background,
-    borderRadius: 8,
-    padding: 10,
-  },
-  screenshotIcon: {
-    width: 40,
-    height: 40,
-    backgroundColor: colors.infoBg,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  screenshotInfo: { flex: 1 },
-  screenshotTitle: { fontSize: 13, fontWeight: '500', color: colors.text },
-  screenshotMeta: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
-  viewBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 6,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-  },
-  viewBtnText: { fontSize: 12, color: colors.textSecondary },
-  actionRow: { flexDirection: 'row', gap: 10 },
-  approveBtn: {
-    flex: 1,
-    backgroundColor: colors.successBg,
-    borderRadius: 8,
-    padding: 10,
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  approveBtnText: { fontSize: 14, fontWeight: '500', color: colors.successText },
-  rejectBtn: {
-    flex: 1,
-    backgroundColor: colors.dangerBg,
-    borderRadius: 8,
-    padding: 10,
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  rejectBtnText: { fontSize: 14, fontWeight: '500', color: colors.dangerText },
-  emptyCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 24,
-    alignItems: 'center',
-    gap: 8,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-  },
-  emptyText: { fontSize: 14, color: colors.textSecondary },
-  imageModal: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.95)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  imageModalClose: {
-    position: 'absolute',
-    top: 56,
-    right: 20,
-    zIndex: 10,
-    padding: 8,
-  },
-  imageModalImg: {
-    width: '100%',
-    height: '80%',
-  },
-})

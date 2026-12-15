@@ -10,7 +10,7 @@ import { Text } from './AppText'
 import { t } from '@/i18n'
 import Svg, { Defs, Mask, Rect as SvgRect } from 'react-native-svg'
 import { useTour } from '@/context/tour'
-import { colors } from '@/constants/colors'
+import { useTheme } from '@/context/theme';
 
 const { width: W, height: H } = Dimensions.get('window')
 const PAD = 8
@@ -24,6 +24,40 @@ const BOTTOM_SAFE = 56
 type HighlightRect = { x: number; y: number; width: number; height: number }
 
 export default function TourOverlay() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    tooltip: {
+      position: 'absolute',
+      backgroundColor: colors.surface,
+      borderRadius: 16,
+      padding: 16,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.2,
+      shadowRadius: 12,
+      elevation: 10,
+      gap: 6,
+    },
+    stepRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 2,
+    },
+    stepCount: { fontSize: 12, color: colors.textLight, fontWeight: '500' },
+    skipText: { fontSize: 12, color: colors.textSecondary },
+    title: { fontSize: 15, fontWeight: '600', color: colors.text },
+    body: { fontSize: 14, color: colors.textSecondary, lineHeight: 18 },
+    nextBtn: {
+      backgroundColor: colors.primary,
+      borderRadius: 10,
+      padding: 11,
+      alignItems: 'center',
+      marginTop: 4,
+    },
+    nextBtnText: { fontSize: 14, fontWeight: '600', color: colors.onPrimary },
+  })
+
   const { isActive, currentStep, steps, nextStep, skipTour } = useTour()
   const [rect, setRect] = useState<HighlightRect | null>(null)
   const isLast = currentStep === steps.length - 1
@@ -103,35 +137,3 @@ export default function TourOverlay() {
   )
 }
 
-const styles = StyleSheet.create({
-  tooltip: {
-    position: 'absolute',
-    backgroundColor: colors.surface,
-    borderRadius: 16,
-    padding: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 10,
-    gap: 6,
-  },
-  stepRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 2,
-  },
-  stepCount: { fontSize: 12, color: colors.textLight, fontWeight: '500' },
-  skipText: { fontSize: 12, color: colors.textSecondary },
-  title: { fontSize: 15, fontWeight: '600', color: colors.text },
-  body: { fontSize: 14, color: colors.textSecondary, lineHeight: 18 },
-  nextBtn: {
-    backgroundColor: colors.primary,
-    borderRadius: 10,
-    padding: 11,
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  nextBtnText: { fontSize: 14, fontWeight: '600', color: colors.onPrimary },
-})

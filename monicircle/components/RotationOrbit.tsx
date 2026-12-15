@@ -5,7 +5,7 @@ import {
 } from 'react-native'
 import { Text } from './AppText'
 import Svg, { Circle } from 'react-native-svg'
-import { colors } from '@/constants/colors'
+import { useTheme } from '@/context/theme';
 
 export type OrbitMember = {
   id: string
@@ -32,6 +32,17 @@ const R = 88
  * Avatars are opaque so the ring line never shows through the initials.
  */
 export default function RotationOrbit({ members, currentRound, centerSub }: Props) {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    box: { width: W, height: H, alignSelf: 'center' },
+    avatar: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+    initial: { fontWeight: '600' },
+    center: { position: 'absolute', left: CX - 70, top: CY - 34, width: 140, alignItems: 'center' },
+    centerBig: { fontSize: 40, fontWeight: '600', color: colors.text, letterSpacing: -1 },
+    centerTotal: { fontSize: 22, fontWeight: '500', color: colors.textSecondary },
+    centerSub: { marginTop: 4, fontSize: 15, fontWeight: '600', color: colors.primary },
+  })
+
   const total = members.length
   if (total === 0) return null
 
@@ -105,12 +116,3 @@ export default function RotationOrbit({ members, currentRound, centerSub }: Prop
   )
 }
 
-const styles = StyleSheet.create({
-  box: { width: W, height: H, alignSelf: 'center' },
-  avatar: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  initial: { fontWeight: '600' },
-  center: { position: 'absolute', left: CX - 70, top: CY - 34, width: 140, alignItems: 'center' },
-  centerBig: { fontSize: 40, fontWeight: '600', color: colors.text, letterSpacing: -1 },
-  centerTotal: { fontSize: 22, fontWeight: '500', color: colors.textSecondary },
-  centerSub: { marginTop: 4, fontSize: 15, fontWeight: '600', color: colors.primary },
-})

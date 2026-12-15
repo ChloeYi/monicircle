@@ -20,7 +20,7 @@ import {
   getSharedFundBalance,
 } from '@/firebase/groups';
 import { calcLeftoverSplit } from '@/firebase/calculations';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 import { FEATURES } from '@/constants/features';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
@@ -37,6 +37,151 @@ type MemberSummary = {
 };
 
 export default function CompleteScreen() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    center: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+    errorText: { fontSize: fontSize.md, color: colors.textSecondary },
+  
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    backBtn: { padding: spacing.xs, width: 36 },
+    headerTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+  
+    content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
+  
+    hero: {
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderRadius: radius.xl,
+      padding: spacing.xl,
+      gap: spacing.sm,
+    },
+    heroTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text, textAlign: 'center' },
+    heroSub: { fontSize: fontSize.sm, color: colors.textSecondary },
+    completeBadge: {
+      backgroundColor: colors.success + '20',
+      borderRadius: radius.full,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.xs,
+      marginTop: spacing.xs,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    completeBadgeText: { fontSize: fontSize.sm, color: colors.success, fontWeight: fontWeight.semibold },
+  
+    statsRow: { flexDirection: 'row', gap: spacing.sm },
+    statCard: {
+      flex: 1,
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      padding: spacing.md,
+      alignItems: 'center',
+      gap: 4,
+    },
+    statLabel: { fontSize: 12, color: colors.textSecondary, textAlign: 'center' },
+    statValue: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary, textAlign: 'center' },
+  
+    section: { gap: spacing.md },
+    sectionTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
+  
+    leftoverCard: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.xl,
+      padding: spacing.lg,
+      gap: spacing.sm,
+    },
+    leftoverRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    leftoverLabel: { fontSize: fontSize.sm, color: colors.textSecondary },
+    leftoverValue: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
+    leftoverTotal: {
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      paddingTop: spacing.sm,
+      marginTop: spacing.xs,
+    },
+    leftoverTotalLabel: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
+    leftoverTotalValue: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.primary },
+  
+    memberList: { gap: spacing.sm },
+    memberRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      padding: spacing.md,
+      gap: spacing.md,
+    },
+    memberAvatarWrap: { position: 'relative' },
+    memberAvatar: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: colors.primary + '20',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    memberAvatarText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primary },
+    turnBadge: {
+      position: 'absolute',
+      bottom: -2,
+      right: -2,
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1.5,
+      borderColor: colors.surface,
+    },
+    turnBadgeText: { fontSize: 12, color: colors.surface, fontWeight: fontWeight.bold },
+    memberInfo: { flex: 1, gap: 2 },
+    memberName: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
+    memberMeta: { fontSize: 12, color: colors.textSecondary },
+    memberRefund: { fontSize: 12, color: colors.success, fontWeight: fontWeight.medium },
+    memberNetWrap: { alignItems: 'flex-end', gap: 2 },
+    memberNetLabel: { fontSize: 12, color: colors.textLight },
+    memberNet: { fontSize: fontSize.sm, fontWeight: fontWeight.bold },
+  
+    notice: {
+      backgroundColor: colors.warning + '20',
+      borderRadius: radius.lg,
+      padding: spacing.md,
+      flexDirection: 'row',
+      gap: spacing.xs,
+      alignItems: 'flex-start',
+    },
+    noticeText: { fontSize: fontSize.xs, color: colors.text, lineHeight: 18, flex: 1 },
+  
+    actionBlock: { gap: spacing.sm },
+    primaryBtn: {
+      backgroundColor: colors.primary,
+      borderRadius: radius.lg,
+      paddingVertical: spacing.md + 2,
+      alignItems: 'center',
+    },
+    primaryBtnText: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.surface },
+    secondaryBtn: {
+      borderRadius: radius.lg,
+      paddingVertical: spacing.md,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.primary,
+    },
+    secondaryBtnText: { fontSize: fontSize.md, fontWeight: fontWeight.medium, color: colors.primary },
+    btnDisabled: { opacity: 0.6 },
+  });
+
   const { id: groupId } = useLocalSearchParams<{ id: string }>();
   const { state } = useAuth();
   const router = useRouter();
@@ -337,146 +482,3 @@ export default function CompleteScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
-  errorText: { fontSize: fontSize.md, color: colors.textSecondary },
-
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  backBtn: { padding: spacing.xs, width: 36 },
-  headerTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
-
-  content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
-
-  hero: {
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
-    gap: spacing.sm,
-  },
-  heroTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text, textAlign: 'center' },
-  heroSub: { fontSize: fontSize.sm, color: colors.textSecondary },
-  completeBadge: {
-    backgroundColor: colors.success + '20',
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    marginTop: spacing.xs,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  completeBadgeText: { fontSize: fontSize.sm, color: colors.success, fontWeight: fontWeight.semibold },
-
-  statsRow: { flexDirection: 'row', gap: spacing.sm },
-  statCard: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    alignItems: 'center',
-    gap: 4,
-  },
-  statLabel: { fontSize: 12, color: colors.textSecondary, textAlign: 'center' },
-  statValue: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary, textAlign: 'center' },
-
-  section: { gap: spacing.md },
-  sectionTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
-
-  leftoverCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  leftoverRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  leftoverLabel: { fontSize: fontSize.sm, color: colors.textSecondary },
-  leftoverValue: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
-  leftoverTotal: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: spacing.sm,
-    marginTop: spacing.xs,
-  },
-  leftoverTotalLabel: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
-  leftoverTotalValue: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.primary },
-
-  memberList: { gap: spacing.sm },
-  memberRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    gap: spacing.md,
-  },
-  memberAvatarWrap: { position: 'relative' },
-  memberAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.primary + '20',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  memberAvatarText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primary },
-  turnBadge: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.surface,
-  },
-  turnBadgeText: { fontSize: 12, color: colors.surface, fontWeight: fontWeight.bold },
-  memberInfo: { flex: 1, gap: 2 },
-  memberName: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
-  memberMeta: { fontSize: 12, color: colors.textSecondary },
-  memberRefund: { fontSize: 12, color: colors.success, fontWeight: fontWeight.medium },
-  memberNetWrap: { alignItems: 'flex-end', gap: 2 },
-  memberNetLabel: { fontSize: 12, color: colors.textLight },
-  memberNet: { fontSize: fontSize.sm, fontWeight: fontWeight.bold },
-
-  notice: {
-    backgroundColor: colors.warning + '20',
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    flexDirection: 'row',
-    gap: spacing.xs,
-    alignItems: 'flex-start',
-  },
-  noticeText: { fontSize: fontSize.xs, color: colors.text, lineHeight: 18, flex: 1 },
-
-  actionBlock: { gap: spacing.sm },
-  primaryBtn: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md + 2,
-    alignItems: 'center',
-  },
-  primaryBtnText: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.surface },
-  secondaryBtn: {
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.primary,
-  },
-  secondaryBtnText: { fontSize: fontSize.md, fontWeight: fontWeight.medium, color: colors.primary },
-  btnDisabled: { opacity: 0.6 },
-});

@@ -1,6 +1,6 @@
 import React from 'react'
 import Svg, { Circle } from 'react-native-svg'
-import { colors } from '@/constants/colors'
+import { useTheme } from '@/context/theme'
 
 /**
  * 모니서클 로고 마크.
@@ -17,9 +17,9 @@ import { colors } from '@/constants/colors'
  */
 export default function BrandMark({
   size = 40,
-  ring = colors.primary,
-  dot = colors.primaryLight,
-  active = colors.danger,
+  ring,
+  dot,
+  active,
 }: {
   size?: number
   /** 링 색. 진한 배경 위에 올릴 때 colors.onPrimary 를 넘겨 쓴다. */
@@ -29,13 +29,17 @@ export default function BrandMark({
   /** 이번 회차 수령자. */
   active?: string
 }) {
+  const { colors } = useTheme()
+  const ringColor = ring ?? colors.primary
+  const dotColor = dot ?? colors.primaryLight
+  const activeColor = active ?? colors.danger
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40">
-      <Circle cx={20} cy={20} r={17} stroke={ring} strokeWidth={3.4} fill="none" />
-      <Circle cx={20} cy={4.5} r={4} fill={active} />
-      <Circle cx={35.5} cy={20} r={3.2} fill={dot} />
-      <Circle cx={20} cy={35.5} r={3.2} fill={dot} />
-      <Circle cx={4.5} cy={20} r={3.2} fill={dot} />
+      <Circle cx={20} cy={20} r={17} stroke={ringColor} strokeWidth={3.4} fill="none" />
+      <Circle cx={20} cy={4.5} r={4} fill={activeColor} />
+      <Circle cx={35.5} cy={20} r={3.2} fill={dotColor} />
+      <Circle cx={20} cy={35.5} r={3.2} fill={dotColor} />
+      <Circle cx={4.5} cy={20} r={3.2} fill={dotColor} />
     </Svg>
   )
 }

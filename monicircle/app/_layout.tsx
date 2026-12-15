@@ -5,30 +5,36 @@ import { useFonts } from 'expo-font';
 import 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/context/auth';
+import { ThemeProvider } from '@/context/theme';
 import { LanguageProvider, useLanguage } from '@/context/language';
 import { TourProvider } from '@/context/tour';
 import TourOverlay from '@/components/TourOverlay';
 
 export { ErrorBoundary } from 'expo-router';
 
-// Where the router falls back when no route is given. Signed-out users
-// start at the login screen rather than the intro.
-export const unstable_settings = { anchor: 'intro' };
+// Where the router falls back when no route is given. 2026-12-15: sign-up is
+// no longer required to browse -- a fresh launch signs in anonymously
+// (context/auth.tsx) and lands straight on the tabs. The intro animation and
+// 3-slide onboarding are still built and routable (/intro, /onboarding), just
+// no longer shown automatically.
+export const unstable_settings = { anchor: '(tabs)' };
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   return (
-    <LanguageProvider>
-      <AuthProvider>
-        <TourProvider>
-          <RemountOnLanguageChange>
-            <RootNavigator />
-            <TourOverlay />
-          </RemountOnLanguageChange>
-        </TourProvider>
-      </AuthProvider>
-    </LanguageProvider>
+    <ThemeProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <TourProvider>
+            <RemountOnLanguageChange>
+              <RootNavigator />
+              <TourOverlay />
+            </RemountOnLanguageChange>
+          </TourProvider>
+        </AuthProvider>
+      </LanguageProvider>
+    </ThemeProvider>
   );
 }
 
@@ -65,7 +71,10 @@ function RootNavigator() {
 
   if (state.status === 'loading' || !fontsLoaded) return null;
 
-  const isAuthed = state.status === 'authenticated';
+  // Guests (anonymous, auto signed-in) browse the tabs just like signed-in
+  // users; only specific actions (creating/joining a circle) gate on a real
+  // account. 'needs-profile' still routes through the (auth) group below.
+  const isAuthed = state.status === 'authenticated' || state.status === 'guest';
 
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -77,16 +86,16 @@ function RootNavigator() {
         <Stack.Screen name="faq" options={{ headerShown: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!isAuthed}>
-        {/* A signed-out user lands straight on the login screen: it is declared
-            first here and named as the anchor above. The intro animation and
-            the 3-slide onboarding are still built and routable (/intro,
-            /onboarding) -- they are just no longer in the way of signing up.
-            To put them back, move "(auth)" below them again and set the
-            anchor to "intro". */}
+        {/* Only reached for 'needs-profile' (signed in for real, profile not
+            done yet) or 'unauthenticated' (anonymous sign-in itself failed). */}
         <Stack.Screen name="intro" options={{ animation: 'none' }} />
         <Stack.Screen name="onboarding" options={{ animation: 'none' }} />
-        <Stack.Screen name="(auth)" />
       </Stack.Protected>
+      {/* Registered unconditionally (not inside either Protected block) so a
+          guest -- who IS "isAuthed" via the anonymous session -- can still be
+          pushed here deliberately when an action (create/join a circle)
+          needs a real account. */}
+      <Stack.Screen name="(auth)" />
     </Stack>
   );
 }

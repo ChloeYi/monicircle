@@ -8,7 +8,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../components/AppText'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors } from '../../constants/colors'
+import { useTheme } from '../../context/theme';
 import BrandHeader from '@/components/BrandHeader'
 import { t } from '@/i18n'
 import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
@@ -29,6 +29,84 @@ type NotifItem = {
 const NOTIFICATIONS: NotifItem[] = []
 
 export default function NotificationsScreen() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingTop: 96, gap: 10 },
+    emptyTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
+    emptyBody: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', paddingHorizontal: 32 },
+    container: { flex: 1, backgroundColor: colors.background },
+    topbar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 20,
+      paddingVertical: 14,
+      borderBottomWidth: 0.5,
+      borderBottomColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    topbarTitle: { fontSize: 17, fontWeight: '500', color: colors.text },
+    markRead: { fontSize: 14, color: colors.primary },
+    scroll: { padding: 16, gap: 12, paddingBottom: 32 },
+    endAlert: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 10,
+      backgroundColor: colors.primaryBg,
+      borderWidth: 1,
+      borderColor: colors.primaryLighter,
+      borderRadius: 12,
+      padding: 14,
+    },
+    endAlertInfo: { flex: 1 },
+    endAlertTitle: { fontSize: 14, fontWeight: '500', color: colors.successText },
+    endAlertBody: { fontSize: 13, color: colors.primary, marginTop: 2 },
+    sectionLabel: {
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.textSecondary,
+      letterSpacing: 0.5,
+      marginBottom: 2,
+    },
+    notifCard: {
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+    },
+    notifRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 10,
+      paddingVertical: 12,
+      borderBottomWidth: 0.5,
+      borderBottomColor: colors.borderLight,
+    },
+    notifUnread: {
+      backgroundColor: colors.background,
+    },
+    dot: {
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      marginTop: 5,
+      flexShrink: 0,
+    },
+    notifInfo: { flex: 1 },
+    notifTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
+    notifBody: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
+    notifTime: { fontSize: 12, color: colors.textLight, flexShrink: 0 },
+    unreadDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: colors.primary,
+      marginTop: 6,
+      flexShrink: 0,
+    },
+  })
+
   const todayNotifs = NOTIFICATIONS.filter((n) => ['Just now', '2h ago', '5h ago'].includes(n.time))
   const yesterdayNotifs = NOTIFICATIONS.filter((n) => n.time.startsWith('Jun 3'))
   const olderNotifs = NOTIFICATIONS.filter((n) => n.time.startsWith('Jun 2'))
@@ -93,79 +171,3 @@ export default function NotificationsScreen() {
   )
 }
 
-const styles = StyleSheet.create({
-  emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingTop: 96, gap: 10 },
-  emptyTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
-  emptyBody: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', paddingHorizontal: 32 },
-  container: { flex: 1, backgroundColor: colors.background },
-  topbar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderBottomWidth: 0.5,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  topbarTitle: { fontSize: 17, fontWeight: '500', color: colors.text },
-  markRead: { fontSize: 14, color: colors.primary },
-  scroll: { padding: 16, gap: 12, paddingBottom: 32 },
-  endAlert: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    backgroundColor: colors.primaryBg,
-    borderWidth: 1,
-    borderColor: colors.primaryLighter,
-    borderRadius: 12,
-    padding: 14,
-  },
-  endAlertInfo: { flex: 1 },
-  endAlertTitle: { fontSize: 14, fontWeight: '500', color: colors.successText },
-  endAlertBody: { fontSize: 13, color: colors.primary, marginTop: 2 },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: colors.textSecondary,
-    letterSpacing: 0.5,
-    marginBottom: 2,
-  },
-  notifCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-  },
-  notifRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: colors.borderLight,
-  },
-  notifUnread: {
-    backgroundColor: colors.background,
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginTop: 5,
-    flexShrink: 0,
-  },
-  notifInfo: { flex: 1 },
-  notifTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
-  notifBody: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-  notifTime: { fontSize: 12, color: colors.textLight, flexShrink: 0 },
-  unreadDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: colors.primary,
-    marginTop: 6,
-    flexShrink: 0,
-  },
-})

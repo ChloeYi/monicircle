@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Modal, View, StyleSheet, Animated, Easing, TouchableOpacity, Image, Dimensions } from 'react-native'
 import { Text } from './AppText'
-import { colors } from '@/constants/colors'
+import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme'
 import { t } from '@/i18n'
 import { ILLUSTRATIONS } from './EmptyState'
@@ -31,6 +31,33 @@ const AVATAR = 44
 const PALETTE = ['#5B9BD5', '#7DC4A5', '#E8A87C', '#C38FCF', '#F2C94C', '#7FB8E0', '#E07A7A', '#9CC27A']
 
 export default function TurnDrawModal({ visible, members, order, onConfirm, onClose, onRedo, saving }: Props) {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    backdrop: { flex: 1, backgroundColor: 'rgba(8, 14, 24, 0.72)', alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+    card: { width: '100%', maxWidth: 440, backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, alignItems: 'center', gap: spacing.sm },
+    title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text, textAlign: 'center' },
+    subtitle: { fontSize: fontSize.sm, color: colors.textSecondary, textAlign: 'center' },
+    ringWrap: { alignItems: 'center', justifyContent: 'center', marginVertical: spacing.md },
+    ring: { position: 'absolute', borderWidth: 2, borderColor: colors.border, borderStyle: 'dashed' },
+    pointerArm: { position: 'absolute', width: 28, alignItems: 'center', justifyContent: 'flex-start' },
+    coin: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#F6C34A', alignItems: 'center', justifyContent: 'center',
+            shadowColor: '#F6C34A', shadowOpacity: 0.8, shadowRadius: 8, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
+    coinInner: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: 'rgba(255,255,255,0.7)' },
+    seat: { position: 'absolute', alignItems: 'center', width: 72 },
+    avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
+    avatarPicked: { borderColor: '#F6C34A' },
+    avatarText: { color: '#fff', fontWeight: fontWeight.bold, fontSize: fontSize.md },
+    seatName: { marginTop: 4, fontSize: 11, color: colors.textSecondary, maxWidth: 72 },
+    badge: { position: 'absolute', top: -8, right: -8, minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 5, backgroundColor: '#F6C34A', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.surface },
+    badgeText: { fontSize: 12, fontWeight: fontWeight.bold, color: '#3A2A00' },
+    center: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+    actions: { flexDirection: 'row', gap: spacing.sm, width: '100%', marginTop: spacing.sm },
+    secondaryBtn: { flex: 1, paddingVertical: 14, borderRadius: radius.md, alignItems: 'center', backgroundColor: colors.background },
+    secondaryText: { color: colors.textSecondary, fontWeight: fontWeight.semibold },
+    primaryBtn: { flex: 1.4, paddingVertical: 14, borderRadius: radius.md, alignItems: 'center', backgroundColor: colors.primary },
+    primaryText: { color: colors.onPrimary, fontWeight: fontWeight.bold },
+  })
+
   const n = members.length
   const [revealed, setRevealed] = useState<Record<string, number>>({})
   const [done, setDone] = useState(false)
@@ -143,28 +170,3 @@ export default function TurnDrawModal({ visible, members, order, onConfirm, onCl
   )
 }
 
-const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(8, 14, 24, 0.72)', alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
-  card: { width: '100%', maxWidth: 440, backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, alignItems: 'center', gap: spacing.sm },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text, textAlign: 'center' },
-  subtitle: { fontSize: fontSize.sm, color: colors.textSecondary, textAlign: 'center' },
-  ringWrap: { alignItems: 'center', justifyContent: 'center', marginVertical: spacing.md },
-  ring: { position: 'absolute', borderWidth: 2, borderColor: colors.border, borderStyle: 'dashed' },
-  pointerArm: { position: 'absolute', width: 28, alignItems: 'center', justifyContent: 'flex-start' },
-  coin: { width: 28, height: 28, borderRadius: 14, backgroundColor: '#F6C34A', alignItems: 'center', justifyContent: 'center',
-          shadowColor: '#F6C34A', shadowOpacity: 0.8, shadowRadius: 8, shadowOffset: { width: 0, height: 0 }, elevation: 6 },
-  coinInner: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: 'rgba(255,255,255,0.7)' },
-  seat: { position: 'absolute', alignItems: 'center', width: 72 },
-  avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: 'transparent' },
-  avatarPicked: { borderColor: '#F6C34A' },
-  avatarText: { color: '#fff', fontWeight: fontWeight.bold, fontSize: fontSize.md },
-  seatName: { marginTop: 4, fontSize: 11, color: colors.textSecondary, maxWidth: 72 },
-  badge: { position: 'absolute', top: -8, right: -8, minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 5, backgroundColor: '#F6C34A', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.surface },
-  badgeText: { fontSize: 12, fontWeight: fontWeight.bold, color: '#3A2A00' },
-  center: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  actions: { flexDirection: 'row', gap: spacing.sm, width: '100%', marginTop: spacing.sm },
-  secondaryBtn: { flex: 1, paddingVertical: 14, borderRadius: radius.md, alignItems: 'center', backgroundColor: colors.background },
-  secondaryText: { color: colors.textSecondary, fontWeight: fontWeight.semibold },
-  primaryBtn: { flex: 1.4, paddingVertical: 14, borderRadius: radius.md, alignItems: 'center', backgroundColor: colors.primary },
-  primaryText: { color: colors.onPrimary, fontWeight: fontWeight.bold },
-})

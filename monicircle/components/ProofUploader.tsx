@@ -9,7 +9,7 @@ import {
 import { Text } from './AppText';
 import * as ImagePicker from 'expo-image-picker';
 import { submitPaymentProof } from '@/firebase/payments';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 import { notify } from '@/lib/confirm'
@@ -22,6 +22,60 @@ type Props = {
 };
 
 export default function ProofUploader({ groupId, roundId, memberId, onSuccess }: Props) {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: { gap: spacing.md },
+    picker: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.xl,
+      padding: spacing.lg,
+      alignItems: 'center',
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      borderStyle: 'dashed',
+      gap: spacing.sm,
+    },
+    pickerTitle: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
+    pickerHint: { fontSize: fontSize.xs, color: colors.textSecondary, textAlign: 'center' },
+    pickerButtons: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
+    pickerBtn: {
+      alignItems: 'center',
+      backgroundColor: colors.background,
+      borderRadius: radius.lg,
+      paddingHorizontal: spacing.xl,
+      paddingVertical: spacing.md,
+      gap: spacing.xs,
+    },
+    pickerBtnIcon: { fontSize: 28 },
+    pickerBtnLabel: { fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.medium },
+    preview: { gap: spacing.md },
+    previewImage: {
+      width: '100%',
+      height: 220,
+      borderRadius: radius.lg,
+      resizeMode: 'cover',
+    },
+    previewActions: { flexDirection: 'row', gap: spacing.sm },
+    changeBtn: {
+      flex: 1,
+      borderRadius: radius.lg,
+      paddingVertical: spacing.md,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    changeBtnText: { fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.medium },
+    submitBtn: {
+      flex: 2,
+      backgroundColor: colors.primary,
+      borderRadius: radius.lg,
+      paddingVertical: spacing.md,
+      alignItems: 'center',
+    },
+    submitBtnText: { fontSize: fontSize.sm, color: colors.surface, fontWeight: fontWeight.semibold },
+    disabled: { opacity: 0.6 },
+  });
+
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
 
@@ -104,55 +158,3 @@ export default function ProofUploader({ groupId, roundId, memberId, onSuccess }:
   );
 }
 
-const styles = StyleSheet.create({
-  container: { gap: spacing.md },
-  picker: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.lg,
-    alignItems: 'center',
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderStyle: 'dashed',
-    gap: spacing.sm,
-  },
-  pickerTitle: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
-  pickerHint: { fontSize: fontSize.xs, color: colors.textSecondary, textAlign: 'center' },
-  pickerButtons: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.sm },
-  pickerBtn: {
-    alignItems: 'center',
-    backgroundColor: colors.background,
-    borderRadius: radius.lg,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    gap: spacing.xs,
-  },
-  pickerBtnIcon: { fontSize: 28 },
-  pickerBtnLabel: { fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.medium },
-  preview: { gap: spacing.md },
-  previewImage: {
-    width: '100%',
-    height: 220,
-    borderRadius: radius.lg,
-    resizeMode: 'cover',
-  },
-  previewActions: { flexDirection: 'row', gap: spacing.sm },
-  changeBtn: {
-    flex: 1,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  changeBtnText: { fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.medium },
-  submitBtn: {
-    flex: 2,
-    backgroundColor: colors.primary,
-    borderRadius: radius.lg,
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-  },
-  submitBtnText: { fontSize: fontSize.sm, color: colors.surface, fontWeight: fontWeight.semibold },
-  disabled: { opacity: 0.6 },
-});

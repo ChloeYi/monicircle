@@ -6,7 +6,7 @@ import {
 } from 'react-native'
 import { TextInput } from './AppText'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors } from '../constants/colors'
+import { useTheme } from '../context/theme';
 
 type Props = {
   value: string
@@ -25,6 +25,44 @@ export default function Stepper({
   step = 1,
   placeholder,
 }: Props) {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    wrap: {
+      flexDirection: 'row',
+      alignItems: 'stretch',
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      backgroundColor: colors.surface,
+      overflow: 'hidden',
+      minHeight: 48,
+    },
+    input: {
+      flex: 1,
+      minWidth: 0,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      fontSize: 15,
+      color: colors.text,
+      fontWeight: '500',
+    },
+    col: {
+      width: 44,
+      flexShrink: 0,
+      borderLeftWidth: 1,
+      borderLeftColor: colors.border,
+    },
+    btn: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.border,
+    },
+  })
+
   const clamp = (n: number) => Math.max(min, Math.min(max, n))
   const current = () => {
     const n = parseInt(value || '', 10)
@@ -56,39 +94,3 @@ export default function Stepper({
   )
 }
 
-const styles = StyleSheet.create({
-  wrap: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-    overflow: 'hidden',
-    minHeight: 48,
-  },
-  input: {
-    flex: 1,
-    minWidth: 0,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: colors.text,
-    fontWeight: '500',
-  },
-  col: {
-    width: 44,
-    flexShrink: 0,
-    borderLeftWidth: 1,
-    borderLeftColor: colors.border,
-  },
-  btn: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-  },
-})

@@ -1,7 +1,7 @@
 import React from 'react'
 import { View, Image, StyleSheet, type ImageSourcePropType } from 'react-native'
 import { Text } from './AppText'
-import { colors } from '@/constants/colors'
+import { useTheme } from '@/context/theme';
 import { spacing, fontSize } from '@/constants/theme'
 
 /**
@@ -32,6 +32,30 @@ type Props = {
 }
 
 export default function EmptyState({ illustration, title, body, size = 148, compact }: Props) {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    wrap: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: spacing.xl,
+      gap: spacing.sm,
+    },
+    compact: { paddingVertical: spacing.lg },
+    title: {
+      fontSize: fontSize.md,
+      fontWeight: '600',
+      color: colors.text,
+      textAlign: 'center',
+    },
+    body: {
+      fontSize: fontSize.sm,
+      color: colors.textSecondary,
+      textAlign: 'center',
+      lineHeight: 20,
+      paddingHorizontal: spacing.lg,
+    },
+  })
+
   return (
     <View style={[styles.wrap, compact && styles.compact]}>
       <Image source={illustration} style={{ width: size, height: size }} resizeMode="contain" />
@@ -41,25 +65,3 @@ export default function EmptyState({ illustration, title, body, size = 148, comp
   )
 }
 
-const styles = StyleSheet.create({
-  wrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.xl,
-    gap: spacing.sm,
-  },
-  compact: { paddingVertical: spacing.lg },
-  title: {
-    fontSize: fontSize.md,
-    fontWeight: '600',
-    color: colors.text,
-    textAlign: 'center',
-  },
-  body: {
-    fontSize: fontSize.sm,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 20,
-    paddingHorizontal: spacing.lg,
-  },
-})

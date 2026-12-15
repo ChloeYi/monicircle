@@ -122,8 +122,10 @@ const light: BrandPalette = {
   primaryBg: '#E8F1FA',
   accent: '#5791CD',
   accentLight: '#9CC5E8',
-  background: '#FFFFFF',
-  surface: '#F2F2F5',
+  // Pale sky blue instead of flat white -- brighter and more "on brand" than
+  // plain white while keeping dark text comfortably legible on top of it.
+  background: '#F3FAFE',
+  surface: '#FFFFFF',
   text: '#121212',
   textSecondary: '#4A4A4F',
   textLight: '#8A8A91',

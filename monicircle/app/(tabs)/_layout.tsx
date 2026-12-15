@@ -2,11 +2,12 @@ import { Tabs } from 'expo-router';
 import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 import { t } from '@/i18n';
 import { useLanguage } from '@/context/language';
 
 export default function TabLayout() {
+  const { colors } = useTheme();
   // Subscribe to language so the tab titles re-render on toggle; without this
   // the navigator keeps the labels from first render.
   useLanguage();

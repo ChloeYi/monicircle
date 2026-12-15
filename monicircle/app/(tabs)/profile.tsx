@@ -7,6 +7,7 @@ import {
   Alert,
   Platform,
   Image,
+  Switch,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../components/AppText'
@@ -14,7 +15,7 @@ import { t } from '@/i18n'
 import { confirmAction, notify } from '@/lib/confirm'
 import { deleteAccount } from '@/firebase/auth'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors } from '../../constants/colors'
+import { useTheme } from '../../context/theme';
 import { useAuth } from '@/context/auth'
 import BrandHeader from '@/components/BrandHeader'
 import { useLanguage } from '@/context/language'
@@ -23,9 +24,59 @@ import { getUserGroups } from '@/firebase/groups'
 import { saveLanguage } from '@/firebase/notifications'
 
 export default function ProfileScreen() {
+  const { colors, mode, setMode } = useTheme();
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    scroll: { padding: 16, gap: 16, paddingBottom: 40 },
+    profileCard: {
+      flexDirection: 'row', alignItems: 'center', gap: 14,
+      backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border,
+      borderRadius: 14, padding: 16,
+    },
+    avatarImage: { width: 60, height: 60, borderRadius: 30, borderWidth: 2, borderColor: colors.primaryLighter },
+    avatar: {
+      width: 60, height: 60, borderRadius: 30,
+      backgroundColor: colors.primaryBg, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+    },
+    avatarText: { fontSize: 20, fontWeight: '500', color: colors.primary },
+    profileInfo: { flex: 1, gap: 3 },
+    profileName: { fontSize: 16, fontWeight: '500', color: colors.text },
+    profilePhone: { fontSize: 14, color: colors.textSecondary },
+    profileEmail: { fontSize: 13, color: colors.textLight },
+    statsRow: { flexDirection: 'row', gap: 10 },
+    statCard: {
+      flex: 1, backgroundColor: colors.surface, borderRadius: 10, padding: 12,
+      alignItems: 'center', borderWidth: 0.5, borderColor: colors.border, gap: 4,
+    },
+    statValue: { fontSize: 20, fontWeight: '500', color: colors.primary },
+    statLabel: { fontSize: 12, color: colors.textSecondary },
+    sectionLabel: { fontSize: 12, fontWeight: '500', color: colors.textSecondary, letterSpacing: 0.5, marginBottom: -4 },
+    menuCard: { backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 16 },
+    menuRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: 0.5, borderBottomColor: colors.borderLight },
+    menuIcon: { width: 24 },
+    menuLabel: { flex: 1, fontSize: 15, color: colors.text },
+    langToggle: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+    langOption: { fontSize: 14, color: colors.textLight, fontWeight: '500' },
+    langOptionActive: { color: colors.primary },
+    langDivider: { fontSize: 14, color: colors.textLight },
+    logoutBtn: { backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border, borderRadius: 12, padding: 14, alignItems: 'center' },
+    deleteBtn: {
+      alignItems: 'center',
+      paddingVertical: 12,
+      marginTop: 4,
+    },
+    deleteText: {
+      fontSize: 13,
+      color: colors.textLight,
+      textDecorationLine: 'underline',
+    },
+    logoutText: { fontSize: 15, color: colors.danger },
+    version: { fontSize: 13, color: colors.textLight, textAlign: 'center' },
+  })
+
   const { state, signOut } = useAuth()
   const { lang, setLang } = useLanguage()
-  const user = state.status === 'authenticated' ? state.user : null
+  const user = (state.status === 'authenticated' || state.status === 'guest') ? state.user : null
 
   const [profile, setProfile] = useState<any>(null)
   const [stats, setStats] = useState({ organizing: 0, member: 0, completed: 0 })
@@ -127,7 +178,7 @@ export default function ProfileScreen() {
               <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textLight} />
             </TouchableOpacity>
           ))}
-          <TouchableOpacity style={[styles.menuRow, { borderBottomWidth: 0 }]} onPress={() => {
+          <TouchableOpacity style={styles.menuRow} onPress={() => {
             const next = lang === 'en' ? 'ko' : 'en'
             setLang(next)
             if (user) saveLanguage(user.uid, next).catch(() => {})
@@ -140,6 +191,16 @@ export default function ProfileScreen() {
               <Text style={[styles.langOption, lang === 'ko' && styles.langOptionActive]}>한국어</Text>
             </View>
           </TouchableOpacity>
+          <View style={[styles.menuRow, { borderBottomWidth: 0 }]}>
+            <MaterialCommunityIcons name="theme-light-dark" size={20} color={colors.textSecondary} style={styles.menuIcon} />
+            <Text style={styles.menuLabel}>{t('profile.darkMode')}</Text>
+            <Switch
+              value={mode === 'dark'}
+              onValueChange={(v) => setMode(v ? 'dark' : 'light')}
+              trackColor={{ false: colors.border, true: colors.primary }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
         </View>
 
         <Text style={styles.sectionLabel}>{t('profile.supportLabel')}</Text>
@@ -171,51 +232,3 @@ export default function ProfileScreen() {
   )
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  scroll: { padding: 16, gap: 16, paddingBottom: 40 },
-  profileCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 14,
-    backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border,
-    borderRadius: 14, padding: 16,
-  },
-  avatarImage: { width: 60, height: 60, borderRadius: 30, borderWidth: 2, borderColor: colors.primaryLighter },
-  avatar: {
-    width: 60, height: 60, borderRadius: 30,
-    backgroundColor: colors.primaryBg, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-  },
-  avatarText: { fontSize: 20, fontWeight: '500', color: colors.primary },
-  profileInfo: { flex: 1, gap: 3 },
-  profileName: { fontSize: 16, fontWeight: '500', color: colors.text },
-  profilePhone: { fontSize: 14, color: colors.textSecondary },
-  profileEmail: { fontSize: 13, color: colors.textLight },
-  statsRow: { flexDirection: 'row', gap: 10 },
-  statCard: {
-    flex: 1, backgroundColor: colors.surface, borderRadius: 10, padding: 12,
-    alignItems: 'center', borderWidth: 0.5, borderColor: colors.border, gap: 4,
-  },
-  statValue: { fontSize: 20, fontWeight: '500', color: colors.primary },
-  statLabel: { fontSize: 12, color: colors.textSecondary },
-  sectionLabel: { fontSize: 12, fontWeight: '500', color: colors.textSecondary, letterSpacing: 0.5, marginBottom: -4 },
-  menuCard: { backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border, borderRadius: 12, paddingHorizontal: 16 },
-  menuRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderBottomWidth: 0.5, borderBottomColor: colors.borderLight },
-  menuIcon: { width: 24 },
-  menuLabel: { flex: 1, fontSize: 15, color: colors.text },
-  langToggle: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  langOption: { fontSize: 14, color: colors.textLight, fontWeight: '500' },
-  langOptionActive: { color: colors.primary },
-  langDivider: { fontSize: 14, color: colors.textLight },
-  logoutBtn: { backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border, borderRadius: 12, padding: 14, alignItems: 'center' },
-  deleteBtn: {
-    alignItems: 'center',
-    paddingVertical: 12,
-    marginTop: 4,
-  },
-  deleteText: {
-    fontSize: 13,
-    color: colors.textLight,
-    textDecorationLine: 'underline',
-  },
-  logoutText: { fontSize: 15, color: colors.danger },
-  version: { fontSize: 13, color: colors.textLight, textAlign: 'center' },
-})

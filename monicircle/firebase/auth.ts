@@ -8,6 +8,7 @@ import {
   signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInAnonymously as firebaseSignInAnonymously,
   deleteUser,
   signOut as firebaseSignOut,
   updateProfile,
@@ -16,6 +17,18 @@ import {
 import { doc, setDoc, getDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { Platform } from 'react-native';
 import { auth, db } from './config';
+
+/**
+ * 가입 없이 둘러보기용 익명 로그인.
+ *
+ * 앱 첫 실행 때 사인 없이 바로 탭으로 들어가도록, 로그인 화면을 보여주는 대신
+ * 자동으로 이 익명 계정을 만든다. 계모임 만들기/참여하기처럼 실제 신원이
+ * 필요한 동작은 화면 쪽에서 user.isAnonymous 를 보고 로그인 화면으로 보낸다.
+ */
+export async function signInAnonymously() {
+  const result = await firebaseSignInAnonymously(auth);
+  return result.user;
+}
 
 export async function signInWithGoogle(idToken: string) {
   const credential = GoogleAuthProvider.credential(idToken);

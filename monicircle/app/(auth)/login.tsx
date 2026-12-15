@@ -14,7 +14,7 @@ import { t } from '@/i18n'
 import { Platform } from 'react-native'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useAuth } from '@/context/auth'
-import { colors } from '../../constants/colors'
+import { useTheme } from '../../context/theme';
 import { notify } from '@/lib/confirm'
 import { authErrorKey, sendPasswordReset } from '@/firebase/auth'
 import { FEATURES } from '../../constants/features'
@@ -59,7 +59,7 @@ function hasGoogleClientId(): boolean {
  * static import, so it is never evaluated on web, where it has no native
  * module to load (same reasoning as firebase/notifications.ts).
  */
-function GoogleSignInButton({ isLoading }: { isLoading: boolean }) {
+function GoogleSignInButton({ isLoading, styles }: { isLoading: boolean; styles: any }) {
   const { signInWithGoogle, signInWithGoogleWeb } = useAuth()
 
   useEffect(() => {
@@ -107,6 +107,214 @@ function GoogleSignInButton({ isLoading }: { isLoading: boolean }) {
 }
 
 export default function LoginScreen() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+      borderRadius: 30,
+      overflow: 'hidden',
+    },
+    inner: {
+      flex: 1,
+      paddingHorizontal: 24,
+      justifyContent: 'space-between',
+      paddingTop: 40,
+      paddingBottom: 32,
+    },
+    logoSection: {
+      alignItems: 'center',
+    },
+    logoBox: {
+      width: 72,
+      height: 72,
+      backgroundColor: colors.primary,
+      borderRadius: 20,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 16,
+    },
+    logoCircleOuter: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      borderWidth: 3,
+      borderColor: colors.onPrimary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    logoCircleInner: {
+      width: 12,
+      height: 12,
+      borderRadius: 6,
+      backgroundColor: colors.onPrimary,
+    },
+    logoDot: {
+      position: 'absolute',
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.primaryLighter,
+    },
+    appName: {
+      fontSize: 28,
+      fontWeight: '500',
+      color: colors.primary,
+      letterSpacing: -0.5,
+    },
+    tagline: {
+      fontSize: 15,
+      color: colors.textSecondary,
+      marginTop: 4,
+    },
+    illustrationSection: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      height: height * 0.3,
+    },
+    orbit: {
+      width: ORBIT,
+      height: ORBIT,
+      alignSelf: 'center',
+    },
+    memberDot: {
+      position: 'absolute',
+      borderWidth: 1.5,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    memberInitials: {
+      fontSize: 12,
+      fontWeight: '500',
+    },
+    circlePotBox: {
+      position: 'absolute',
+      left: 0,
+      right: 0,
+      top: ORBIT / 2 - 24,
+      alignItems: 'center',
+    },
+    circlePotAmount: {
+      fontSize: 22,
+      fontWeight: '600',
+      color: colors.text,
+      letterSpacing: -0.5,
+    },
+    circlePotLabel: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.primary,
+      marginTop: 3,
+    },
+    buttonSection: {
+      gap: 12,
+    },
+    googleBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 14,
+      gap: 10,
+    },
+    googleIcon: {
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      backgroundColor: '#4285F4',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    googleIconText: {
+      color: '#fff',
+      fontSize: 13,
+      fontWeight: '600',
+    },
+    googleBtnText: {
+      fontSize: 15,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    dividerRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 16,
+      marginBottom: 12,
+    },
+    dividerLine: {
+      flex: 1,
+      height: 1,
+      backgroundColor: colors.border,
+    },
+    dividerText: {
+      marginHorizontal: 12,
+      fontSize: 13,
+      color: colors.textLight,
+    },
+    input: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      fontSize: 15,
+      color: colors.text,
+      marginBottom: 8,
+    },
+    emailBtn: {
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      paddingVertical: 14,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 4,
+    },
+    emailBtnText: {
+      color: colors.onPrimary,
+      fontSize: 15,
+      fontWeight: '600',
+    },
+    linkRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      marginTop: 10,
+    },
+    linkText: {
+      fontSize: 13,
+      color: colors.primary,
+    },
+    appleBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 14,
+      gap: 10,
+    },
+    appleBtnText: {
+      fontSize: 15,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    terms: {
+      fontSize: 12,
+      color: colors.textLight,
+      textAlign: 'center',
+      lineHeight: 16,
+      marginTop: 4,
+    },
+    termsLink: {
+      color: colors.primary,
+    },
+  })
+
   const { state, signInWithEmail, signUpWithEmail, signInWithApple } = useAuth()
   const isLoading = state.status === 'loading'
   const googleConfigured = hasGoogleClientId()
@@ -234,7 +442,7 @@ export default function LoginScreen() {
 
         <View style={styles.buttonSection}>
           {googleConfigured ? (
-            <GoogleSignInButton isLoading={isLoading} />
+            <GoogleSignInButton isLoading={isLoading} styles={styles} />
           ) : (
             <>
               <TouchableOpacity style={[styles.googleBtn, { opacity: 0.6 }]} disabled activeOpacity={1}>
@@ -323,209 +531,3 @@ export default function LoginScreen() {
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-    borderRadius: 30,
-    overflow: 'hidden',
-  },
-  inner: {
-    flex: 1,
-    paddingHorizontal: 24,
-    justifyContent: 'space-between',
-    paddingTop: 40,
-    paddingBottom: 32,
-  },
-  logoSection: {
-    alignItems: 'center',
-  },
-  logoBox: {
-    width: 72,
-    height: 72,
-    backgroundColor: colors.primary,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  logoCircleOuter: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 3,
-    borderColor: colors.onPrimary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoCircleInner: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: colors.onPrimary,
-  },
-  logoDot: {
-    position: 'absolute',
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.primaryLighter,
-  },
-  appName: {
-    fontSize: 28,
-    fontWeight: '500',
-    color: colors.primary,
-    letterSpacing: -0.5,
-  },
-  tagline: {
-    fontSize: 15,
-    color: colors.textSecondary,
-    marginTop: 4,
-  },
-  illustrationSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: height * 0.3,
-  },
-  orbit: {
-    width: ORBIT,
-    height: ORBIT,
-    alignSelf: 'center',
-  },
-  memberDot: {
-    position: 'absolute',
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  memberInitials: {
-    fontSize: 12,
-    fontWeight: '500',
-  },
-  circlePotBox: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    top: ORBIT / 2 - 24,
-    alignItems: 'center',
-  },
-  circlePotAmount: {
-    fontSize: 22,
-    fontWeight: '600',
-    color: colors.text,
-    letterSpacing: -0.5,
-  },
-  circlePotLabel: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.primary,
-    marginTop: 3,
-  },
-  buttonSection: {
-    gap: 12,
-  },
-  googleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 14,
-    gap: 10,
-  },
-  googleIcon: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: '#4285F4',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  googleIconText: {
-    color: '#fff',
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  googleBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: colors.text,
-  },
-  dividerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 16,
-    marginBottom: 12,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: colors.border,
-  },
-  dividerText: {
-    marginHorizontal: 12,
-    fontSize: 13,
-    color: colors.textLight,
-  },
-  input: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
-    color: colors.text,
-    marginBottom: 8,
-  },
-  emailBtn: {
-    backgroundColor: colors.primary,
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 4,
-  },
-  emailBtnText: {
-    color: colors.onPrimary,
-    fontSize: 15,
-    fontWeight: '600',
-  },
-  linkRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 10,
-  },
-  linkText: {
-    fontSize: 13,
-    color: colors.primary,
-  },
-  appleBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 14,
-    gap: 10,
-  },
-  appleBtnText: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: colors.text,
-  },
-  terms: {
-    fontSize: 12,
-    color: colors.textLight,
-    textAlign: 'center',
-    lineHeight: 16,
-    marginTop: 4,
-  },
-  termsLink: {
-    color: colors.primary,
-  },
-})

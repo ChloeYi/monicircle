@@ -14,7 +14,7 @@ import Svg, {
 } from 'react-native-svg'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useRouter } from 'expo-router'
-import { colors, tones } from '@/constants/colors'
+import { useTheme } from '@/context/theme';
 import { t } from '@/i18n'
 import { ILLUSTRATIONS as MASCOT } from '@/components/EmptyState'
 
@@ -29,6 +29,7 @@ const SLIDES = [
 // ── Per-slide illustrations ───────────────────────────────────────────────────
 
 function IllustrationWhat() {
+  const { colors, tones } = useTheme()
   return (
     <Svg width={220} height={220} viewBox="0 0 220 220">
       <Defs>
@@ -76,6 +77,7 @@ function IllustrationWhat() {
 }
 
 function IllustrationHow() {
+  const { colors, tones } = useTheme()
   return (
     <Svg width={220} height={220} viewBox="0 0 220 220">
       <Defs>
@@ -120,6 +122,7 @@ function IllustrationHow() {
 }
 
 function IllustrationManage() {
+  const { colors, tones } = useTheme()
   return (
     <Svg width={220} height={220} viewBox="0 0 220 220">
       <Defs>
@@ -164,19 +167,20 @@ function IllustrationManage() {
 // 쓰지 않지만 되돌릴 수 있게 남겨 둔다.
 const MASCOT_SLIDES = [MASCOT.hello, MASCOT.myTurn, MASCOT.proof]
 const ILLUSTRATIONS = [IllustrationWhat, IllustrationHow, IllustrationManage]
-const ACCENT = [colors.primary, colors.primary, colors.primary]
 const ACCENT_BG = ['#DCEEFF', '#DCEEFF', '#DCEEFF']
 
 // ── Slide component ───────────────────────────────────────────────────────────
 
-function Slide({ item, index }: { item: typeof SLIDES[0]; index: number }) {
+function Slide({ item, index, styles, accent, accentBg }: {
+  item: typeof SLIDES[0]; index: number; styles: any; accent: string[]; accentBg: string[]
+}) {
   return (
     <View style={[styles.slide, { width }]}>
-      <View style={[styles.illuWrap, { backgroundColor: ACCENT_BG[index] }]}>
+      <View style={[styles.illuWrap, { backgroundColor: accentBg[index] }]}>
         <Image source={MASCOT_SLIDES[index]} style={{ width: 220, height: 220 }} resizeMode="contain" />
       </View>
-      <View style={[styles.badgeWrap, { backgroundColor: ACCENT[index] + '18' }]}>
-        <Text style={[styles.badge, { color: ACCENT[index] }]}>{item.badge}</Text>
+      <View style={[styles.badgeWrap, { backgroundColor: accent[index] + '18' }]}>
+        <Text style={[styles.badge, { color: accent[index] }]}>{item.badge}</Text>
       </View>
       <Text style={styles.headline}>{item.headline}</Text>
       <Text style={styles.body}>{item.body}</Text>
@@ -184,9 +188,103 @@ function Slide({ item, index }: { item: typeof SLIDES[0]; index: number }) {
   )
 }
 
+function buildOnboardingStyles(colors: any) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    topBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 24,
+      paddingTop: 8,
+      paddingBottom: 4,
+      minHeight: 44,
+    },
+    skipText: {
+      fontSize: 15,
+      color: colors.textSecondary,
+    },
+    slide: {
+      paddingHorizontal: 32,
+      paddingTop: 16,
+      alignItems: 'center',
+      gap: 20,
+    },
+    illuWrap: {
+      width: 220,
+      height: 220,
+      borderRadius: 110,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 4,
+    },
+    badgeWrap: {
+      paddingHorizontal: 14,
+      paddingVertical: 5,
+      borderRadius: 20,
+    },
+    badge: {
+      fontSize: 13,
+      fontWeight: '600',
+      letterSpacing: 0.3,
+    },
+    headline: {
+      fontSize: 28,
+      fontWeight: '700',
+      color: colors.text,
+      textAlign: 'center',
+      lineHeight: 38,
+    },
+    body: {
+      fontSize: 15,
+      color: colors.textSecondary,
+      textAlign: 'center',
+      lineHeight: 22,
+    },
+    dots: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 8,
+      paddingVertical: 20,
+    },
+    dot: {
+      height: 8,
+      borderRadius: 4,
+    },
+    dotActive: {
+      width: 24,
+    },
+    dotInactive: {
+      width: 8,
+      backgroundColor: colors.borderLight,
+    },
+    bottomBar: {
+      paddingHorizontal: 24,
+      paddingBottom: 24,
+    },
+    btn: {
+      borderRadius: 14,
+      paddingVertical: 16,
+      alignItems: 'center',
+    },
+    btnText: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: colors.onPrimary,
+      letterSpacing: 0.3,
+    },
+  });
+}
+
 // ── Main screen ───────────────────────────────────────────────────────────────
 
 export default function OnboardingScreen() {
+  const { colors, tones } = useTheme();
+  const styles = buildOnboardingStyles(colors);
+  const ACCENT = [colors.primary, colors.primary, colors.primary]
+
   const router = useRouter()
   const listRef = useRef<FlatList<typeof SLIDES[number]> | null>(null)
   const [current, setCurrent] = useState(0)
@@ -229,7 +327,7 @@ export default function OnboardingScreen() {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         keyExtractor={(item) => item.key}
-        renderItem={({ item, index }) => <Slide item={item} index={index} />}
+        renderItem={({ item, index }) => <Slide item={item} index={index} styles={styles} accent={ACCENT} accentBg={ACCENT_BG} />}
         getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
         onMomentumScrollEnd={(e) => {
           const index = Math.round(e.nativeEvent.contentOffset.x / width)
@@ -268,90 +366,3 @@ export default function OnboardingScreen() {
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingTop: 8,
-    paddingBottom: 4,
-    minHeight: 44,
-  },
-  skipText: {
-    fontSize: 15,
-    color: colors.textSecondary,
-  },
-  slide: {
-    paddingHorizontal: 32,
-    paddingTop: 16,
-    alignItems: 'center',
-    gap: 20,
-  },
-  illuWrap: {
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  badgeWrap: {
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    borderRadius: 20,
-  },
-  badge: {
-    fontSize: 13,
-    fontWeight: '600',
-    letterSpacing: 0.3,
-  },
-  headline: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: colors.text,
-    textAlign: 'center',
-    lineHeight: 38,
-  },
-  body: {
-    fontSize: 15,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 22,
-  },
-  dots: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 8,
-    paddingVertical: 20,
-  },
-  dot: {
-    height: 8,
-    borderRadius: 4,
-  },
-  dotActive: {
-    width: 24,
-  },
-  dotInactive: {
-    width: 8,
-    backgroundColor: colors.borderLight,
-  },
-  bottomBar: {
-    paddingHorizontal: 24,
-    paddingBottom: 24,
-  },
-  btn: {
-    borderRadius: 14,
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  btnText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.onPrimary,
-    letterSpacing: 0.3,
-  },
-})

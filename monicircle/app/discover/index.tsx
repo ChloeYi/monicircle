@@ -12,7 +12,7 @@ import { Text, TextInput } from '../../components/AppText';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { getPublicGroups, type GroupCategory, type GroupCycle } from '@/firebase/groups';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 
@@ -34,6 +34,69 @@ const CATEGORY_ICON: Record<string, string> = {
 };
 
 export default function DiscoverScreen() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+    header: {
+      flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+      paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+      backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
+    },
+    title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+    searchRow: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+    searchInput: {
+      backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1,
+      borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2,
+      fontSize: fontSize.md, color: colors.text,
+    },
+    chipRow: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
+    chip: {
+      flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.full,
+      paddingHorizontal: spacing.md, paddingVertical: 6,
+      backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
+    },
+    chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    chipText: { fontSize: fontSize.xs, color: colors.textSecondary },
+    chipTextActive: { color: colors.surface, fontWeight: fontWeight.semibold },
+    filterRow: {
+      flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm,
+      paddingHorizontal: spacing.lg, paddingBottom: spacing.sm,
+    },
+    filterTab: {
+      borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 5,
+      backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
+    },
+    filterTabActive: { backgroundColor: colors.primaryLight + '20', borderColor: colors.primaryLight },
+    filterTabText: { fontSize: fontSize.xs, color: colors.textSecondary },
+    filterTabTextActive: { color: colors.primary, fontWeight: fontWeight.semibold },
+    list: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
+    empty: { paddingTop: spacing.xxl * 2, alignItems: 'center', gap: spacing.md },
+    emptyText: { fontSize: fontSize.md, color: colors.textSecondary, textAlign: 'center' },
+    card: {
+      backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.md,
+      gap: spacing.md, shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.06, shadowRadius: 4, elevation: 2,
+    },
+    cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+    cardIconBox: {
+      width: 40, height: 40, borderRadius: 10,
+      backgroundColor: colors.primaryBg, alignItems: 'center', justifyContent: 'center',
+    },
+    cardInfo: { flex: 1 },
+    cardTitle: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
+    cardMeta: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
+    statusDot: { width: 8, height: 8, borderRadius: 4 },
+    cardStats: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.background, borderRadius: radius.md, padding: spacing.md },
+    cardStat: { flex: 1, alignItems: 'center' },
+    cardStatValue: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
+    cardStatLabel: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+    divider: { width: 1, height: 28, backgroundColor: colors.border },
+    joinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    joinStatus: { fontSize: fontSize.xs, color: colors.textSecondary },
+    joinBtn: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
+  });
+
   const router = useRouter();
   const [groups, setGroups] = useState<any[]>([]);
   const [filtered, setFiltered] = useState<any[]>([]);
@@ -211,64 +274,3 @@ export default function DiscoverScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
-  },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
-  searchRow: { paddingHorizontal: spacing.lg, paddingTop: spacing.md },
-  searchInput: {
-    backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1,
-    borderColor: colors.border, paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2,
-    fontSize: fontSize.md, color: colors.text,
-  },
-  chipRow: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.sm },
-  chip: {
-    flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: radius.full,
-    paddingHorizontal: spacing.md, paddingVertical: 6,
-    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
-  },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { fontSize: fontSize.xs, color: colors.textSecondary },
-  chipTextActive: { color: colors.surface, fontWeight: fontWeight.semibold },
-  filterRow: {
-    flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm,
-    paddingHorizontal: spacing.lg, paddingBottom: spacing.sm,
-  },
-  filterTab: {
-    borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 5,
-    backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border,
-  },
-  filterTabActive: { backgroundColor: colors.primaryLight + '20', borderColor: colors.primaryLight },
-  filterTabText: { fontSize: fontSize.xs, color: colors.textSecondary },
-  filterTabTextActive: { color: colors.primary, fontWeight: fontWeight.semibold },
-  list: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  empty: { paddingTop: spacing.xxl * 2, alignItems: 'center', gap: spacing.md },
-  emptyText: { fontSize: fontSize.md, color: colors.textSecondary, textAlign: 'center' },
-  card: {
-    backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.md,
-    gap: spacing.md, shadowColor: '#000', shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06, shadowRadius: 4, elevation: 2,
-  },
-  cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  cardIconBox: {
-    width: 40, height: 40, borderRadius: 10,
-    backgroundColor: colors.primaryBg, alignItems: 'center', justifyContent: 'center',
-  },
-  cardInfo: { flex: 1 },
-  cardTitle: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
-  cardMeta: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
-  statusDot: { width: 8, height: 8, borderRadius: 4 },
-  cardStats: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.background, borderRadius: radius.md, padding: spacing.md },
-  cardStat: { flex: 1, alignItems: 'center' },
-  cardStatValue: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
-  cardStatLabel: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
-  divider: { width: 1, height: 28, backgroundColor: colors.border },
-  joinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  joinStatus: { fontSize: fontSize.xs, color: colors.textSecondary },
-  joinBtn: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
-});

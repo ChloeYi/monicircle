@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../components/AppText';
 import { useRouter } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { isKorean } from '@/i18n';
 
@@ -78,6 +78,39 @@ const FAQ_EN: FAQSection[] = [
 ];
 
 export default function FAQScreen() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    header: {
+      flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+      paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+      backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
+    },
+    title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+    content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
+    section: { gap: spacing.sm },
+    sectionTitle: {
+      fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.primary,
+      textTransform: 'uppercase', letterSpacing: 1, marginBottom: spacing.xs,
+    },
+    item: {
+      backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md,
+      borderWidth: 1, borderColor: colors.border,
+    },
+    itemOpen: { borderColor: colors.primary + '40', backgroundColor: colors.primary + '04' },
+    itemHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+    question: { flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, lineHeight: 20 },
+    chevron: { fontSize: 22, color: colors.textLight, transform: [{ rotate: '0deg' }] },
+    chevronOpen: { color: colors.primary, transform: [{ rotate: '90deg' }] },
+    answer: {
+      fontSize: fontSize.sm, color: colors.textSecondary, lineHeight: 20,
+      marginTop: spacing.sm, paddingTop: spacing.sm,
+      borderTopWidth: 1, borderTopColor: colors.border,
+    },
+    footer: { alignItems: 'center', paddingVertical: spacing.lg },
+    footerText: { fontSize: fontSize.xs, color: colors.textLight, textAlign: 'center' },
+  });
+
   const router = useRouter();
   const faq = isKorean() ? FAQ_KO : FAQ_EN;
   const [openItem, setOpenItem] = useState<string | null>(null);
@@ -134,34 +167,3 @@ export default function FAQScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
-  },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
-  content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
-  section: { gap: spacing.sm },
-  sectionTitle: {
-    fontSize: fontSize.xs, fontWeight: fontWeight.bold, color: colors.primary,
-    textTransform: 'uppercase', letterSpacing: 1, marginBottom: spacing.xs,
-  },
-  item: {
-    backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md,
-    borderWidth: 1, borderColor: colors.border,
-  },
-  itemOpen: { borderColor: colors.primary + '40', backgroundColor: colors.primary + '04' },
-  itemHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
-  question: { flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, lineHeight: 20 },
-  chevron: { fontSize: 22, color: colors.textLight, transform: [{ rotate: '0deg' }] },
-  chevronOpen: { color: colors.primary, transform: [{ rotate: '90deg' }] },
-  answer: {
-    fontSize: fontSize.sm, color: colors.textSecondary, lineHeight: 20,
-    marginTop: spacing.sm, paddingTop: spacing.sm,
-    borderTopWidth: 1, borderTopColor: colors.border,
-  },
-  footer: { alignItems: 'center', paddingVertical: spacing.lg },
-  footerText: { fontSize: fontSize.xs, color: colors.textLight, textAlign: 'center' },
-});

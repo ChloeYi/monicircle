@@ -18,11 +18,12 @@ import Animated, {
 import Svg, { Circle, G } from 'react-native-svg'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useRouter } from 'expo-router'
-import { colors } from '@/constants/colors'
+import { useTheme } from '@/context/theme';
 import { t } from '@/i18n'
 import { ILLUSTRATIONS as MASCOT } from '@/components/EmptyState'
 
 function LogoMark({ size = 72 }: { size?: number }) {
+  const { colors } = useTheme()
   const r = size / 2
   const dotR = size * 0.07
   const ringR = size * 0.32
@@ -44,6 +45,47 @@ function LogoMark({ size = 72 }: { size?: number }) {
 }
 
 export default function IntroScreen() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.primary,
+    },
+    bg: {
+      backgroundColor: colors.primary,
+    },
+    center: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 18,
+    },
+    logoBox: {
+      width: 160,
+      height: 160,
+      borderRadius: 40,
+      backgroundColor: 'rgba(255,255,255,0.18)',
+      alignItems: 'center',
+      justifyContent: 'center',
+      shadowColor: colors.dark,
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.25,
+      shadowRadius: 20,
+      elevation: 12,
+    },
+    title: {
+      fontSize: 34,
+      fontWeight: '700',
+      color: colors.onPrimary,
+      letterSpacing: 0.5,
+    },
+    tagline: {
+      fontSize: 15,
+      color: colors.onPrimary, opacity: 0.75,
+      letterSpacing: 0.3,
+    },
+  })
+
   const router = useRouter()
 
   // Animation values
@@ -138,42 +180,3 @@ export default function IntroScreen() {
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.primary,
-  },
-  bg: {
-    backgroundColor: colors.primary,
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 18,
-  },
-  logoBox: {
-    width: 160,
-    height: 160,
-    borderRadius: 40,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: colors.dark,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
-    shadowRadius: 20,
-    elevation: 12,
-  },
-  title: {
-    fontSize: 34,
-    fontWeight: '700',
-    color: colors.onPrimary,
-    letterSpacing: 0.5,
-  },
-  tagline: {
-    fontSize: 15,
-    color: colors.onPrimary, opacity: 0.75,
-    letterSpacing: 0.3,
-  },
-})

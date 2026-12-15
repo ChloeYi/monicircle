@@ -9,7 +9,7 @@ import {
 import { Text } from './AppText'
 import { t } from '@/i18n'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors } from '../constants/colors'
+import { useTheme } from '../context/theme';
 
 const MONTHS = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -42,6 +42,79 @@ type Props = {
 }
 
 export default function DatePickerField({ value, onChange, placeholder }: Props) {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    trigger: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      backgroundColor: colors.surface,
+      paddingHorizontal: 14,
+      paddingVertical: 13,
+    },
+    triggerText: { fontSize: 15, color: colors.text, fontWeight: '500' },
+    placeholder: { color: colors.textLight, fontWeight: '400' },
+    backdrop: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.35)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
+    },
+    card: {
+      width: '100%',
+      maxWidth: 340,
+      backgroundColor: colors.surface,
+      borderRadius: 20,
+      padding: 18,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.15,
+      shadowRadius: 24,
+      elevation: 8,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 12,
+    },
+    navBtn: { padding: 4, borderRadius: 8 },
+    headerTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+    weekRow: { flexDirection: 'row', marginBottom: 6 },
+    weekday: {
+      flex: 1,
+      textAlign: 'center',
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    grid: { flexDirection: 'row', flexWrap: 'wrap' },
+    cell: {
+      width: `${100 / 7}%`,
+      aspectRatio: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 999,
+    },
+    cellSelected: { backgroundColor: colors.primary },
+    cellToday: { borderWidth: 1.5, borderColor: colors.primaryLight },
+    dayText: { fontSize: 15, color: colors.text },
+    dayTextSelected: { color: colors.onPrimary, fontWeight: '700' },
+    footer: {
+      flexDirection: 'row',
+      justifyContent: 'flex-end',
+      marginTop: 12,
+      gap: 8,
+    },
+    footerBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 10 },
+    clearText: { fontSize: 15, fontWeight: '600', color: colors.textSecondary },
+    closeText: { fontSize: 15, fontWeight: '700', color: colors.primary },
+  })
+
   const [open, setOpen] = useState(false)
   const selected = useMemo(() => parseDate(value), [value])
   const [view, setView] = useState<Date>(() => selected ?? new Date())
@@ -141,74 +214,3 @@ export default function DatePickerField({ value, onChange, placeholder }: Props)
   )
 }
 
-const styles = StyleSheet.create({
-  trigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
-  },
-  triggerText: { fontSize: 15, color: colors.text, fontWeight: '500' },
-  placeholder: { color: colors.textLight, fontWeight: '400' },
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  card: {
-    width: '100%',
-    maxWidth: 340,
-    backgroundColor: colors.surface,
-    borderRadius: 20,
-    padding: 18,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 24,
-    elevation: 8,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  navBtn: { padding: 4, borderRadius: 8 },
-  headerTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
-  weekRow: { flexDirection: 'row', marginBottom: 6 },
-  weekday: {
-    flex: 1,
-    textAlign: 'center',
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textSecondary,
-  },
-  grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: {
-    width: `${100 / 7}%`,
-    aspectRatio: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 999,
-  },
-  cellSelected: { backgroundColor: colors.primary },
-  cellToday: { borderWidth: 1.5, borderColor: colors.primaryLight },
-  dayText: { fontSize: 15, color: colors.text },
-  dayTextSelected: { color: colors.onPrimary, fontWeight: '700' },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    marginTop: 12,
-    gap: 8,
-  },
-  footerBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 10 },
-  clearText: { fontSize: 15, fontWeight: '600', color: colors.textSecondary },
-  closeText: { fontSize: 15, fontWeight: '700', color: colors.primary },
-})

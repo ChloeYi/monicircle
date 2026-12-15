@@ -15,7 +15,7 @@ import { useAuth } from '@/context/auth'
 import { createGroup } from '@/firebase/groups'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import * as Clipboard from 'expo-clipboard'
-import { colors } from '../../constants/colors'
+import { useTheme } from '../../context/theme';
 import DatePickerField from '../../components/DatePickerField'
 import Stepper from '../../components/Stepper'
 import { FEATURES } from '../../constants/features'
@@ -36,6 +36,136 @@ const CATEGORIES = ALL_CATEGORIES.filter((c) => FEATURES.neighborCategory || c.i
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 export default function CreateGroupScreen() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    topbar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderBottomWidth: 0.5,
+      borderBottomColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    topbarCenter: { flex: 1, alignItems: 'center' },
+    topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
+    topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
+    stepBar: {
+      flexDirection: 'row',
+      gap: 6,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 0.5,
+      borderBottomColor: colors.border,
+    },
+    stepDot: { flex: 1, height: 3, backgroundColor: colors.border, borderRadius: 2 },
+    stepDotActive: { backgroundColor: colors.primary },
+    scroll: { padding: 16, gap: 20, paddingBottom: 32 },
+    fieldWrap: { gap: 6 },
+    label: { fontSize: 14, fontWeight: '500', color: colors.text },
+    input: {
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 10,
+      padding: 12,
+      fontSize: 15,
+      color: colors.text,
+    },
+    fieldHint: { fontSize: 12, color: colors.textLight },
+    warningText: { fontSize: 12, color: colors.danger },
+    catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    catPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 20,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    catPillActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
+    catLabel: { fontSize: 13, color: colors.textSecondary },
+    catLabelActive: { color: colors.successText, fontWeight: '500' },
+    optGrid: { flexDirection: 'row', gap: 10 },
+    optCard: {
+      flex: 1,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 12,
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      gap: 4,
+    },
+    optCardActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
+    optIcon: { fontSize: 20 },
+    optTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
+    optTitleActive: { color: colors.successText },
+    optSub: { fontSize: 12, color: colors.textSecondary },
+    optSubActive: { color: colors.primary },
+    daysRow: { flexDirection: 'row', gap: 6 },
+    dayPill: {
+      flex: 1,
+      paddingVertical: 8,
+      borderRadius: 8,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+    },
+    dayPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+    dayText: { fontSize: 12, color: colors.textSecondary },
+    dayTextActive: { color: colors.onPrimary, fontWeight: '500' },
+    twoCol: { flexDirection: 'row', gap: 12 },
+    potBox: {
+      backgroundColor: colors.primaryBg,
+      borderRadius: 10,
+      padding: 14,
+      alignItems: 'center',
+      gap: 4,
+    },
+    potLabel: { fontSize: 12, color: colors.primary },
+    potAmount: { fontSize: 22, fontWeight: '500', color: colors.successText },
+    summaryCard: {
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 16,
+      gap: 12,
+    },
+    summaryTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
+    summaryRow: { flexDirection: 'row', justifyContent: 'space-between' },
+    summaryLabel: { fontSize: 14, color: colors.textSecondary },
+    summaryValue: { fontSize: 14, fontWeight: '500', color: colors.text },
+    inviteBox: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 10,
+      padding: 14,
+    },
+    inviteIcon: { fontSize: 18 },
+    inviteText: { fontSize: 15, color: colors.text },
+    nextBtn: {
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      padding: 15,
+      alignItems: 'center',
+      marginTop: 8,
+    },
+    nextBtnDisabled: { backgroundColor: colors.grayLight },
+    nextBtnText: { fontSize: 15, fontWeight: '500', color: colors.onPrimary },
+  })
+
   const router = useRouter()
   const { state } = useAuth()
   const [step, setStep] = useState(1)
@@ -78,6 +208,11 @@ export default function CreateGroupScreen() {
   const update = (key: string, val: string) => setForm((f) => ({ ...f, [key]: val }))
 
   async function handleCreate() {
+    if (state.status === 'guest') {
+      notify(t('auth.signInRequiredTitle'), t('auth.signInRequiredBody'))
+      router.push('/(auth)/login')
+      return
+    }
     const user = state.status === 'authenticated' ? state.user : null
     if (!user) return
     setLoading(true)
@@ -374,131 +509,3 @@ export default function CreateGroupScreen() {
   )
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  topbar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  topbarCenter: { flex: 1, alignItems: 'center' },
-  topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-  topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
-  stepBar: {
-    flexDirection: 'row',
-    gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 0.5,
-    borderBottomColor: colors.border,
-  },
-  stepDot: { flex: 1, height: 3, backgroundColor: colors.border, borderRadius: 2 },
-  stepDotActive: { backgroundColor: colors.primary },
-  scroll: { padding: 16, gap: 20, paddingBottom: 32 },
-  fieldWrap: { gap: 6 },
-  label: { fontSize: 14, fontWeight: '500', color: colors.text },
-  input: {
-    backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 15,
-    color: colors.text,
-  },
-  fieldHint: { fontSize: 12, color: colors.textLight },
-  warningText: { fontSize: 12, color: colors.danger },
-  catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  catPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  catPillActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
-  catLabel: { fontSize: 13, color: colors.textSecondary },
-  catLabelActive: { color: colors.successText, fontWeight: '500' },
-  optGrid: { flexDirection: 'row', gap: 10 },
-  optCard: {
-    flex: 1,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 12,
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    gap: 4,
-  },
-  optCardActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
-  optIcon: { fontSize: 20 },
-  optTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
-  optTitleActive: { color: colors.successText },
-  optSub: { fontSize: 12, color: colors.textSecondary },
-  optSubActive: { color: colors.primary },
-  daysRow: { flexDirection: 'row', gap: 6 },
-  dayPill: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-  },
-  dayPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  dayText: { fontSize: 12, color: colors.textSecondary },
-  dayTextActive: { color: colors.onPrimary, fontWeight: '500' },
-  twoCol: { flexDirection: 'row', gap: 12 },
-  potBox: {
-    backgroundColor: colors.primaryBg,
-    borderRadius: 10,
-    padding: 14,
-    alignItems: 'center',
-    gap: 4,
-  },
-  potLabel: { fontSize: 12, color: colors.primary },
-  potAmount: { fontSize: 22, fontWeight: '500', color: colors.successText },
-  summaryCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 16,
-    gap: 12,
-  },
-  summaryTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
-  summaryRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  summaryLabel: { fontSize: 14, color: colors.textSecondary },
-  summaryValue: { fontSize: 14, fontWeight: '500', color: colors.text },
-  inviteBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 10,
-    padding: 14,
-  },
-  inviteIcon: { fontSize: 18 },
-  inviteText: { fontSize: 15, color: colors.text },
-  nextBtn: {
-    backgroundColor: colors.primary,
-    borderRadius: 12,
-    padding: 15,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  nextBtnDisabled: { backgroundColor: colors.grayLight },
-  nextBtnText: { fontSize: 15, fontWeight: '500', color: colors.onPrimary },
-})

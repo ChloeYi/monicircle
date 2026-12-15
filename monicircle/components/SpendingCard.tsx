@@ -5,7 +5,7 @@ import {
   Image,
 } from 'react-native'
 import { Text } from './AppText';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 
@@ -26,12 +26,6 @@ type SpendingCardProps = {
   onViewReceipt?: () => void;
 };
 
-const STATUS_CONFIG = {
-  voting:   { label: 'spending.voting',   color: colors.warning, bg: colors.warning + '20' },
-  approved: { label: 'spending.approved', color: colors.success, bg: colors.success + '20' },
-  rejected: { label: 'spending.rejected', color: colors.danger,  bg: colors.danger  + '20' },
-};
-
 export default function SpendingCard({
   item,
   totalMembers,
@@ -40,6 +34,64 @@ export default function SpendingCard({
   onReject,
   onViewReceipt,
 }: SpendingCardProps) {
+  const { colors } = useTheme();
+    const STATUS_CONFIG = {
+    voting:   { label: 'spending.voting',   color: colors.warning, bg: colors.warning + '20' },
+    approved: { label: 'spending.approved', color: colors.success, bg: colors.success + '20' },
+    rejected: { label: 'spending.rejected', color: colors.danger,  bg: colors.danger  + '20' },
+  };
+  const styles = StyleSheet.create({
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: radius.lg,
+      padding: spacing.md,
+      gap: spacing.sm,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 1 },
+      shadowOpacity: 0.05,
+      shadowRadius: 3,
+      elevation: 1,
+    },
+    header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+    headerLeft: { gap: 2 },
+    amount: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
+    proposedBy: { fontSize: fontSize.xs, color: colors.textSecondary },
+    statusBadge: { borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 3 },
+    statusText: { fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
+    description: { fontSize: fontSize.sm, color: colors.text },
+    receipt: {
+      width: '100%',
+      height: 160,
+      borderRadius: radius.md,
+      resizeMode: 'cover',
+      backgroundColor: colors.border,
+    },
+    voteRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+    voteCount: { fontSize: fontSize.xs, color: colors.textSecondary },
+    myVote: { fontSize: fontSize.xs, color: colors.primary, fontWeight: fontWeight.semibold },
+    actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
+    approveBtn: {
+      flex: 1,
+      backgroundColor: colors.success + '15',
+      borderRadius: radius.md,
+      paddingVertical: spacing.sm,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.success + '40',
+    },
+    approveBtnText: { fontSize: fontSize.sm, color: colors.success, fontWeight: fontWeight.semibold },
+    rejectBtn: {
+      flex: 1,
+      backgroundColor: colors.danger + '10',
+      borderRadius: radius.md,
+      paddingVertical: spacing.sm,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.danger + '30',
+    },
+    rejectBtnText: { fontSize: fontSize.sm, color: colors.danger, fontWeight: fontWeight.semibold },
+  });
+
   const cfg = STATUS_CONFIG[item.status];
   const approveCount = Object.values(item.votes).filter((v) => v === 'approve').length;
   const rejectCount  = Object.values(item.votes).filter((v) => v === 'reject').length;
@@ -91,54 +143,3 @@ export default function SpendingCard({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.md,
-    gap: spacing.sm,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 3,
-    elevation: 1,
-  },
-  header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  headerLeft: { gap: 2 },
-  amount: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
-  proposedBy: { fontSize: fontSize.xs, color: colors.textSecondary },
-  statusBadge: { borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 3 },
-  statusText: { fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
-  description: { fontSize: fontSize.sm, color: colors.text },
-  receipt: {
-    width: '100%',
-    height: 160,
-    borderRadius: radius.md,
-    resizeMode: 'cover',
-    backgroundColor: colors.border,
-  },
-  voteRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  voteCount: { fontSize: fontSize.xs, color: colors.textSecondary },
-  myVote: { fontSize: fontSize.xs, color: colors.primary, fontWeight: fontWeight.semibold },
-  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
-  approveBtn: {
-    flex: 1,
-    backgroundColor: colors.success + '15',
-    borderRadius: radius.md,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.success + '40',
-  },
-  approveBtnText: { fontSize: fontSize.sm, color: colors.success, fontWeight: fontWeight.semibold },
-  rejectBtn: {
-    flex: 1,
-    backgroundColor: colors.danger + '10',
-    borderRadius: radius.md,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: colors.danger + '30',
-  },
-  rejectBtnText: { fontSize: fontSize.sm, color: colors.danger, fontWeight: fontWeight.semibold },
-});

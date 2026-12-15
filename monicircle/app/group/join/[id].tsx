@@ -13,7 +13,7 @@ import { Text } from '../../../components/AppText';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/context/auth';
 import { getGroup, getMemberRecord, requestJoinGroup } from '@/firebase/groups';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 import { isKorean } from '@/i18n';
@@ -28,6 +28,63 @@ const PAYMENT_METHODS: { id: PaymentMethod; label: string; koreanOnly: boolean }
 ];
 
 export default function JoinGroupScreen() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    center: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+    errorText: { fontSize: fontSize.md, color: colors.textSecondary },
+    backLink: { fontSize: fontSize.sm, color: colors.primary },
+    header: {
+      flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+      paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+      backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
+    },
+    back: { fontSize: 28, color: colors.primary, lineHeight: 30 },
+    headerTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+    content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
+    groupCard: {
+      backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg,
+      alignItems: 'center', gap: spacing.sm,
+    },
+    groupEmoji: { fontSize: 48 },
+    groupTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text, textAlign: 'center' },
+    groupSub: { fontSize: fontSize.sm, color: colors.textSecondary },
+    stats: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm, width: '100%' },
+    stat: { flex: 1, alignItems: 'center' },
+    statValue: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
+    statLabel: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
+    divider: { width: 1, height: 32, backgroundColor: colors.border },
+    alreadyCard: {
+      backgroundColor: colors.success + '15', borderRadius: radius.xl, padding: spacing.lg,
+      alignItems: 'center', gap: spacing.md, borderWidth: 1, borderColor: colors.success + '40',
+    },
+    alreadyText: { fontSize: fontSize.md, color: colors.success, fontWeight: fontWeight.semibold },
+    alreadySub: { marginTop: 6, fontSize: 13, color: colors.textSecondary, textAlign: 'center' },
+    goBtn: { backgroundColor: colors.primary, borderRadius: radius.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
+    goBtnText: { fontSize: fontSize.md, color: colors.surface, fontWeight: fontWeight.semibold },
+    sectionTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
+    methodList: { gap: spacing.sm },
+    methodRow: {
+      flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+      backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md,
+      borderWidth: 1, borderColor: colors.border,
+    },
+    methodRowActive: { borderColor: colors.primary, backgroundColor: colors.primary + '08' },
+    radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+    radioActive: { borderColor: colors.primary },
+    radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
+    methodLabel: { fontSize: fontSize.md, color: colors.text },
+    methodLabelActive: { color: colors.primary, fontWeight: fontWeight.semibold },
+    notice: { backgroundColor: colors.warning + '15', borderRadius: radius.md, padding: spacing.md },
+    noticeText: { fontSize: fontSize.xs, color: colors.text, lineHeight: 18 },
+    joinBtn: {
+      backgroundColor: colors.primary, borderRadius: radius.lg,
+      paddingVertical: spacing.md + 2, alignItems: 'center',
+    },
+    joinBtnText: { fontSize: fontSize.md, color: colors.surface, fontWeight: fontWeight.semibold },
+    disabled: { opacity: 0.6 },
+  });
+
   const { id: groupId } = useLocalSearchParams<{ id: string }>();
   const { state } = useAuth();
   const router = useRouter();
@@ -37,7 +94,7 @@ export default function JoinGroupScreen() {
   const [memberStatus, setMemberStatus] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank');
 
-  const currentUser = state.status === 'authenticated' ? state.user : null;
+  const currentUser = state.status === 'authenticated' || state.status === 'guest' ? state.user : null;
   const showKorean = isKorean() || Platform.OS !== 'web';
   const availableMethods = PAYMENT_METHODS.filter((m) => showKorean || !m.koreanOnly);
 
@@ -56,6 +113,11 @@ export default function JoinGroupScreen() {
   }, [groupId, currentUser?.uid]);
 
   async function handleJoin() {
+    if (state.status === 'guest') {
+      notify(t('auth.signInRequiredTitle'), t('auth.signInRequiredBody'))
+      router.push('/(auth)/login')
+      return
+    }
     if (!currentUser || !groupId) return;
     setJoining(true);
     try {
@@ -183,58 +245,3 @@ export default function JoinGroupScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  errorText: { fontSize: fontSize.md, color: colors.textSecondary },
-  backLink: { fontSize: fontSize.sm, color: colors.primary },
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
-  },
-  back: { fontSize: 28, color: colors.primary, lineHeight: 30 },
-  headerTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
-  content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
-  groupCard: {
-    backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg,
-    alignItems: 'center', gap: spacing.sm,
-  },
-  groupEmoji: { fontSize: 48 },
-  groupTitle: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text, textAlign: 'center' },
-  groupSub: { fontSize: fontSize.sm, color: colors.textSecondary },
-  stats: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm, width: '100%' },
-  stat: { flex: 1, alignItems: 'center' },
-  statValue: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
-  statLabel: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
-  divider: { width: 1, height: 32, backgroundColor: colors.border },
-  alreadyCard: {
-    backgroundColor: colors.success + '15', borderRadius: radius.xl, padding: spacing.lg,
-    alignItems: 'center', gap: spacing.md, borderWidth: 1, borderColor: colors.success + '40',
-  },
-  alreadyText: { fontSize: fontSize.md, color: colors.success, fontWeight: fontWeight.semibold },
-  alreadySub: { marginTop: 6, fontSize: 13, color: colors.textSecondary, textAlign: 'center' },
-  goBtn: { backgroundColor: colors.primary, borderRadius: radius.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
-  goBtnText: { fontSize: fontSize.md, color: colors.surface, fontWeight: fontWeight.semibold },
-  sectionTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
-  methodList: { gap: spacing.sm },
-  methodRow: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md,
-    borderWidth: 1, borderColor: colors.border,
-  },
-  methodRowActive: { borderColor: colors.primary, backgroundColor: colors.primary + '08' },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  radioActive: { borderColor: colors.primary },
-  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  methodLabel: { fontSize: fontSize.md, color: colors.text },
-  methodLabelActive: { color: colors.primary, fontWeight: fontWeight.semibold },
-  notice: { backgroundColor: colors.warning + '15', borderRadius: radius.md, padding: spacing.md },
-  noticeText: { fontSize: fontSize.xs, color: colors.text, lineHeight: 18 },
-  joinBtn: {
-    backgroundColor: colors.primary, borderRadius: radius.lg,
-    paddingVertical: spacing.md + 2, alignItems: 'center',
-  },
-  joinBtnText: { fontSize: fontSize.md, color: colors.surface, fontWeight: fontWeight.semibold },
-  disabled: { opacity: 0.6 },
-});

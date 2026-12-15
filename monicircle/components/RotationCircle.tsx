@@ -1,5 +1,5 @@
 import Svg, { Circle, Line, Text as SvgText, G } from 'react-native-svg';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 
 type Member = {
   id: string;
@@ -15,6 +15,7 @@ type Props = {
 };
 
 export default function RotationCircle({ members, currentRound, size = 280 }: Props) {
+  const { colors } = useTheme();
   const cx = size / 2;
   const cy = size / 2;
   const r = size * 0.36;

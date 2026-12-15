@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../components/AppText'
 import { useRouter } from 'expo-router'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors, tones } from '../../constants/colors'
+import { useTheme } from '../../context/theme';
 import { FEATURES } from '../../constants/features'
 import { useTour } from '@/context/tour'
 import BrandHeader from '@/components/BrandHeader'
@@ -86,7 +86,7 @@ type Dashboard = {
   nextDue: { diff: number; date: Date; amount: number } | null
 }
 
-function GroupCard({ group, onPress }: { group: any; onPress: () => void }) {
+function GroupCard({ group, onPress, styles, colors }: { group: any; onPress: () => void; styles: any; colors: any }) {
   const isForming = group.status === 'forming'
   const isComplete = group.status === 'complete'
 
@@ -185,10 +185,237 @@ async function buildDashboard(rawMine: any[], uid: string): Promise<Dashboard | 
 }
 
 export default function HomeScreen() {
+  const { colors, tones } = useTheme();
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    bellBtn: {
+      position: 'relative',
+      padding: 4,
+    },
+    bellIcon: {
+      fontSize: 20,
+    },
+    bellDot: {
+      position: 'absolute',
+      top: 4,
+      right: 4,
+      width: 8,
+      height: 8,
+      borderRadius: 4,
+      backgroundColor: colors.primary,
+      borderWidth: 1.5,
+      borderColor: colors.background,
+    },
+    scroll: {
+      padding: 16,
+      gap: 20,
+      paddingBottom: 32,
+    },
+    section: {
+      gap: 10,
+    },
+    sectionTitle: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: colors.text,
+      letterSpacing: -0.3,
+      marginTop: 4,
+    },
+    recvBar: {
+      backgroundColor: colors.primary,
+      borderRadius: 14,
+      paddingHorizontal: 18,
+      paddingVertical: 14,
+    },
+    recvLabel: { fontSize: 15, fontWeight: '500', color: colors.onPrimary, opacity: 0.85 },
+    recvTitle: { marginTop: 2, fontSize: 17, fontWeight: '600', color: colors.onPrimary },
+    recvAmount: { marginTop: 4, fontSize: 36, fontWeight: '700', color: colors.onPrimary, letterSpacing: -0.5 },
+    orbitCard: {
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      paddingTop: 12,
+      overflow: 'hidden',
+    },
+    orbitLabel: { position: 'absolute', left: 16, top: 14, zIndex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
+    legendRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
+    legendItem: {
+      borderRadius: 999,
+      paddingHorizontal: 11,
+      paddingVertical: 5,
+    },
+    legendText: { fontSize: 12, fontWeight: '500' },
+    tileRow: { flexDirection: 'row', gap: 12 },
+    tile: { flex: 1, borderRadius: 14, padding: 16, minHeight: 118 },
+    tilePrimary: { backgroundColor: colors.primary },
+    tileLabel: { fontSize: 15, fontWeight: '500', color: colors.textSecondary },
+    tileBig: { marginTop: 4, fontSize: 40, fontWeight: '600', color: colors.text, letterSpacing: -1 },
+    tileSub: { marginTop: 6, fontSize: 15, fontWeight: '600', color: colors.textSecondary },
+    sectionLabel: {
+      fontSize: 12,
+      fontWeight: '500',
+      color: colors.textSecondary,
+      letterSpacing: 0.5,
+      marginBottom: 4,
+    },
+    groupCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderRadius: 14,
+      padding: 14,
+      gap: 12,
+    },
+    groupIcon: {
+      width: 44,
+      height: 44,
+      borderRadius: 12,
+      backgroundColor: colors.grayBg,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexShrink: 0,
+    },
+    groupIconText: {
+      fontSize: 20,
+    },
+    groupInfo: {
+      flex: 1,
+      gap: 3,
+    },
+    groupTitle: {
+      fontSize: 17,
+      fontWeight: '600',
+      color: colors.text,
+    },
+    groupMeta: {
+      fontSize: 15,
+      color: colors.textSecondary,
+    },
+    progressWrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      marginTop: 4,
+    },
+    progressBar: {
+      flex: 1,
+      height: 3,
+      backgroundColor: colors.borderLight,
+      borderRadius: 2,
+      overflow: 'hidden',
+    },
+    progressFill: {
+      height: '100%',
+      backgroundColor: colors.primary,
+      borderRadius: 2,
+    },
+    progressText: {
+      fontSize: 12,
+      color: colors.textSecondary,
+    },
+    badge: {
+      paddingHorizontal: 11,
+      paddingVertical: 5,
+      borderRadius: 20,
+      flexShrink: 0,
+    },
+    badgeSuccess: {
+      backgroundColor: colors.successBg,
+    },
+    badgeWarn: {
+      backgroundColor: colors.warningBg,
+    },
+    badgeInfo: {
+      backgroundColor: colors.infoBg,
+    },
+    badgeDanger: {
+      backgroundColor: colors.dangerBg,
+    },
+    badgeText: {
+      fontSize: 14,
+      fontWeight: '600',
+    },
+    badgeNeutral: {
+      backgroundColor: colors.grayBg,
+    },
+    badgeActive: {
+      backgroundColor: colors.primaryLighter,
+    },
+    publicCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 12,
+      gap: 10,
+    },
+    joinBtn: {
+      backgroundColor: colors.infoBg,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 8,
+    },
+    joinBtnText: {
+      fontSize: 13,
+      fontWeight: '500',
+      color: colors.infoText,
+    },
+    createBtn: {
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      padding: 16,
+      alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'center',
+      gap: 6,
+    },
+    createBtnText: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: colors.onPrimary,
+    },
+    emptyCard: {
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 16,
+      alignItems: 'center',
+    },
+    emptyText: {
+      fontSize: 15,
+      color: colors.textSecondary,
+    },
+    neighborEmpty: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 14,
+    },
+    neighborEmptyTitle: {
+      fontSize: 15,
+      fontWeight: '500',
+      color: colors.text,
+    },
+    neighborEmptyBody: {
+      fontSize: 13,
+      color: colors.textSecondary,
+      marginTop: 2,
+    },
+  })
+
   const router = useRouter()
   const { startTour } = useTour()
   const { state } = useAuth()
-  const user = state.status === 'authenticated' ? state.user : null
+  const user = (state.status === 'authenticated' || state.status === 'guest') ? state.user : null
 
   const [myGroups, setMyGroups] = useState<any[]>([])
   const [publicGroups, setPublicGroups] = useState<any[]>([])
@@ -341,7 +568,7 @@ export default function HomeScreen() {
                 </View>
               ) : visibleGroups.map((g, i) => (
                 <View key={g.id} ref={i === 0 ? refFirstCard : undefined}>
-                  <GroupCard group={g} onPress={() => router.push(`/group/${g.id}`)} />
+                  <GroupCard group={g} onPress={() => router.push(`/group/${g.id}`)} styles={styles} colors={colors} />
                 </View>
               ))}
             </View>
@@ -363,7 +590,7 @@ export default function HomeScreen() {
                   <MaterialCommunityIcons name="chevron-right" size={18} color={colors.textSecondary} />
                 </TouchableOpacity>
               ) : myGroups.filter(g => g.category === 'neighbor').map((g) => (
-                <GroupCard key={g.id} group={g} onPress={() => router.push(`/group/${g.id}`)} />
+                <GroupCard key={g.id} group={g} onPress={() => router.push(`/group/${g.id}`)} styles={styles} colors={colors} />
               ))}
             </View>
             )}
@@ -410,228 +637,3 @@ export default function HomeScreen() {
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  bellBtn: {
-    position: 'relative',
-    padding: 4,
-  },
-  bellIcon: {
-    fontSize: 20,
-  },
-  bellDot: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.primary,
-    borderWidth: 1.5,
-    borderColor: colors.background,
-  },
-  scroll: {
-    padding: 16,
-    gap: 20,
-    paddingBottom: 32,
-  },
-  section: {
-    gap: 10,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: colors.text,
-    letterSpacing: -0.3,
-    marginTop: 4,
-  },
-  recvBar: {
-    backgroundColor: colors.primary,
-    borderRadius: 14,
-    paddingHorizontal: 18,
-    paddingVertical: 14,
-  },
-  recvLabel: { fontSize: 15, fontWeight: '500', color: colors.onPrimary, opacity: 0.85 },
-  recvTitle: { marginTop: 2, fontSize: 17, fontWeight: '600', color: colors.onPrimary },
-  recvAmount: { marginTop: 4, fontSize: 36, fontWeight: '700', color: colors.onPrimary, letterSpacing: -0.5 },
-  orbitCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    paddingTop: 12,
-    overflow: 'hidden',
-  },
-  orbitLabel: { position: 'absolute', left: 16, top: 14, zIndex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
-  legendRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  legendItem: {
-    borderRadius: 999,
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-  },
-  legendText: { fontSize: 12, fontWeight: '500' },
-  tileRow: { flexDirection: 'row', gap: 12 },
-  tile: { flex: 1, borderRadius: 14, padding: 16, minHeight: 118 },
-  tilePrimary: { backgroundColor: colors.primary },
-  tileLabel: { fontSize: 15, fontWeight: '500', color: colors.textSecondary },
-  tileBig: { marginTop: 4, fontSize: 40, fontWeight: '600', color: colors.text, letterSpacing: -1 },
-  tileSub: { marginTop: 6, fontSize: 15, fontWeight: '600', color: colors.textSecondary },
-  sectionLabel: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: colors.textSecondary,
-    letterSpacing: 0.5,
-    marginBottom: 4,
-  },
-  groupCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: 14,
-    gap: 12,
-  },
-  groupIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: colors.grayBg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  groupIconText: {
-    fontSize: 20,
-  },
-  groupInfo: {
-    flex: 1,
-    gap: 3,
-  },
-  groupTitle: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  groupMeta: {
-    fontSize: 15,
-    color: colors.textSecondary,
-  },
-  progressWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginTop: 4,
-  },
-  progressBar: {
-    flex: 1,
-    height: 3,
-    backgroundColor: colors.borderLight,
-    borderRadius: 2,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    height: '100%',
-    backgroundColor: colors.primary,
-    borderRadius: 2,
-  },
-  progressText: {
-    fontSize: 12,
-    color: colors.textSecondary,
-  },
-  badge: {
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: 20,
-    flexShrink: 0,
-  },
-  badgeSuccess: {
-    backgroundColor: colors.successBg,
-  },
-  badgeWarn: {
-    backgroundColor: colors.warningBg,
-  },
-  badgeInfo: {
-    backgroundColor: colors.infoBg,
-  },
-  badgeDanger: {
-    backgroundColor: colors.dangerBg,
-  },
-  badgeText: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  badgeNeutral: {
-    backgroundColor: colors.grayBg,
-  },
-  badgeActive: {
-    backgroundColor: colors.primaryLighter,
-  },
-  publicCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 12,
-    gap: 10,
-  },
-  joinBtn: {
-    backgroundColor: colors.infoBg,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  joinBtnText: {
-    fontSize: 13,
-    fontWeight: '500',
-    color: colors.infoText,
-  },
-  createBtn: {
-    backgroundColor: colors.primary,
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-    flexDirection: 'row',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  createBtnText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.onPrimary,
-  },
-  emptyCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 16,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 15,
-    color: colors.textSecondary,
-  },
-  neighborEmpty: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: colors.surface,
-    borderWidth: 0.5,
-    borderColor: colors.border,
-    borderRadius: 12,
-    padding: 14,
-  },
-  neighborEmptyTitle: {
-    fontSize: 15,
-    fontWeight: '500',
-    color: colors.text,
-  },
-  neighborEmptyBody: {
-    fontSize: 13,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-})

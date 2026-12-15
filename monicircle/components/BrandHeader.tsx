@@ -7,7 +7,7 @@ import {
 import { Text } from './AppText'
 import { t } from '@/i18n'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors } from '@/constants/colors'
+import { useTheme } from '@/context/theme';
 import BrandMark from './BrandMark'
 
 // On web the app is served under /app while the marketing landing page lives at
@@ -20,6 +20,73 @@ function exitToLanding() {
 }
 
 export default function BrandHeader({ right }: { right?: React.ReactNode }) {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    topbar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+      borderBottomWidth: 0.5,
+      borderBottomColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    brand: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    right: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    exitBtn: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    logoBox: {
+      width: 28,
+      height: 28,
+      backgroundColor: colors.primary,
+      borderRadius: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    logoCircleOuter: {
+      width: 16,
+      height: 16,
+      borderRadius: 8,
+      borderWidth: 2,
+      borderColor: colors.onPrimary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    logoCircleInner: {
+      width: 5,
+      height: 5,
+      borderRadius: 3,
+      backgroundColor: colors.onPrimary,
+    },
+    logoDot: {
+      position: 'absolute',
+      width: 3,
+      height: 3,
+      borderRadius: 2,
+      backgroundColor: colors.onPrimary,
+    },
+    title: {
+      fontSize: 17,
+      fontWeight: '600',
+      color: colors.primary,
+      letterSpacing: -0.3,
+    },
+  })
+
   return (
     <View style={styles.topbar}>
       <View style={styles.brand}>
@@ -45,68 +112,3 @@ export default function BrandHeader({ right }: { right?: React.ReactNode }) {
   )
 }
 
-const styles = StyleSheet.create({
-  topbar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 0.5,
-    borderBottomColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  brand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  right: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  exitBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoBox: {
-    width: 28,
-    height: 28,
-    backgroundColor: colors.primary,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoCircleOuter: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    borderWidth: 2,
-    borderColor: colors.onPrimary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logoCircleInner: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: colors.onPrimary,
-  },
-  logoDot: {
-    position: 'absolute',
-    width: 3,
-    height: 3,
-    borderRadius: 2,
-    backgroundColor: colors.onPrimary,
-  },
-  title: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: colors.primary,
-    letterSpacing: -0.3,
-  },
-})

@@ -9,7 +9,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text, TextInput } from './AppText'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
-import { colors } from '@/constants/colors'
+import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme'
 import { t } from '@/i18n'
 import { notify } from '@/lib/confirm'
@@ -39,6 +39,54 @@ type Mode = 'number' | 'reorder'
  * Both edit the same order and switching tabs keeps it in sync.
  */
 export default function OrderEditor({ visible, members, saving, onClose, onSave }: Props) {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    header: {
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+      paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+      backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
+    },
+    title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+    tabs: {
+      flexDirection: 'row', margin: spacing.lg, marginBottom: spacing.sm,
+      backgroundColor: colors.grayBg, borderRadius: radius.md, padding: 3,
+    },
+    tab: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radius.sm },
+    tabActive: { backgroundColor: colors.surface },
+    tabText: { fontSize: fontSize.md, color: colors.textSecondary, fontWeight: fontWeight.semibold },
+    tabTextActive: { color: colors.primary },
+    hint: { fontSize: fontSize.sm, color: colors.textSecondary, marginHorizontal: spacing.lg, marginBottom: spacing.sm },
+    list: { padding: spacing.lg, paddingTop: spacing.xs, gap: spacing.sm },
+    row: {
+      flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+      backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md,
+      borderWidth: 1, borderColor: colors.borderLight,
+    },
+    numInput: {
+      width: 48, height: 40, textAlign: 'center', fontSize: fontSize.lg, fontWeight: fontWeight.bold,
+      color: colors.primary, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm,
+      backgroundColor: colors.background,
+    },
+    numInputBad: { borderColor: colors.danger, color: colors.danger },
+    rank: {
+      width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primaryBg,
+      alignItems: 'center', justifyContent: 'center',
+    },
+    rankText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primary },
+    name: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
+    meta: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
+    arrows: { flexDirection: 'row', gap: spacing.xs },
+    arrowBtn: {
+      width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.primaryBg,
+      alignItems: 'center', justifyContent: 'center',
+    },
+    arrowOff: { opacity: 0.3 },
+    footer: { padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
+    saveBtn: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center' },
+    saveBtnText: { fontSize: fontSize.md, color: colors.onPrimary, fontWeight: fontWeight.semibold },
+  })
+
   const [mode, setMode] = useState<Mode>('number')
   const [order, setOrder] = useState<string[]>([])
   const [nums, setNums] = useState<Record<string, string>>({})
@@ -192,49 +240,3 @@ export default function OrderEditor({ visible, members, saving, onClose, onSave 
   )
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
-  },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
-  tabs: {
-    flexDirection: 'row', margin: spacing.lg, marginBottom: spacing.sm,
-    backgroundColor: colors.grayBg, borderRadius: radius.md, padding: 3,
-  },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: spacing.sm, borderRadius: radius.sm },
-  tabActive: { backgroundColor: colors.surface },
-  tabText: { fontSize: fontSize.md, color: colors.textSecondary, fontWeight: fontWeight.semibold },
-  tabTextActive: { color: colors.primary },
-  hint: { fontSize: fontSize.sm, color: colors.textSecondary, marginHorizontal: spacing.lg, marginBottom: spacing.sm },
-  list: { padding: spacing.lg, paddingTop: spacing.xs, gap: spacing.sm },
-  row: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md,
-    borderWidth: 1, borderColor: colors.borderLight,
-  },
-  numInput: {
-    width: 48, height: 40, textAlign: 'center', fontSize: fontSize.lg, fontWeight: fontWeight.bold,
-    color: colors.primary, borderWidth: 1, borderColor: colors.border, borderRadius: radius.sm,
-    backgroundColor: colors.background,
-  },
-  numInputBad: { borderColor: colors.danger, color: colors.danger },
-  rank: {
-    width: 36, height: 36, borderRadius: 18, backgroundColor: colors.primaryBg,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  rankText: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.primary },
-  name: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
-  meta: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
-  arrows: { flexDirection: 'row', gap: spacing.xs },
-  arrowBtn: {
-    width: 36, height: 36, borderRadius: radius.sm, backgroundColor: colors.primaryBg,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  arrowOff: { opacity: 0.3 },
-  footer: { padding: spacing.lg, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
-  saveBtn: { backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md, alignItems: 'center' },
-  saveBtnText: { fontSize: fontSize.md, color: colors.onPrimary, fontWeight: fontWeight.semibold },
-})

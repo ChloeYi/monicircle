@@ -17,7 +17,7 @@ import {
   getGroupMembers, getUserProfile, subscribeGroup,
   approveMemberJoin, rejectMemberJoin, assignTurnNumbers, startGroup,
 } from '@/firebase/groups';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 import OrderEditor from '@/components/OrderEditor';
 import TurnDrawModal from '@/components/TurnDrawModal';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
@@ -25,6 +25,60 @@ import { t, isKorean } from '@/i18n'
 import { confirmAction, notify } from '@/lib/confirm';
 
 export default function MembersScreen() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    center: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
+    header: {
+      flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+      paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
+      backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
+    },
+    headerInfo: { flex: 1 },
+    title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+    subtitle: { fontSize: fontSize.xs, color: colors.warning },
+    list: { padding: spacing.lg, gap: spacing.sm, paddingBottom: spacing.xxl },
+    row: {
+      flexDirection: 'row', alignItems: 'center',
+      backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, gap: spacing.md,
+    },
+    avatar: {
+      width: 44, height: 44, borderRadius: 22,
+      backgroundColor: colors.primary + '20', alignItems: 'center', justifyContent: 'center',
+    },
+    avatarText: { fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.primary },
+    info: { flex: 1 },
+    name: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
+    meta: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
+    right: { alignItems: 'flex-end', gap: spacing.xs },
+    badge: { borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 3 },
+    badgeText: { fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
+    actions: { flexDirection: 'row', gap: spacing.xs },
+    approveBtn: { backgroundColor: colors.primary, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 4 },
+    approveBtnText: { fontSize: 12, color: colors.surface, fontWeight: fontWeight.semibold },
+    rejectBtn: { backgroundColor: colors.danger + '15', borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 4, borderWidth: 1, borderColor: colors.danger + '40' },
+    rejectBtnText: { fontSize: 12, color: colors.danger, fontWeight: fontWeight.semibold },
+    footer: { gap: spacing.sm, marginTop: spacing.lg },
+    shuffleBtn: {
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
+      backgroundColor: colors.primaryBg, borderRadius: radius.md,
+      paddingVertical: spacing.md, borderWidth: 1, borderColor: colors.primaryLighter,
+    },
+    shuffleBtnText: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
+    startBtn: {
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
+      backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md,
+    },
+    startBtnText: { fontSize: fontSize.sm, color: colors.onPrimary, fontWeight: fontWeight.semibold },
+    inviteBtn: {
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
+      backgroundColor: colors.primaryBg, borderRadius: radius.md,
+      paddingVertical: spacing.md, borderWidth: 1, borderColor: colors.primaryLighter,
+      marginBottom: spacing.sm,
+    },
+    inviteBtnText: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
+  });
+
   const { id: groupId } = useLocalSearchParams<{ id: string }>();
   const { state } = useAuth();
   const router = useRouter();
@@ -278,55 +332,3 @@ export default function MembersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
-  header: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
-    paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
-    backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
-  },
-  headerInfo: { flex: 1 },
-  title: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
-  subtitle: { fontSize: fontSize.xs, color: colors.warning },
-  list: { padding: spacing.lg, gap: spacing.sm, paddingBottom: spacing.xxl },
-  row: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, gap: spacing.md,
-  },
-  avatar: {
-    width: 44, height: 44, borderRadius: 22,
-    backgroundColor: colors.primary + '20', alignItems: 'center', justifyContent: 'center',
-  },
-  avatarText: { fontSize: fontSize.lg, fontWeight: fontWeight.semibold, color: colors.primary },
-  info: { flex: 1 },
-  name: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
-  meta: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
-  right: { alignItems: 'flex-end', gap: spacing.xs },
-  badge: { borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 3 },
-  badgeText: { fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
-  actions: { flexDirection: 'row', gap: spacing.xs },
-  approveBtn: { backgroundColor: colors.primary, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 4 },
-  approveBtnText: { fontSize: 12, color: colors.surface, fontWeight: fontWeight.semibold },
-  rejectBtn: { backgroundColor: colors.danger + '15', borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 4, borderWidth: 1, borderColor: colors.danger + '40' },
-  rejectBtnText: { fontSize: 12, color: colors.danger, fontWeight: fontWeight.semibold },
-  footer: { gap: spacing.sm, marginTop: spacing.lg },
-  shuffleBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
-    backgroundColor: colors.primaryBg, borderRadius: radius.md,
-    paddingVertical: spacing.md, borderWidth: 1, borderColor: colors.primaryLighter,
-  },
-  shuffleBtnText: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
-  startBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
-    backgroundColor: colors.primary, borderRadius: radius.md, paddingVertical: spacing.md,
-  },
-  startBtnText: { fontSize: fontSize.sm, color: colors.onPrimary, fontWeight: fontWeight.semibold },
-  inviteBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,
-    backgroundColor: colors.primaryBg, borderRadius: radius.md,
-    paddingVertical: spacing.md, borderWidth: 1, borderColor: colors.primaryLighter,
-    marginBottom: spacing.sm,
-  },
-  inviteBtnText: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
-});

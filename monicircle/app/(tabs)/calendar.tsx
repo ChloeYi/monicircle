@@ -12,7 +12,7 @@ import * as ExpoCalendar from 'expo-calendar';
 import { useAuth } from '@/context/auth';
 import { getUserGroups } from '@/firebase/groups';
 import { calcPaymentDates } from '@/firebase/calculations';
-import { colors } from '@/constants/colors';
+import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 import BrandHeader from '@/components/BrandHeader';
@@ -29,10 +29,41 @@ type CalendarEvent = {
 };
 
 export default function CalendarScreen() {
+  const { colors } = useTheme();
+  const styles = StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.lg,
+      paddingTop: spacing.lg,
+      paddingBottom: spacing.md,
+    },
+    title: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
+    addBtn: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
+    empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+    emptyText: { fontSize: fontSize.md, color: colors.textSecondary, textAlign: 'center' },
+    list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
+    eventRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+      padding: spacing.md,
+      gap: spacing.md,
+    },
+    dot: { width: 10, height: 10, borderRadius: 5 },
+    eventInfo: { flex: 1 },
+    eventLabel: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.text },
+    eventGroup: { fontSize: fontSize.sm, color: colors.textSecondary, marginTop: 2 },
+    eventDate: { fontSize: fontSize.sm, color: colors.textSecondary },
+  });
+
   const { state } = useAuth();
   const [events, setEvents] = useState<CalendarEvent[]>([]);
 
-  const user = state.status === 'authenticated' ? state.user : null;
+  const user = (state.status === 'authenticated' || state.status === 'guest') ? state.user : null;
 
   useEffect(() => {
     if (!user) return;
@@ -113,32 +144,3 @@ export default function CalendarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.md,
-  },
-  title: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
-  addBtn: { fontSize: fontSize.sm, color: colors.primary, fontWeight: fontWeight.semibold },
-  empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
-  emptyText: { fontSize: fontSize.md, color: colors.textSecondary, textAlign: 'center' },
-  list: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl, gap: spacing.sm },
-  eventRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    gap: spacing.md,
-  },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  eventInfo: { flex: 1 },
-  eventLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
-  eventGroup: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
-  eventDate: { fontSize: fontSize.xs, color: colors.textSecondary },
-});
