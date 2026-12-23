@@ -85,7 +85,22 @@
     "legendWaiting": "대기",
     "neighborEmptyTitle": "이웃 모임 시작하기",
     "neighborEmptyBody": "동네 이웃들과 함께하는 모임을 만들어보세요.",
-    "emptyBody": "모임장에게 초대 링크를 받으면 바로 참여할 수 있어요"
+    "emptyBody": "모임장에게 초대 링크를 받으면 바로 참여할 수 있어요",
+    "howTitle": "이렇게 돌아가요",
+    "how1": "모임을 만들고 초대 링크를 보내요",
+    "how2": "매 회차 다 같이 입금하고, 사진으로 인증해요",
+    "how3": "순서대로 한 명씩 모인 돈을 받아가요",
+    "howNote": "실제 송금은 앱 밖에서 이뤄져요. 모니서클은 기록만 맡아요.",
+    "sampleTitle": "예시 모임",
+    "sampleNote": "임의로 만든 예시 데이터예요. 내 모임을 만들면 사라져요.",
+    "sampleTapped": "예시 모임이라 열 수 없어요. 아래에서 내 모임을 만들어 보세요.",
+    "sampleDetailNote": "예시 모임이에요. 실제 데이터가 아니고, 아무것도 저장되지 않아요.",
+    "sampleMonthly": "매월",
+    "sampleRounds": "회차별 수령 순서",
+    "sampleDone": "완료",
+    "sampleNow": "이번 회차",
+    "sampleUpcoming": "예정",
+    "sampleCta": "내 모임 만들기"
   },
   "group": {
     "gyeju": "모임장",

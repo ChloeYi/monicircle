@@ -15,6 +15,7 @@ import { getPublicGroups, type GroupCategory, type GroupCycle } from '@/firebase
 import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
+import FloatingMascot from '@/components/FloatingMascot';
 
 type FilterState = {
   category: GroupCategory | 'all';
@@ -26,7 +27,7 @@ const CATEGORIES: (GroupCategory | 'all')[] = ['all', 'friends', 'family', 'chur
 const CATEGORY_ICON: Record<string, string> = {
   all: 'magnify',
   friends: 'account-group-outline',
-  family: 'home-heart-outline',
+  family: 'home-heart',
   church: 'church',
   work: 'briefcase-outline',
   study: 'book-outline',
@@ -90,7 +91,7 @@ export default function DiscoverScreen() {
     cardStats: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.background, borderRadius: radius.md, padding: spacing.md },
     cardStat: { flex: 1, alignItems: 'center' },
     cardStatValue: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.text },
-    cardStatLabel: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+    cardStatLabel: { fontSize: 14, color: colors.textSecondary, marginTop: 2 },
     divider: { width: 1, height: 28, backgroundColor: colors.border },
     joinRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
     joinStatus: { fontSize: fontSize.xs, color: colors.textSecondary },
@@ -148,6 +149,7 @@ export default function DiscoverScreen() {
           <MaterialCommunityIcons name="arrow-left" size={20} color={colors.primary} />
         </TouchableOpacity>
         <Text style={styles.title}>{t('home.publicGroups')}</Text>
+        <FloatingMascot size={30} accessory="star" style={{ marginLeft: 'auto' }} />
       </View>
 
       {/* Search */}

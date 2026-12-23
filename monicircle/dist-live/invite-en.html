@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MoniCircle invitation</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MoniCircle">
+<meta property="og:title" content="You're invited to a savings circle">
+<meta property="og:description" content="Turn order, payments and reminders in one app. Tap to join">
+<meta property="og:image" content="https://monicircle.web.app/og/invite-en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="You're invited to a savings circle">
+<meta name="twitter:description" content="Turn order, payments and reminders in one app">
+<meta name="twitter:image" content="https://monicircle.web.app/og/invite-en.png">
+<style>
+  body{margin:0;font-family:-apple-system,"Pretendard",system-ui,sans-serif;background:linear-gradient(160deg,#F1F8FF,#B8DAF9);color:#0C2340;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center}
+  .box{padding:32px 24px;max-width:420px}
+  img{width:72%;max-width:300px}
+  h1{font-size:26px;margin:16px 0 8px}
+  p{color:#4A6B8A;margin:0 0 20px}
+  a{display:inline-block;background:#3F89F3;color:#fff;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:999px}
+</style>
+</head>
+<body>
+<div class="box">
+  <img src="/og/invite-en.png" alt="">
+  <h1>You're invited to a savings circle</h1>
+  <p>Taking you to the circle…</p>
+  <a id="go" href="/app">Open now</a>
+</div>
+<script>
+  // 미리보기(카카오톡·슬랙 등)는 위 메타태그만 읽고 끝난다. 사람은 실제 참여 화면으로 보낸다.
+  var g = new URLSearchParams(location.search).get('g');
+  var target = g ? '/app/group/join/' + encodeURIComponent(g) : '/app';
+  document.getElementById('go').href = target;
+  setTimeout(function(){ location.replace(target); }, 400);
+</script>
+</body>
+</html>

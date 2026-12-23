@@ -10,6 +10,7 @@ import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 import { notify } from '@/lib/confirm';
 import type { IapOffering } from '@/lib/iap';
+import FloatingMascot from '@/components/FloatingMascot';
 
 export default function PaywallScreen() {
   const { colors } = useTheme();
@@ -112,6 +113,10 @@ export default function PaywallScreen() {
         </View>
       ) : (
         <ScrollView contentContainerStyle={styles.scroll}>
+          <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 14, marginBottom: 4 }}>
+            <FloatingMascot size={52} accessory="star" delay={0} />
+            <FloatingMascot size={52} accessory="heart" flip delay={400} />
+          </View>
           <Text style={styles.title}>{t('paywall.title')}</Text>
           <Text style={styles.subtitle}>{t('paywall.subtitle')}</Text>
           <Text style={styles.freeNote}>{t('paywall.freeNote')}</Text>

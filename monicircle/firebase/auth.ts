@@ -184,5 +184,15 @@ export async function getUserProfile(uid: string) {
 
 export async function hasCompletedProfile(uid: string): Promise<boolean> {
   const profile = await getUserProfile(uid);
-  return !!(profile?.name && profile?.phone);
+  // Filling in a real name/phone can wait -- the priority right now is
+  // getting people past sign-up and into the app (and, eventually, to the
+  // paywall), not stalling them on a form. "Skip for now" marks the gate
+  // satisfied without the fields, so a returning user isn't sent back here
+  // on every launch. They can still fill it in later from their profile.
+  return !!((profile?.name && profile?.phone) || profile?.profileSkipped);
+}
+
+/** "나중에 할게요" on the profile-setup screen: unblocks the app without a name/phone. */
+export async function skipProfileSetup(uid: string) {
+  await setDoc(doc(db, 'users', uid), { profileSkipped: true, updatedAt: serverTimestamp() }, { merge: true });
 }

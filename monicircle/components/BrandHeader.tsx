@@ -1,5 +1,6 @@
 import {
   View,
+  Image,
   StyleSheet,
   TouchableOpacity,
   Platform,
@@ -8,7 +9,6 @@ import { Text } from './AppText'
 import { t } from '@/i18n'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useTheme } from '@/context/theme';
-import BrandMark from './BrandMark'
 
 // On web the app is served under /app while the marketing landing page lives at
 // the site root, so "exit" returns to the landing page. Native builds have no
@@ -49,13 +49,19 @@ export default function BrandHeader({ right }: { right?: React.ReactNode }) {
       alignItems: 'center',
       justifyContent: 'center',
     },
+    // The app icon itself, so the header matches the home screen and the
+    // store listing instead of showing a second, different mark.
     logoBox: {
       width: 28,
       height: 28,
-      backgroundColor: colors.primary,
-      borderRadius: 8,
+      borderRadius: 14,
+      overflow: 'hidden',
       alignItems: 'center',
       justifyContent: 'center',
+    },
+    logoImage: {
+      width: 28,
+      height: 28,
     },
     logoCircleOuter: {
       width: 16,
@@ -80,7 +86,7 @@ export default function BrandHeader({ right }: { right?: React.ReactNode }) {
       backgroundColor: colors.onPrimary,
     },
     title: {
-      fontSize: 17,
+      fontSize: 18,
       fontWeight: '600',
       color: colors.primary,
       letterSpacing: -0.3,
@@ -91,7 +97,11 @@ export default function BrandHeader({ right }: { right?: React.ReactNode }) {
     <View style={styles.topbar}>
       <View style={styles.brand}>
         <View style={styles.logoBox}>
-          <BrandMark size={28} />
+          <Image
+            source={require('@/assets/images/icon.png')}
+            style={styles.logoImage}
+            resizeMode="cover"
+          />
         </View>
         <Text style={styles.title}>{t('app.name')}</Text>
       </View>

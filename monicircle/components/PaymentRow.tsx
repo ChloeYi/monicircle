@@ -66,22 +66,22 @@ export default function PaymentRow({
     },
     info: { flex: 1 },
     nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-    name: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
-    turn: { fontSize: fontSize.xs, color: colors.textSecondary, marginTop: 2 },
+    name: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
+    turn: { fontSize: fontSize.md, fontWeight: fontWeight.semibold, color: colors.textSecondary, marginTop: 2 },
     recipientBadge: {
       backgroundColor: colors.accent + '20',
       borderRadius: radius.full,
       paddingHorizontal: 6,
       paddingVertical: 1,
     },
-    recipientText: { fontSize: 12, color: colors.accent, fontWeight: fontWeight.semibold },
+    recipientText: { fontSize: fontSize.sm, color: colors.accent, fontWeight: fontWeight.bold },
     right: { alignItems: 'flex-end', gap: spacing.xs },
     statusBadge: {
       borderRadius: radius.full,
       paddingHorizontal: spacing.sm,
       paddingVertical: 3,
     },
-    statusText: { fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
+    statusText: { fontSize: fontSize.md, fontWeight: fontWeight.bold },
     proofThumb: {
       width: 32,
       height: 32,
@@ -100,7 +100,7 @@ export default function PaymentRow({
       alignItems: 'center',
       justifyContent: 'center',
     },
-    approveBtnText: { fontSize: 14, color: colors.success, fontWeight: fontWeight.bold },
+    approveBtnText: { fontSize: 16, color: colors.success, fontWeight: fontWeight.bold },
     rejectBtn: {
       width: 28,
       height: 28,
@@ -109,7 +109,7 @@ export default function PaymentRow({
       alignItems: 'center',
       justifyContent: 'center',
     },
-    rejectBtnText: { fontSize: 14, color: colors.danger, fontWeight: fontWeight.bold },
+    rejectBtnText: { fontSize: 16, color: colors.danger, fontWeight: fontWeight.bold },
   });
 
   const cfg = STATUS_CONFIG[paymentStatus];

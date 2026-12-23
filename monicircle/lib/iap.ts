@@ -17,6 +17,10 @@ let purchaseSub: { remove(): void } | null = null;
 let errorSub: { remove(): void } | null = null;
 
 function loadSdk(): any {
+  // There is no StoreKit / Play Billing in a browser, and the web build of the
+  // module still resolves -- its calls then throw and surface as a red error
+  // box over the login screen. Purchases are native-only, so don't load it.
+  if (Platform.OS === 'web') return null;
   if (sdk) return sdk;
   try {
     sdk = require('react-native-iap');

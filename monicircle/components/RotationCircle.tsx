@@ -73,7 +73,7 @@ export default function RotationCircle({ members, currentRound, size = 280 }: Pr
         x={cx}
         y={cy - 8}
         textAnchor="middle"
-        fontSize={13}
+        fontSize={15}
         fill={colors.textSecondary}
        fontFamily="Pretendard-Regular">
         Round
@@ -82,7 +82,7 @@ export default function RotationCircle({ members, currentRound, size = 280 }: Pr
         x={cx}
         y={cy + 12}
         textAnchor="middle"
-        fontSize={28}
+        fontSize={29}
         fontWeight="700"
         fill={colors.text}
        fontFamily="Pretendard-Bold">

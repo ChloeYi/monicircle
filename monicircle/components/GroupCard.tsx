@@ -7,6 +7,7 @@ import { Text } from './AppText';
 import { useTheme } from '@/context/theme';
 import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
+import CircleIcon, { isCircleIconName } from '@/components/CircleIcon';
 
 type GroupCardProps = {
   group: {
@@ -22,6 +23,8 @@ type GroupCardProps = {
     color?: string;
   };
   onPress: () => void;
+  /** Real circles hold KRW amounts; the example cards pass their own symbol. */
+  currencySymbol?: string;
 };
 
 const ACCENT_COLORS: Record<string, string> = {
@@ -46,7 +49,7 @@ const CATEGORY_EMOJI: Record<string, string> = {
   other: '✨',
 };
 
-export default function GroupCard({ group, onPress }: GroupCardProps) {
+export default function GroupCard({ group, onPress, currencySymbol = '\u20A9' }: GroupCardProps) {
   const { colors } = useTheme();
   const STATUS_COLOR: Record<string, string> = {
     forming: colors.warning,
@@ -65,7 +68,7 @@ export default function GroupCard({ group, onPress }: GroupCardProps) {
       elevation: 2,
     },
     row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-    emoji: { fontSize: 24 },
+    emoji: { fontSize: 25 },
     emojiBadge: {
       width: 48,
       height: 48,
@@ -92,13 +95,21 @@ export default function GroupCard({ group, onPress }: GroupCardProps) {
   });
 
   const statusLabel = t(`group.${group.status}`);
-  const amountStr = `₩${group.contributionAmount.toLocaleString()}`;
+  const amountStr = `${currencySymbol}${group.contributionAmount.toLocaleString()}`;
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.85}>
       <View style={styles.row}>
         <View style={[styles.emojiBadge, { backgroundColor: (ACCENT_COLORS[group.color ?? ''] ?? colors.primary) + '26' }]}>
-          <Text style={styles.emoji}>{group.emoji || CATEGORY_EMOJI[group.category] || '⭕'}</Text>
+          {isCircleIconName(group.emoji) ? (
+            <CircleIcon
+              name={group.emoji}
+              size={24}
+              tint={ACCENT_COLORS[group.color ?? ''] ?? colors.primary}
+            />
+          ) : (
+            <Text style={styles.emoji}>{group.emoji || CATEGORY_EMOJI[group.category] || '⭕'}</Text>
+          )}
         </View>
         <View style={styles.info}>
           <Text style={styles.title} numberOfLines={1}>{group.title}</Text>

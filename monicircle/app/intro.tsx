@@ -80,7 +80,7 @@ export default function IntroScreen() {
       letterSpacing: 0.5,
     },
     tagline: {
-      fontSize: 15,
+      fontSize: 17,
       color: colors.onPrimary, opacity: 0.75,
       letterSpacing: 0.3,
     },

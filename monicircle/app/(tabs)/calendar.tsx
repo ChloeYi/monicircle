@@ -3,6 +3,7 @@ import {
   StyleSheet,
   View,
   FlatList,
+  ScrollView,
   TouchableOpacity,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -19,6 +20,8 @@ import BrandHeader from '@/components/BrandHeader';
 import { notify } from '@/lib/confirm'
 import { FEATURES } from '../../constants/features';
 import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
+import { SAMPLE_EVENTS } from '@/constants/sampleCircles'
+import { isKorean } from '@/i18n'
 
 type CalendarEvent = {
   id: string;
@@ -58,6 +61,9 @@ export default function CalendarScreen() {
     eventLabel: { fontSize: fontSize.xl, fontWeight: fontWeight.bold, color: colors.text },
     eventGroup: { fontSize: fontSize.lg, color: colors.textSecondary, marginTop: 4 },
     eventDate: { fontSize: fontSize.lg, color: colors.textSecondary },
+    sampleHeader: { paddingHorizontal: spacing.lg, marginTop: spacing.lg, marginBottom: spacing.sm },
+    sampleLabel: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.textSecondary },
+    sampleNote: { fontSize: 14, lineHeight: 17, color: colors.textLight, marginTop: 2 },
   });
 
   const { state } = useAuth();
@@ -115,14 +121,30 @@ export default function CalendarScreen() {
       ) : undefined} />
 
       {events.length === 0 ? (
-        <View style={styles.empty}>
+        <ScrollView contentContainerStyle={{ paddingBottom: spacing.xl }}>
           <EmptyState
             illustration={ILLUSTRATIONS.emptyCalendar}
             title={t('calendar.emptyJoinFirst')}
             body={t('calendar.emptyBody')}
-            size={168}
           />
-        </View>
+          {/* Example rows, so the screen shows what it will look like in use. */}
+          <View style={styles.sampleHeader}>
+            <Text style={styles.sampleLabel}>{t('home.sampleTitle')}</Text>
+            <Text style={styles.sampleNote}>{t('home.sampleNote')}</Text>
+          </View>
+          <View style={styles.list}>
+            {SAMPLE_EVENTS.map((row) => (
+              <View key={row.id} style={styles.eventRow}>
+                <View style={[styles.dot, { backgroundColor: typeColor[row.tone] }]} />
+                <View style={styles.eventInfo}>
+                  <Text style={styles.eventLabel}>{isKorean() ? row.title : row.titleEn}</Text>
+                  <Text style={styles.eventGroup}>{isKorean() ? row.sub : row.subEn}</Text>
+                </View>
+                <Text style={styles.eventDate}>{isKorean() ? row.meta : row.metaEn}</Text>
+              </View>
+            ))}
+          </View>
+        </ScrollView>
       ) : (
         <FlatList
           data={events}

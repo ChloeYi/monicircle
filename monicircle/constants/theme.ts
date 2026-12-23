@@ -20,15 +20,19 @@ export const theme = {
     full: 999,
   },
   font: {
+    // 2026-12-17: Chloe flagged the whole app's text as too small to read
+    // comfortably. Bumped every step up (not a flat multiplier, so the
+    // smallest sizes -- the ones actually hard to read -- grow the most,
+    // while the largest headline sizes barely move).
     size: {
-      xs: 10,
-      sm: 11,
-      md: 13,
-      lg: 15,
-      xl: 18,
-      xxl: 22,
-      xxxl: 26,
-      hero: 32,
+      xs: 13,
+      sm: 14,
+      md: 16,
+      lg: 18,
+      xl: 20,
+      xxl: 24,
+      xxxl: 28,
+      hero: 34,
     },
     weight: {
       regular: '400' as const,

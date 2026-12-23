@@ -22,10 +22,13 @@ import { t, isKorean } from '@/i18n'
 import { getUserGroups, getPublicGroups, getActiveRound, getGroupMembers, getUserProfile } from '@/firebase/groups'
 import { calcPotAmount } from '@/firebase/calculations'
 import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
+import { SAMPLE_CIRCLES } from '@/constants/sampleCircles'
+import CircleIcon, { isCircleIconName } from '@/components/CircleIcon'
+import EmptyCirclesScene from '@/components/EmptyCirclesScene'
 
 const categoryIcon: Record<string, string> = {
   friends: 'account-group-outline',
-  family: 'home-heart-outline',
+  family: 'home-heart',
   church: 'church',
   work: 'briefcase-outline',
   study: 'book-outline',
@@ -109,7 +112,7 @@ type Dashboard = {
   nextDue: { diff: number; date: Date; amount: number } | null
 }
 
-function GroupCard({ group, onPress, styles, colors }: { group: any; onPress: () => void; styles: any; colors: any }) {
+function GroupCard({ group, onPress, styles, colors, amountText }: { group: any; onPress: () => void; styles: any; colors: any; amountText?: string }) {
   const isForming = group.status === 'forming'
   const isComplete = group.status === 'complete'
 
@@ -117,7 +120,9 @@ function GroupCard({ group, onPress, styles, colors }: { group: any; onPress: ()
   return (
     <TouchableOpacity style={styles.groupCard} onPress={onPress} activeOpacity={0.85}>
       <View style={[styles.groupIcon, { backgroundColor: accent + '26' }]}>
-        {group.emoji ? (
+        {isCircleIconName(group.emoji) ? (
+          <CircleIcon name={group.emoji} size={24} tint={accent} />
+        ) : group.emoji ? (
           <Text style={styles.groupIconText}>{group.emoji}</Text>
         ) : (
           <MaterialCommunityIcons name={(categoryIcon[group.category] ?? 'circle-outline') as any} size={22} color={accent} />
@@ -126,7 +131,7 @@ function GroupCard({ group, onPress, styles, colors }: { group: any; onPress: ()
       <View style={styles.groupInfo}>
         <Text style={styles.groupTitle}>{group.title}</Text>
         <Text style={styles.groupMeta}>
-          {group.members} {t('group.members')} · {won(group.amount)}
+          {group.members} {t('group.members')} · {amountText ?? won(group.amount)}
         </Text>
         {isForming && group.totalRounds > 0 && (
           <View style={styles.progressWrap}>
@@ -226,7 +231,7 @@ export default function HomeScreen() {
       padding: 4,
     },
     bellIcon: {
-      fontSize: 20,
+      fontSize: 21,
     },
     bellDot: {
       position: 'absolute',
@@ -248,7 +253,7 @@ export default function HomeScreen() {
       gap: 10,
     },
     sectionTitle: {
-      fontSize: 20,
+      fontSize: 21,
       fontWeight: '700',
       color: colors.text,
       letterSpacing: -0.3,
@@ -260,8 +265,8 @@ export default function HomeScreen() {
       paddingHorizontal: 18,
       paddingVertical: 14,
     },
-    recvLabel: { fontSize: 15, fontWeight: '500', color: colors.onPrimary, opacity: 0.85 },
-    recvTitle: { marginTop: 2, fontSize: 17, fontWeight: '600', color: colors.onPrimary },
+    recvLabel: { fontSize: 17, fontWeight: '500', color: colors.onPrimary, opacity: 0.85 },
+    recvTitle: { marginTop: 2, fontSize: 18, fontWeight: '600', color: colors.onPrimary },
     recvAmount: { marginTop: 4, fontSize: 36, fontWeight: '700', color: colors.onPrimary, letterSpacing: -0.5 },
     orbitCard: {
       backgroundColor: colors.surface,
@@ -269,22 +274,22 @@ export default function HomeScreen() {
       paddingTop: 12,
       overflow: 'hidden',
     },
-    orbitLabel: { position: 'absolute', left: 16, top: 14, zIndex: 1, fontSize: 15, fontWeight: '600', color: colors.text },
+    orbitLabel: { position: 'absolute', left: 16, top: 14, zIndex: 1, fontSize: 17, fontWeight: '600', color: colors.text },
     legendRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
     legendItem: {
       borderRadius: 999,
       paddingHorizontal: 11,
       paddingVertical: 5,
     },
-    legendText: { fontSize: 12, fontWeight: '500' },
+    legendText: { fontSize: 14, fontWeight: '500' },
     tileRow: { flexDirection: 'row', gap: 12 },
     tile: { flex: 1, borderRadius: 14, padding: 16, minHeight: 118 },
     tilePrimary: { backgroundColor: colors.primary },
-    tileLabel: { fontSize: 15, fontWeight: '500', color: colors.textSecondary },
+    tileLabel: { fontSize: 17, fontWeight: '500', color: colors.textSecondary },
     tileBig: { marginTop: 4, fontSize: 40, fontWeight: '600', color: colors.text, letterSpacing: -1 },
-    tileSub: { marginTop: 6, fontSize: 15, fontWeight: '600', color: colors.textSecondary },
+    tileSub: { marginTop: 6, fontSize: 17, fontWeight: '600', color: colors.textSecondary },
     sectionLabel: {
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '500',
       color: colors.textSecondary,
       letterSpacing: 0.5,
@@ -308,19 +313,19 @@ export default function HomeScreen() {
       flexShrink: 0,
     },
     groupIconText: {
-      fontSize: 20,
+      fontSize: 21,
     },
     groupInfo: {
       flex: 1,
       gap: 3,
     },
     groupTitle: {
-      fontSize: 17,
+      fontSize: 18,
       fontWeight: '600',
       color: colors.text,
     },
     groupMeta: {
-      fontSize: 15,
+      fontSize: 17,
       color: colors.textSecondary,
     },
     progressWrap: {
@@ -342,7 +347,7 @@ export default function HomeScreen() {
       borderRadius: 2,
     },
     progressText: {
-      fontSize: 12,
+      fontSize: 14,
       color: colors.textSecondary,
     },
     badge: {
@@ -364,7 +369,7 @@ export default function HomeScreen() {
       backgroundColor: colors.dangerBg,
     },
     badgeText: {
-      fontSize: 14,
+      fontSize: 16,
       fontWeight: '600',
     },
     badgeNeutral: {
@@ -390,7 +395,7 @@ export default function HomeScreen() {
       borderRadius: 8,
     },
     joinBtnText: {
-      fontSize: 13,
+      fontSize: 15,
       fontWeight: '500',
       color: colors.infoText,
     },
@@ -404,7 +409,7 @@ export default function HomeScreen() {
       gap: 6,
     },
     createBtnText: {
-      fontSize: 16,
+      fontSize: 17,
       fontWeight: '600',
       color: colors.onPrimary,
     },
@@ -417,8 +422,67 @@ export default function HomeScreen() {
       alignItems: 'center',
     },
     emptyText: {
-      fontSize: 15,
+      fontSize: 17,
       color: colors.textSecondary,
+    },
+    howCard: {
+      backgroundColor: colors.surface,
+      borderWidth: 0.5,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 16,
+      marginTop: 10,
+      gap: 12,
+    },
+    howTitle: {
+      fontSize: 16,
+      fontWeight: '600',
+      color: colors.text,
+    },
+    howRow: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 10,
+    },
+    howNum: {
+      width: 20,
+      height: 20,
+      borderRadius: 10,
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: 1,
+    },
+    howNumText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.onPrimary,
+    },
+    howStep: {
+      flex: 1,
+      fontSize: 15,
+      lineHeight: 19,
+      color: colors.textSecondary,
+    },
+    howNote: {
+      fontSize: 14,
+      lineHeight: 17,
+      color: colors.textLight,
+    },
+    sampleHeader: {
+      marginTop: 18,
+      marginBottom: 8,
+    },
+    sampleLabel: {
+      fontSize: 15,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    sampleNote: {
+      fontSize: 14,
+      lineHeight: 17,
+      color: colors.textLight,
+      marginTop: 2,
     },
     neighborEmpty: {
       flexDirection: 'row',
@@ -431,12 +495,12 @@ export default function HomeScreen() {
       padding: 14,
     },
     neighborEmptyTitle: {
-      fontSize: 15,
+      fontSize: 17,
       fontWeight: '500',
       color: colors.text,
     },
     neighborEmptyBody: {
-      fontSize: 13,
+      fontSize: 15,
       color: colors.textSecondary,
       marginTop: 2,
     },
@@ -589,13 +653,62 @@ export default function HomeScreen() {
             <View style={styles.section}>
               <Text style={styles.sectionTitle}>{t('home.circles')}</Text>
               {visibleGroups.length === 0 ? (
-                <View ref={refFirstCard} style={styles.emptyCard}>
-                  <EmptyState
-                    illustration={ILLUSTRATIONS.emptyCircles}
-                    title={t('home.empty')}
-                    body={t('home.emptyBody')}
-                  />
-                </View>
+                <>
+                  <View ref={refFirstCard} style={styles.emptyCard}>
+                    <EmptyState
+                      scene={<EmptyCirclesScene />}
+                      title={t('home.empty')}
+                      body={t('home.emptyBody')}
+                    />
+                  </View>
+                  {/* First thing a guest sees, so say what the app actually does
+                      before asking them to create anything. */}
+                  <View style={styles.howCard}>
+                    <Text style={styles.howTitle}>{t('home.howTitle')}</Text>
+                    {[t('home.how1'), t('home.how2'), t('home.how3')].map((step, i) => (
+                      <View key={i} style={styles.howRow}>
+                        <View style={styles.howNum}>
+                          <Text style={styles.howNumText}>{i + 1}</Text>
+                        </View>
+                        <Text style={styles.howStep}>{step}</Text>
+                      </View>
+                    ))}
+                    <Text style={styles.howNote}>{t('home.howNote')}</Text>
+                  </View>
+
+                  {/* Example circles so the first screen isn't blank. They are
+                      made up, clearly labelled, and only render while the
+                      person has no circles of their own. */}
+                  <View style={styles.sampleHeader}>
+                    <Text style={styles.sampleLabel}>{t('home.sampleTitle')}</Text>
+                    <Text style={styles.sampleNote}>{t('home.sampleNote')}</Text>
+                  </View>
+                  {SAMPLE_CIRCLES.map((sample) => {
+                    const ko = isKorean()
+                    return (
+                      <GroupCard
+                        key={sample.id}
+                        group={{
+                          id: sample.id,
+                          title: ko ? sample.title : sample.titleEn,
+                          category: sample.category,
+                          emoji: sample.emoji,
+                          color: sample.color,
+                          members: sample.totalMembers,
+                          totalRounds: sample.totalMembers,
+                          status: sample.status,
+                          amount: sample.contributionAmount,
+                        }}
+                        amountText={ko
+                          ? won(sample.contributionAmount)
+                          : `$${sample.contributionAmountEn.toLocaleString()}`}
+                        onPress={() => router.push(`/sample/${sample.id}`)}
+                        styles={styles}
+                        colors={colors}
+                      />
+                    )
+                  })}
+                </>
               ) : visibleGroups.map((g, i) => (
                 <View key={g.id} ref={i === 0 ? refFirstCard : undefined}>
                   <GroupCard group={g} onPress={() => router.push(`/group/${g.id}`)} styles={styles} colors={colors} />

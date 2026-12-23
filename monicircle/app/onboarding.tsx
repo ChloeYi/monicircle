@@ -203,7 +203,7 @@ function buildOnboardingStyles(colors: any) {
       minHeight: 44,
     },
     skipText: {
-      fontSize: 15,
+      fontSize: 17,
       color: colors.textSecondary,
     },
     slide: {
@@ -226,19 +226,19 @@ function buildOnboardingStyles(colors: any) {
       borderRadius: 20,
     },
     badge: {
-      fontSize: 13,
+      fontSize: 15,
       fontWeight: '600',
       letterSpacing: 0.3,
     },
     headline: {
-      fontSize: 28,
+      fontSize: 29,
       fontWeight: '700',
       color: colors.text,
       textAlign: 'center',
       lineHeight: 38,
     },
     body: {
-      fontSize: 15,
+      fontSize: 17,
       color: colors.textSecondary,
       textAlign: 'center',
       lineHeight: 22,
@@ -270,7 +270,7 @@ function buildOnboardingStyles(colors: any) {
       alignItems: 'center',
     },
     btnText: {
-      fontSize: 16,
+      fontSize: 17,
       fontWeight: '600',
       color: colors.onPrimary,
       letterSpacing: 0.3,

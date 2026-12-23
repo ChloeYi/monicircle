@@ -44,10 +44,10 @@ export default function TourOverlay() {
       alignItems: 'center',
       marginBottom: 2,
     },
-    stepCount: { fontSize: 12, color: colors.textLight, fontWeight: '500' },
-    skipText: { fontSize: 12, color: colors.textSecondary },
-    title: { fontSize: 15, fontWeight: '600', color: colors.text },
-    body: { fontSize: 14, color: colors.textSecondary, lineHeight: 18 },
+    stepCount: { fontSize: 14, color: colors.textLight, fontWeight: '500' },
+    skipText: { fontSize: 14, color: colors.textSecondary },
+    title: { fontSize: 17, fontWeight: '600', color: colors.text },
+    body: { fontSize: 16, color: colors.textSecondary, lineHeight: 18 },
     nextBtn: {
       backgroundColor: colors.primary,
       borderRadius: 10,
@@ -55,7 +55,7 @@ export default function TourOverlay() {
       alignItems: 'center',
       marginTop: 4,
     },
-    nextBtnText: { fontSize: 14, fontWeight: '600', color: colors.onPrimary },
+    nextBtnText: { fontSize: 16, fontWeight: '600', color: colors.onPrimary },
   })
 
   const { isActive, currentStep, steps, nextStep, skipTour } = useTour()

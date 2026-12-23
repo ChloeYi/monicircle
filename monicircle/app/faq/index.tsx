@@ -100,7 +100,7 @@ export default function FAQScreen() {
     itemOpen: { borderColor: colors.primary + '40', backgroundColor: colors.primary + '04' },
     itemHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
     question: { flex: 1, fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text, lineHeight: 20 },
-    chevron: { fontSize: 22, color: colors.textLight, transform: [{ rotate: '0deg' }] },
+    chevron: { fontSize: 23, color: colors.textLight, transform: [{ rotate: '0deg' }] },
     chevronOpen: { color: colors.primary, transform: [{ rotate: '90deg' }] },
     answer: {
       fontSize: fontSize.sm, color: colors.textSecondary, lineHeight: 20,

@@ -85,7 +85,22 @@
     "legendWaiting": "Waiting",
     "neighborEmptyTitle": "Start a neighborhood circle",
     "neighborEmptyBody": "Create a circle with the neighbors around you.",
-    "emptyBody": "Got an invite link? You can join right away"
+    "emptyBody": "Got an invite link? You can join right away",
+    "howTitle": "How it works",
+    "how1": "Create a circle and share the invite link",
+    "how2": "Everyone pays in each round and uploads proof",
+    "how3": "One member takes the whole pot, in turn",
+    "howNote": "Money moves outside the app. MoniCircle just keeps the record.",
+    "sampleTitle": "Example circles",
+    "sampleNote": "Made-up sample data. It disappears once you have a circle of your own.",
+    "sampleTapped": "This is just an example, so it can't be opened. Create your own circle below.",
+    "sampleDetailNote": "This is an example circle. Nothing here is real and nothing is saved.",
+    "sampleMonthly": "Monthly",
+    "sampleRounds": "Payout order by round",
+    "sampleDone": "Done",
+    "sampleNow": "This round",
+    "sampleUpcoming": "Upcoming",
+    "sampleCta": "Create my circle"
   },
   "group": {
     "gyeju": "Organizer",

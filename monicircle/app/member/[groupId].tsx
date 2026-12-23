@@ -21,6 +21,7 @@ import { recordPositiveAction } from '@/lib/reviewPrompt'
 import { getGroup, getActiveRound } from '@/firebase/groups'
 import { uploadProof, getMyProofForRound, type PaymentProof } from '@/firebase/proofs'
 import { notify } from '@/lib/confirm'
+import FloatingMascot from '@/components/FloatingMascot'
 
 
 export default function MemberViewScreen() {
@@ -37,8 +38,8 @@ export default function MemberViewScreen() {
       backgroundColor: colors.surface,
     },
     topbarCenter: { flex: 1, alignItems: 'center' },
-    topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-    topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
+    topbarTitle: { fontSize: 17, fontWeight: '500', color: colors.text },
+    topbarSub: { fontSize: 14, color: colors.textSecondary, marginTop: 1 },
     scroll: { padding: 16, gap: 12, paddingBottom: 32 },
     myStatusCard: {
       backgroundColor: colors.primary,
@@ -46,9 +47,9 @@ export default function MemberViewScreen() {
       padding: 16,
       alignItems: 'center',
     },
-    myStatusLabel: { fontSize: 12, color: colors.primaryLighter, marginBottom: 4 },
-    myStatusAmount: { fontSize: 28, fontWeight: '500', color: colors.onPrimary },
-    myStatusDate: { fontSize: 13, color: colors.primaryLighter, marginTop: 4 },
+    myStatusLabel: { fontSize: 14, color: colors.primaryLighter, marginBottom: 4 },
+    myStatusAmount: { fontSize: 29, fontWeight: '500', color: colors.onPrimary },
+    myStatusDate: { fontSize: 15, color: colors.primaryLighter, marginTop: 4 },
     progressBar: {
       width: '100%',
       height: 4,
@@ -58,7 +59,7 @@ export default function MemberViewScreen() {
       overflow: 'hidden',
     },
     progressFill: { height: '100%', backgroundColor: colors.onPrimary, borderRadius: 2 },
-    myStatusSub: { fontSize: 12, color: colors.primaryLighter, marginTop: 6 },
+    myStatusSub: { fontSize: 14, color: colors.primaryLighter, marginTop: 6 },
     statsRow: { flexDirection: 'row', gap: 10 },
     statCard: {
       flex: 1,
@@ -69,10 +70,10 @@ export default function MemberViewScreen() {
       borderColor: colors.border,
       gap: 4,
     },
-    statLabel: { fontSize: 12, color: colors.textSecondary },
-    statValue: { fontSize: 16, fontWeight: '500', color: colors.text },
+    statLabel: { fontSize: 14, color: colors.textSecondary },
+    statValue: { fontSize: 17, fontWeight: '500', color: colors.text },
     sectionLabel: {
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '500',
       color: colors.textSecondary,
       letterSpacing: 0.5,
@@ -96,16 +97,16 @@ export default function MemberViewScreen() {
       justifyContent: 'center',
       flexShrink: 0,
     },
-    avatarText: { fontSize: 12, fontWeight: '500' },
+    avatarText: { fontSize: 14, fontWeight: '500' },
     sendToInfo: { flex: 1, gap: 2 },
-    sendToName: { fontSize: 15, fontWeight: '500', color: colors.successText },
-    sendToMeta: { fontSize: 12, color: colors.primary },
-    sendToMethod: { fontSize: 13, fontWeight: '500', color: colors.successText },
+    sendToName: { fontSize: 17, fontWeight: '500', color: colors.successText },
+    sendToMeta: { fontSize: 14, color: colors.primary },
+    sendToMethod: { fontSize: 15, fontWeight: '500', color: colors.successText },
     badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
     badgeSuccess: { backgroundColor: colors.successBg },
     badgeWarn: { backgroundColor: colors.warningBg },
     badgeDanger: { backgroundColor: colors.dangerBg },
-    badgeText: { fontSize: 12, fontWeight: '500' },
+    badgeText: { fontSize: 14, fontWeight: '500' },
     paymentCard: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -117,8 +118,8 @@ export default function MemberViewScreen() {
       padding: 14,
     },
     paymentInfo: { flex: 1 },
-    paymentName: { fontSize: 14, fontWeight: '500', color: colors.text },
-    paymentMeta: { fontSize: 12, color: colors.textSecondary },
+    paymentName: { fontSize: 16, fontWeight: '500', color: colors.text },
+    paymentMeta: { fontSize: 14, color: colors.textSecondary },
     uploadBox: {
       borderWidth: 1,
       borderColor: colors.border,
@@ -129,8 +130,8 @@ export default function MemberViewScreen() {
       gap: 6,
       backgroundColor: colors.surface,
     },
-    uploadTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-    uploadSub: { fontSize: 13, color: colors.textSecondary },
+    uploadTitle: { fontSize: 17, fontWeight: '500', color: colors.text },
+    uploadSub: { fontSize: 15, color: colors.textSecondary },
     compCard: {
       backgroundColor: colors.surface,
       borderWidth: 0.5,
@@ -140,8 +141,8 @@ export default function MemberViewScreen() {
       gap: 10,
     },
     compRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-    compLabel: { fontSize: 14, color: colors.textSecondary },
-    compValue: { fontSize: 14, fontWeight: '500', color: colors.text },
+    compLabel: { fontSize: 16, color: colors.textSecondary },
+    compValue: { fontSize: 16, fontWeight: '500', color: colors.text },
     compDivider: { height: 0.5, backgroundColor: colors.border },
     tabBar: {
       flexDirection: 'row',
@@ -150,7 +151,7 @@ export default function MemberViewScreen() {
       backgroundColor: colors.surface,
     },
     tabBtn: { flex: 1, alignItems: 'center', paddingVertical: 8, gap: 2 },
-    tabLabel: { fontSize: 12, color: colors.textLight },
+    tabLabel: { fontSize: 14, color: colors.textLight },
     tabLabelActive: { color: colors.primary },
   })
 
@@ -245,7 +246,7 @@ export default function MemberViewScreen() {
             {round ? t('payment.memberView', { n: round.roundNumber }) : t('payment.noActiveRound')}
           </Text>
         </View>
-        <View style={{ width: 32 }} />
+        <FloatingMascot size={28} accessory="coin" />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>

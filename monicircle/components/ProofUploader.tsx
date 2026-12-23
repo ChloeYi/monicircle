@@ -46,7 +46,7 @@ export default function ProofUploader({ groupId, roundId, memberId, onSuccess }:
       paddingVertical: spacing.md,
       gap: spacing.xs,
     },
-    pickerBtnIcon: { fontSize: 28 },
+    pickerBtnIcon: { fontSize: 29 },
     pickerBtnLabel: { fontSize: fontSize.sm, color: colors.text, fontWeight: fontWeight.medium },
     preview: { gap: spacing.md },
     previewImage: {
@@ -89,16 +89,23 @@ export default function ProofUploader({ groupId, roundId, memberId, onSuccess }:
   }
 
   async function takePhoto() {
-    const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== 'granted') {
-      notify(t('common.error'), t('payment.cameraDenied'));
-      return;
+    // The simulator and the web build have no camera at all, and
+    // launchCameraAsync just rejects there. Without this catch the button
+    // looked dead -- nothing opened and nothing was said.
+    try {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== 'granted') {
+        notify(t('common.error'), t('payment.cameraDenied'));
+        return;
+      }
+      const result = await ImagePicker.launchCameraAsync({
+        allowsEditing: true,
+        quality: 0.6,
+      });
+      if (!result.canceled) setImageUri(result.assets[0].uri);
+    } catch {
+      notify(t('common.error'), t('payment.cameraUnavailable'));
     }
-    const result = await ImagePicker.launchCameraAsync({
-      allowsEditing: true,
-      quality: 0.6,
-    });
-    if (!result.canceled) setImageUri(result.assets[0].uri);
   }
 
   async function handleSubmit() {

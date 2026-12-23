@@ -12,7 +12,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text, TextInput } from '../../components/AppText'
 import { useAuth } from '@/context/auth'
-import { createOrUpdateUserProfile } from '@/firebase/auth'
+import { createOrUpdateUserProfile, skipProfileSetup } from '@/firebase/auth'
 import { useTheme } from '../../context/theme';
 import { t, isKorean } from '@/i18n'
 import { notify } from '@/lib/confirm'
@@ -29,6 +29,7 @@ const strings = {
     payment: 'Preferred payment method',
     paymentHint: 'Shown to your group so they know where to send money',
     complete: 'Complete setup',
+    skip: 'Skip for now',
   },
   ko: {
     title: '프로필 설정',
@@ -41,6 +42,7 @@ const strings = {
     payment: '선호 결제 방법',
     paymentHint: '그룹 멤버들에게 송금 방법을 알려줍니다',
     complete: '설정 완료',
+    skip: '나중에 할게요',
   },
 }
 
@@ -50,7 +52,7 @@ export default function ProfileSetupScreen() {
     container: { flex: 1, backgroundColor: colors.background },
     topBar: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 4 },
     langToggle: { paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1, borderColor: colors.primary },
-    langText: { fontSize: 13, fontWeight: '500', color: colors.primary },
+    langText: { fontSize: 15, fontWeight: '500', color: colors.primary },
     inner: { padding: 24, paddingTop: 32, gap: 24 },
     header: { alignItems: 'center', gap: 10 },
     avatarImage: { width: 80, height: 80, borderRadius: 40, borderWidth: 2, borderColor: colors.primaryLighter },
@@ -59,29 +61,31 @@ export default function ProfileSetupScreen() {
       backgroundColor: colors.primaryBg, borderWidth: 2, borderColor: colors.primaryLighter,
       alignItems: 'center', justifyContent: 'center',
     },
-    avatarInitials: { fontSize: 26, fontWeight: '600', color: colors.primary },
-    headerTitle: { fontSize: 20, fontWeight: '600', color: colors.text },
-    headerSub: { fontSize: 14, color: colors.textSecondary, textAlign: 'center' },
+    avatarInitials: { fontSize: 27, fontWeight: '600', color: colors.primary },
+    headerTitle: { fontSize: 21, fontWeight: '600', color: colors.text },
+    headerSub: { fontSize: 16, color: colors.textSecondary, textAlign: 'center' },
     form: { gap: 20 },
     fieldWrap: { gap: 6 },
-    label: { fontSize: 14, fontWeight: '500', color: colors.text },
+    label: { fontSize: 16, fontWeight: '500', color: colors.text },
     input: {
       backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border,
-      borderRadius: 10, padding: 13, fontSize: 15, color: colors.text,
+      borderRadius: 10, padding: 13, fontSize: 17, color: colors.text,
     },
-    fieldHint: { fontSize: 12, color: colors.textLight, marginTop: 2 },
+    fieldHint: { fontSize: 14, color: colors.textLight, marginTop: 2 },
     paymentSection: { gap: 8 },
     methodGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
     methodPill: {
       paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
       borderWidth: 0.5, borderColor: colors.border, backgroundColor: colors.surface,
     },
-    methodText: { fontSize: 13, color: colors.textSecondary },
+    methodText: { fontSize: 15, color: colors.textSecondary },
     methodPillSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
     methodTextSelected: { color: colors.onPrimary, fontWeight: '500' },
     completeBtn: { backgroundColor: colors.primary, borderRadius: 12, padding: 15, alignItems: 'center', marginTop: 8 },
     completeBtnDisabled: { backgroundColor: colors.grayLight },
-    completeBtnText: { fontSize: 15, fontWeight: '500', color: colors.onPrimary },
+    completeBtnText: { fontSize: 17, fontWeight: '500', color: colors.onPrimary },
+    skipBtn: { alignItems: 'center', padding: 8 },
+    skipBtnText: { fontSize: 16, color: colors.textSecondary, textDecorationLine: 'underline' },
   })
 
   const { state, refreshAuthState } = useAuth()
@@ -105,6 +109,22 @@ export default function ProfileSetupScreen() {
     setLoading(true)
     try {
       await createOrUpdateUserProfile(user, { name, phone })
+      await refreshAuthState()
+    } catch (e: any) {
+      notify(t('common.error'), e.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleSkip = async () => {
+    if (!user) return
+    setLoading(true)
+    try {
+      // Save whatever they've already typed so it isn't lost, even though
+      // it's not required to get past this screen.
+      if (name || phone) await createOrUpdateUserProfile(user, { name, phone })
+      await skipProfileSetup(user.uid)
       await refreshAuthState()
     } catch (e: any) {
       notify(t('common.error'), e.message)
@@ -193,6 +213,10 @@ export default function ProfileSetupScreen() {
               ? <ActivityIndicator color={colors.onPrimary} />
               : <Text style={styles.completeBtnText}>{s.complete}</Text>
             }
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.skipBtn} onPress={handleSkip} disabled={loading} activeOpacity={0.7}>
+            <Text style={styles.skipBtnText}>{s.skip}</Text>
           </TouchableOpacity>
 
         </ScrollView>

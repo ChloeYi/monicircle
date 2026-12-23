@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '@/context/theme';
@@ -28,11 +28,17 @@ export default function TabLayout() {
           height: (Platform.OS === 'ios' ? 84 : 64) + bottomInset,
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 14,
           // React Navigation renders these labels itself, outside the
           // components/AppText wrapper, so the family is named directly.
           fontFamily: 'Pretendard-Medium',
           marginBottom: Platform.OS === 'android' ? 4 : 0,
+        },
+        tabBarItemStyle: {
+          paddingTop: 6,
+          // The browser's own focus ring draws a hard blue rectangle over the
+          // whole tab; the active pill below already shows where you are.
+          ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as any) : null),
         },
       }}
     >
@@ -40,28 +46,96 @@ export default function TabLayout() {
         name="index"
         options={{
           title: t('home.title'),
-          tabBarIcon: ({ color }) => <MaterialCommunityIcons name="home-outline" size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <View
+              style={{
+                width: 52,
+                height: 30,
+                borderRadius: 15,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: focused ? colors.primary + '1F' : 'transparent',
+              }}
+            >
+              <MaterialCommunityIcons
+                name={focused ? 'home' : 'home-outline'}
+                size={22}
+                color={color}
+              />
+            </View>
+          ),
         }}
       />
       <Tabs.Screen
         name="calendar"
         options={{
           title: t('calendar.title'),
-          tabBarIcon: ({ color }) => <MaterialCommunityIcons name="calendar-outline" size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <View
+              style={{
+                width: 52,
+                height: 30,
+                borderRadius: 15,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: focused ? colors.primary + '1F' : 'transparent',
+              }}
+            >
+              <MaterialCommunityIcons
+                name={focused ? 'calendar' : 'calendar-outline'}
+                size={22}
+                color={color}
+              />
+            </View>
+          ),
         }}
       />
       <Tabs.Screen
         name="notifications"
         options={{
           title: t('notifications.title'),
-          tabBarIcon: ({ color }) => <MaterialCommunityIcons name="bell-outline" size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <View
+              style={{
+                width: 52,
+                height: 30,
+                borderRadius: 15,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: focused ? colors.primary + '1F' : 'transparent',
+              }}
+            >
+              <MaterialCommunityIcons
+                name={focused ? 'bell' : 'bell-outline'}
+                size={22}
+                color={color}
+              />
+            </View>
+          ),
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: t('profile.title'),
-          tabBarIcon: ({ color }) => <MaterialCommunityIcons name="account-outline" size={24} color={color} />,
+          tabBarIcon: ({ color, focused }) => (
+            <View
+              style={{
+                width: 52,
+                height: 30,
+                borderRadius: 15,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: focused ? colors.primary + '1F' : 'transparent',
+              }}
+            >
+              <MaterialCommunityIcons
+                name={focused ? 'account' : 'account-outline'}
+                size={22}
+                color={color}
+              />
+            </View>
+          ),
         }}
       />
     </Tabs>

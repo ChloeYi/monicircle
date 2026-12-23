@@ -12,6 +12,8 @@ import { useTheme } from '../../context/theme';
 import BrandHeader from '@/components/BrandHeader'
 import { t } from '@/i18n'
 import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
+import { SAMPLE_NOTIFICATIONS } from '@/constants/sampleCircles'
+import { isKorean } from '@/i18n'
 
 type NotifItem = {
   id: string
@@ -31,9 +33,12 @@ const NOTIFICATIONS: NotifItem[] = []
 export default function NotificationsScreen() {
   const { colors } = useTheme();
   const styles = StyleSheet.create({
-    emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingTop: 96, gap: 10 },
-    emptyTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
-    emptyBody: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', paddingHorizontal: 32 },
+    emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingTop: 48, gap: 10 },
+    sampleHeader: { paddingHorizontal: 16, marginTop: 20, marginBottom: 8 },
+    sampleLabel: { fontSize: 15, fontWeight: '600', color: colors.textSecondary },
+    sampleNote: { fontSize: 14, lineHeight: 17, color: colors.textLight, marginTop: 2 },
+    emptyTitle: { fontSize: 19, fontWeight: '700', color: colors.text },
+    emptyBody: { fontSize: 16, color: colors.textSecondary, textAlign: 'center', paddingHorizontal: 32 },
     container: { flex: 1, backgroundColor: colors.background },
     topbar: {
       flexDirection: 'row',
@@ -45,8 +50,8 @@ export default function NotificationsScreen() {
       borderBottomColor: colors.border,
       backgroundColor: colors.surface,
     },
-    topbarTitle: { fontSize: 17, fontWeight: '500', color: colors.text },
-    markRead: { fontSize: 14, color: colors.primary },
+    topbarTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
+    markRead: { fontSize: 16, color: colors.primary },
     scroll: { padding: 16, gap: 12, paddingBottom: 32 },
     endAlert: {
       flexDirection: 'row',
@@ -59,10 +64,10 @@ export default function NotificationsScreen() {
       padding: 14,
     },
     endAlertInfo: { flex: 1 },
-    endAlertTitle: { fontSize: 14, fontWeight: '500', color: colors.successText },
-    endAlertBody: { fontSize: 13, color: colors.primary, marginTop: 2 },
+    endAlertTitle: { fontSize: 16, fontWeight: '500', color: colors.successText },
+    endAlertBody: { fontSize: 15, color: colors.primary, marginTop: 2 },
     sectionLabel: {
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '500',
       color: colors.textSecondary,
       letterSpacing: 0.5,
@@ -94,9 +99,9 @@ export default function NotificationsScreen() {
       flexShrink: 0,
     },
     notifInfo: { flex: 1 },
-    notifTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
-    notifBody: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
-    notifTime: { fontSize: 12, color: colors.textLight, flexShrink: 0 },
+    notifTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
+    notifBody: { fontSize: 16, color: colors.textSecondary, marginTop: 2 },
+    notifTime: { fontSize: 14, fontWeight: '600', color: colors.textLight, flexShrink: 0 },
     unreadDot: {
       width: 6,
       height: 6,
@@ -151,14 +156,44 @@ export default function NotificationsScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {isEmpty ? (
-          <View style={styles.emptyWrap}>
-            <EmptyState
-              illustration={ILLUSTRATIONS.emptyNotice}
-              title={t('notifications.empty')}
-              body={t('notifications.emptyBodyCute')}
-              size={168}
-            />
-          </View>
+          <>
+            <View style={styles.emptyWrap}>
+              <EmptyState
+                illustration={ILLUSTRATIONS.emptyNotice}
+                title={t('notifications.empty')}
+                body={t('notifications.emptyBodyCute')}
+              />
+            </View>
+            {/* Example alerts, labelled as such, so an empty feed still shows
+                what the app will tell you once a circle is running. */}
+            <View style={styles.sampleHeader}>
+              <Text style={styles.sampleLabel}>{t('home.sampleTitle')}</Text>
+              <Text style={styles.sampleNote}>{t('home.sampleNote')}</Text>
+            </View>
+            <View style={styles.notifCard}>
+              {SAMPLE_NOTIFICATIONS.map((row, i) => (
+                <View
+                  key={row.id}
+                  style={[
+                    styles.notifRow,
+                    i === SAMPLE_NOTIFICATIONS.length - 1 && { borderBottomWidth: 0 },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.dot,
+                      { backgroundColor: row.tone === 'receive' ? colors.success : colors.accent },
+                    ]}
+                  />
+                  <View style={styles.notifInfo}>
+                    <Text style={styles.notifTitle}>{isKorean() ? row.title : row.titleEn}</Text>
+                    <Text style={styles.notifBody}>{isKorean() ? row.sub : row.subEn}</Text>
+                  </View>
+                  <Text style={styles.notifTime}>{isKorean() ? row.meta : row.metaEn}</Text>
+                </View>
+              ))}
+            </View>
+          </>
         ) : (
           <>
             {section(t('notifications.today'), todayNotifs)}

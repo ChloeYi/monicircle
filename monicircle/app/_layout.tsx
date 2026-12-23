@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { LogBox, Platform } from 'react-native';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
@@ -19,6 +20,12 @@ export { ErrorBoundary } from 'expo-router';
 // 3-slide onboarding are still built and routable (/intro, /onboarding), just
 // no longer shown automatically.
 export const unstable_settings = { anchor: '(tabs)' };
+
+// react-native-iap has no StoreKit/Play Billing to talk to on web or in Expo
+// Go, so it logs a red error box in dev. Purchases are native-only by design --
+// hide that one dev warning so the preview stays clean. (Production builds have
+// no LogBox at all, so this changes nothing for users.)
+LogBox.ignoreLogs([/\[RN-IAP\]/, 'react-native-iap']);
 
 SplashScreen.preventAutoHideAsync();
 

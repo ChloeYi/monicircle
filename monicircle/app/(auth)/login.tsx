@@ -121,26 +121,31 @@ export default function LoginScreen() {
     inner: {
       flex: 1,
       paddingHorizontal: 24,
-      justifyContent: 'space-between',
+      justifyContent: 'flex-end',
       paddingTop: 40,
       paddingBottom: 32,
     },
+    // The mascot sits centred in whatever space is left above the buttons,
+    // rather than pinned to the top with a gap under it.
     logoSection: {
+      flex: 1,
       alignItems: 'center',
+      justifyContent: 'center',
     },
     logoBox: {
-      width: 84,
-      height: 84,
-      borderRadius: 42,
+      // 2026-12-17: Chloe asked for the mascot ~2x bigger on first launch.
+      width: 320,
+      height: 320,
+      borderRadius: 160,
       overflow: 'hidden',
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: 16,
+      marginBottom: 12,
       backgroundColor: colors.surface,
     },
     logoImage: {
-      width: 84,
-      height: 84,
+      width: 320,
+      height: 320,
     },
     logoCircleOuter: {
       width: 40,
@@ -165,13 +170,13 @@ export default function LoginScreen() {
       backgroundColor: colors.primaryLighter,
     },
     appName: {
-      fontSize: 28,
+      fontSize: 29,
       fontWeight: '500',
       color: colors.primary,
       letterSpacing: -0.5,
     },
     tagline: {
-      fontSize: 15,
+      fontSize: 17,
       color: colors.textSecondary,
       marginTop: 4,
     },
@@ -192,7 +197,7 @@ export default function LoginScreen() {
       justifyContent: 'center',
     },
     memberInitials: {
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '500',
     },
     circlePotBox: {
@@ -203,13 +208,13 @@ export default function LoginScreen() {
       alignItems: 'center',
     },
     circlePotAmount: {
-      fontSize: 22,
+      fontSize: 23,
       fontWeight: '600',
       color: colors.text,
       letterSpacing: -0.5,
     },
     circlePotLabel: {
-      fontSize: 13,
+      fontSize: 15,
       fontWeight: '600',
       color: colors.primary,
       marginTop: 3,
@@ -238,11 +243,11 @@ export default function LoginScreen() {
     },
     googleIconText: {
       color: '#fff',
-      fontSize: 13,
+      fontSize: 15,
       fontWeight: '600',
     },
     googleBtnText: {
-      fontSize: 15,
+      fontSize: 17,
       fontWeight: '500',
       color: colors.text,
     },
@@ -256,7 +261,7 @@ export default function LoginScreen() {
       marginBottom: 12,
     },
     guestBtnText: {
-      fontSize: 15,
+      fontSize: 17,
       fontWeight: '600',
       color: colors.primary,
     },
@@ -273,7 +278,7 @@ export default function LoginScreen() {
     },
     dividerText: {
       marginHorizontal: 12,
-      fontSize: 13,
+      fontSize: 15,
       color: colors.textLight,
     },
     input: {
@@ -283,7 +288,7 @@ export default function LoginScreen() {
       borderRadius: 12,
       paddingHorizontal: 14,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: 17,
       color: colors.text,
       marginBottom: 8,
     },
@@ -297,7 +302,7 @@ export default function LoginScreen() {
     },
     emailBtnText: {
       color: colors.onPrimary,
-      fontSize: 15,
+      fontSize: 17,
       fontWeight: '600',
     },
     linkRow: {
@@ -306,7 +311,7 @@ export default function LoginScreen() {
       marginTop: 10,
     },
     linkText: {
-      fontSize: 13,
+      fontSize: 15,
       color: colors.primary,
     },
     appleBtn: {
@@ -321,12 +326,23 @@ export default function LoginScreen() {
       gap: 10,
     },
     appleBtnText: {
-      fontSize: 15,
+      fontSize: 17,
       fontWeight: '500',
       color: colors.text,
     },
+    emailToggle: {
+      alignSelf: 'center',
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      marginTop: 6,
+    },
+    emailToggleText: {
+      fontSize: 16,
+      color: colors.textLight,
+      textDecorationLine: 'underline',
+    },
     terms: {
-      fontSize: 12,
+      fontSize: 14,
       color: colors.textLight,
       textAlign: 'center',
       lineHeight: 16,
@@ -347,6 +363,8 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
+  // Hidden until tapped -- the guest/Google/Apple buttons are the main path.
+  const [showEmail, setShowEmail] = useState(false)
 
   const handleEmailSubmit = async () => {
     if (busy) return
@@ -396,73 +414,6 @@ export default function LoginScreen() {
           <Text style={styles.tagline}>{t('app.tagline')}</Text>
         </View>
 
-        <View style={styles.illustrationSection}>
-          {/*
-            계가 어떻게 돌아가는지 한 장으로 보여 주는 그림. 앱 안의
-            RotationOrbit 과 같은 규칙을 쓴다: 점선 링은 아직 오지 않은 회차,
-            굵은 호는 이미 지나간 회차, 이번 차례인 사람만 크게 채워 그린다.
-            여기 숫자와 이니셜은 설명용 예시다.
-          */}
-          <View style={styles.orbit}>
-            <Svg width={ORBIT} height={ORBIT} style={StyleSheet.absoluteFill}>
-              <Circle
-                cx={ORBIT / 2} cy={ORBIT / 2} r={ORBIT_R}
-                fill="none" stroke={colors.primaryLighter} strokeWidth={2}
-                strokeDasharray="2 6" strokeLinecap="round"
-              />
-              <Circle
-                cx={ORBIT / 2} cy={ORBIT / 2} r={ORBIT_R}
-                fill="none" stroke={colors.primary} strokeWidth={4} strokeLinecap="round"
-                strokeDasharray={`${(2 * Math.PI * ORBIT_R) / SAMPLE.length} ${2 * Math.PI * ORBIT_R}`}
-                transform={`rotate(-90 ${ORBIT / 2} ${ORBIT / 2})`}
-              />
-            </Svg>
-
-            {SAMPLE.map((initials, i) => {
-              const angle = (i * (360 / SAMPLE.length) - 90) * (Math.PI / 180)
-              const isCurrent = i === SAMPLE_CURRENT
-              const isPast = i < SAMPLE_CURRENT
-              const size = isCurrent ? 46 : 34
-              return (
-                <View
-                  key={initials}
-                  style={[
-                    styles.memberDot,
-                    {
-                      width: size,
-                      height: size,
-                      borderRadius: size / 2,
-                      left: ORBIT / 2 + ORBIT_R * Math.cos(angle) - size / 2,
-                      top: ORBIT / 2 + ORBIT_R * Math.sin(angle) - size / 2,
-                    },
-                    isCurrent
-                      ? { backgroundColor: colors.primary, borderColor: colors.primary }
-                      : isPast
-                      ? { backgroundColor: colors.primaryLighter, borderColor: colors.primary }
-                      : { backgroundColor: colors.surface, borderColor: colors.primaryLighter, borderStyle: 'dashed' },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.memberInitials,
-                      isCurrent
-                        ? { color: colors.onPrimary, fontSize: 14 }
-                        : { color: colors.textSecondary },
-                    ]}
-                  >
-                    {initials}
-                  </Text>
-                </View>
-              )
-            })}
-
-            <View style={styles.circlePotBox} pointerEvents="none">
-              <Text style={styles.circlePotAmount}>{'\u20A9'}4,000,000</Text>
-              <Text style={styles.circlePotLabel}>{t('auth.thisRound')}</Text>
-            </View>
-          </View>
-        </View>
-
         <View style={styles.buttonSection}>
           <TouchableOpacity
             style={styles.guestBtn}
@@ -500,64 +451,81 @@ export default function LoginScreen() {
             </TouchableOpacity>
           )}
 
-          <View style={styles.dividerRow}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.dividerText}>{t('auth.orDivider')}</Text>
-            <View style={styles.dividerLine} />
-          </View>
+          {/* Email/password is the fallback, not the first thing you see: the
+              three one-tap options sit up top and this opens only on request. */}
+          {showEmail ? (
+            <>
+            <View style={styles.dividerRow}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>{t('auth.orDivider')}</Text>
+              <View style={styles.dividerLine} />
+            </View>
 
-          <TextInput
-            style={styles.input}
-            value={email}
-            onChangeText={setEmail}
-            placeholder={t('auth.email')}
-            placeholderTextColor={colors.textLight}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            editable={!busy}
-          />
-          <TextInput
-            style={styles.input}
-            value={password}
-            onChangeText={setPassword}
-            placeholder={t('auth.password')}
-            placeholderTextColor={colors.textLight}
-            autoCapitalize="none"
-            autoCorrect={false}
-            secureTextEntry
-            editable={!busy}
-            onSubmitEditing={handleEmailSubmit}
-          />
-          <TouchableOpacity
-            style={[styles.emailBtn, busy && { opacity: 0.6 }]}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-              handleEmailSubmit()
-            }}
-            disabled={busy}
-            activeOpacity={0.85}
-          >
-            {busy
-              ? <ActivityIndicator color={colors.onPrimary} />
-              : <Text style={styles.emailBtnText}>
-                  {mode === 'signin' ? t('auth.signInEmail') : t('auth.signUpEmail')}
-                </Text>}
-          </TouchableOpacity>
-
-          <View style={styles.linkRow}>
-            <TouchableOpacity onPress={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>
-              <Text style={styles.linkText}>
-                {mode === 'signin' ? t('auth.noAccount') : t('auth.haveAccount')}
-              </Text>
+            <TextInput
+              style={styles.input}
+              value={email}
+              onChangeText={setEmail}
+              placeholder={t('auth.email')}
+              placeholderTextColor={colors.textLight}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              textContentType="emailAddress"
+              editable={!busy}
+            />
+            <TextInput
+              style={styles.input}
+              value={password}
+              onChangeText={setPassword}
+              placeholder={t('auth.password')}
+              placeholderTextColor={colors.textLight}
+              autoCapitalize="none"
+              autoCorrect={false}
+              secureTextEntry
+              editable={!busy}
+              onSubmitEditing={handleEmailSubmit}
+            />
+            <TouchableOpacity
+              style={[styles.emailBtn, busy && { opacity: 0.6 }]}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+                handleEmailSubmit()
+              }}
+              disabled={busy}
+              activeOpacity={0.85}
+            >
+              {busy
+                ? <ActivityIndicator color={colors.onPrimary} />
+                : <Text style={styles.emailBtnText}>
+                    {mode === 'signin' ? t('auth.signInEmail') : t('auth.signUpEmail')}
+                  </Text>}
             </TouchableOpacity>
-            {mode === 'signin' && (
-              <TouchableOpacity onPress={handlePasswordReset}>
-                <Text style={styles.linkText}>{t('auth.forgot')}</Text>
+
+            <View style={styles.linkRow}>
+              <TouchableOpacity onPress={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>
+                <Text style={styles.linkText}>
+                  {mode === 'signin' ? t('auth.noAccount') : t('auth.haveAccount')}
+                </Text>
               </TouchableOpacity>
-            )}
-          </View>
+              {mode === 'signin' && (
+                <TouchableOpacity onPress={handlePasswordReset}>
+                  <Text style={styles.linkText}>{t('auth.forgot')}</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+            </>
+          ) : (
+            <TouchableOpacity
+              style={styles.emailToggle}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+                setShowEmail(true)
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.emailToggleText}>{t('auth.signInEmail')}</Text>
+            </TouchableOpacity>
+          )}
 
           <Text style={styles.terms}>
             {t('auth.agreePrefix')}

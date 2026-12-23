@@ -13,11 +13,18 @@ export default function AuthLayout() {
       return;
     }
     // A guest who was pushed here mid-task (create/join a circle) lands back
-    // on that screen once they finish signing in for real. A brand-new user
-    // who starts here from the default unauthenticated anchor has no history
-    // to pop, so this is a no-op for them.
-    if (state.status === 'authenticated' && router.canGoBack()) {
-      router.back();
+    // on that screen once they finish signing in for real -- router.back()
+    // returns them to exactly where they left off. A brand-new user who
+    // starts here from the default unauthenticated anchor has no history to
+    // pop, so router.back() used to be a no-op and left them stranded on
+    // this screen after a successful sign-up. replace('/') when there is
+    // nothing to go back to instead, which always lands on the home tab.
+    if (state.status === 'authenticated') {
+      if (router.canGoBack()) {
+        router.back();
+      } else {
+        router.replace('/');
+      }
     }
   }, [state.status]);
 

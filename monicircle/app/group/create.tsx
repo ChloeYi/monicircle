@@ -22,10 +22,12 @@ import Stepper from '../../components/Stepper'
 import { FEATURES } from '../../constants/features'
 import { t } from '@/i18n'
 import { notify } from '@/lib/confirm'
+import CircleIcon, { CIRCLE_ICONS } from '@/components/CircleIcon'
+import FloatingMascot from '@/components/FloatingMascot'
 
 const ALL_CATEGORIES = [
   { id: 'friends', label: 'Friends', icon: 'account-group-outline' },
-  { id: 'family', label: 'Family', icon: 'home-heart-outline' },
+  { id: 'family', label: 'Family', icon: 'home-heart' },
   { id: 'neighbor', label: 'Neighbor', icon: 'home-city-outline' },
   { id: 'church', label: 'Church', icon: 'church' },
   { id: 'work', label: 'Work', icon: 'briefcase-outline' },
@@ -34,16 +36,6 @@ const ALL_CATEGORIES = [
 ]
 const CATEGORIES = ALL_CATEGORIES.filter((c) => FEATURES.neighborCategory || c.id !== 'neighbor')
 
-const GROUP_EMOJIS = [
-  '💰', '💵', '👪', '🏠', '⛪', '🎓', '📚',
-  '✈️', '🧳', '🏖️',
-  '💍', '💐',
-  '🎨', '🎸', '📷', '🎮',
-  '⚽', '🏌️', '💪', '🏃',
-  '🍽️', '🍻', '☕',
-  '📰',
-  '🎉', '🍀', '⭐', '🎂', '🐶',
-]
 const GROUP_COLORS: { key: string; swatch: string }[] = [
   { key: 'blue', swatch: '#378ADD' },
   { key: 'teal', swatch: '#00CEC9' },
@@ -74,8 +66,8 @@ export default function CreateGroupScreen() {
       backgroundColor: colors.surface,
     },
     topbarCenter: { flex: 1, alignItems: 'center' },
-    topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-    topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
+    topbarTitle: { fontSize: 17, fontWeight: '500', color: colors.text },
+    topbarSub: { fontSize: 14, color: colors.textSecondary, marginTop: 1 },
     stepBar: {
       flexDirection: 'row',
       gap: 6,
@@ -89,18 +81,18 @@ export default function CreateGroupScreen() {
     stepDotActive: { backgroundColor: colors.primary },
     scroll: { padding: 16, gap: 20, paddingBottom: 32 },
     fieldWrap: { gap: 6 },
-    label: { fontSize: 14, fontWeight: '500', color: colors.text },
+    label: { fontSize: 16, fontWeight: '500', color: colors.text },
     input: {
       backgroundColor: colors.surface,
       borderWidth: 0.5,
       borderColor: colors.border,
       borderRadius: 10,
       padding: 12,
-      fontSize: 15,
+      fontSize: 17,
       color: colors.text,
     },
-    fieldHint: { fontSize: 12, color: colors.textLight },
-    warningText: { fontSize: 12, color: colors.danger },
+    fieldHint: { fontSize: 14, color: colors.textLight },
+    warningText: { fontSize: 14, color: colors.danger },
     catGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
     catPill: {
       flexDirection: 'row',
@@ -114,13 +106,13 @@ export default function CreateGroupScreen() {
       backgroundColor: colors.surface,
     },
     catPillActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
-    catLabel: { fontSize: 13, color: colors.textSecondary },
+    catLabel: { fontSize: 15, color: colors.textSecondary },
     catLabelActive: { color: colors.successText, fontWeight: '500' },
-    emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
     emojiPill: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
+      width: 48,
+      height: 48,
+      borderRadius: 24,
       alignItems: 'center',
       justifyContent: 'center',
       backgroundColor: colors.surface,
@@ -128,7 +120,7 @@ export default function CreateGroupScreen() {
       borderColor: colors.border,
     },
     emojiPillActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
-    emojiText: { fontSize: 20 },
+    emojiText: { fontSize: 25 },
     colorRow: { flexDirection: 'row', gap: 12 },
     colorSwatch: {
       width: 36,
@@ -153,10 +145,10 @@ export default function CreateGroupScreen() {
       gap: 4,
     },
     optCardActive: { borderWidth: 2, borderColor: colors.primary, backgroundColor: colors.primaryBg },
-    optIcon: { fontSize: 20 },
-    optTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
+    optIcon: { fontSize: 21 },
+    optTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
     optTitleActive: { color: colors.successText },
-    optSub: { fontSize: 12, color: colors.textSecondary },
+    optSub: { fontSize: 14, color: colors.textSecondary },
     optSubActive: { color: colors.primary },
     daysRow: { flexDirection: 'row', gap: 6 },
     dayPill: {
@@ -169,7 +161,7 @@ export default function CreateGroupScreen() {
       backgroundColor: colors.surface,
     },
     dayPillActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-    dayText: { fontSize: 12, color: colors.textSecondary },
+    dayText: { fontSize: 14, color: colors.textSecondary },
     dayTextActive: { color: colors.onPrimary, fontWeight: '500' },
     twoCol: { flexDirection: 'row', gap: 12 },
     potBox: {
@@ -179,8 +171,8 @@ export default function CreateGroupScreen() {
       alignItems: 'center',
       gap: 4,
     },
-    potLabel: { fontSize: 12, color: colors.primary },
-    potAmount: { fontSize: 22, fontWeight: '500', color: colors.successText },
+    potLabel: { fontSize: 14, color: colors.primary },
+    potAmount: { fontSize: 23, fontWeight: '500', color: colors.successText },
     summaryCard: {
       backgroundColor: colors.surface,
       borderWidth: 0.5,
@@ -189,10 +181,10 @@ export default function CreateGroupScreen() {
       padding: 16,
       gap: 12,
     },
-    summaryTitle: { fontSize: 16, fontWeight: '500', color: colors.text },
+    summaryTitle: { fontSize: 17, fontWeight: '500', color: colors.text },
     summaryRow: { flexDirection: 'row', justifyContent: 'space-between' },
-    summaryLabel: { fontSize: 14, color: colors.textSecondary },
-    summaryValue: { fontSize: 14, fontWeight: '500', color: colors.text },
+    summaryLabel: { fontSize: 16, color: colors.textSecondary },
+    summaryValue: { fontSize: 16, fontWeight: '500', color: colors.text },
     inviteBox: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -203,8 +195,8 @@ export default function CreateGroupScreen() {
       borderRadius: 10,
       padding: 14,
     },
-    inviteIcon: { fontSize: 18 },
-    inviteText: { fontSize: 15, color: colors.text },
+    inviteIcon: { fontSize: 19 },
+    inviteText: { fontSize: 17, color: colors.text },
     nextBtn: {
       backgroundColor: colors.primary,
       borderRadius: 12,
@@ -213,7 +205,7 @@ export default function CreateGroupScreen() {
       marginTop: 8,
     },
     nextBtnDisabled: { backgroundColor: colors.grayLight },
-    nextBtnText: { fontSize: 15, fontWeight: '500', color: colors.onPrimary },
+    nextBtnText: { fontSize: 17, fontWeight: '500', color: colors.onPrimary },
   })
 
   const router = useRouter()
@@ -319,7 +311,7 @@ export default function CreateGroupScreen() {
           <Text style={styles.topbarTitle}>{t('create.title')}</Text>
           <Text style={styles.topbarSub}>{t('create.stepOf', { step })}</Text>
         </View>
-        <View style={{ width: 32 }} />
+        <FloatingMascot size={30} accessory="coin" style={{ marginRight: -2 }} />
       </View>
 
       <View style={styles.stepBar}>
@@ -365,13 +357,17 @@ export default function CreateGroupScreen() {
               <View style={styles.fieldWrap}>
                 <Text style={styles.label}>{t('create.emoji')}</Text>
                 <View style={styles.emojiGrid}>
-                  {GROUP_EMOJIS.map((e) => (
+                  {CIRCLE_ICONS.map((name) => (
                     <TouchableOpacity
-                      key={e}
-                      style={[styles.emojiPill, form.emoji === e && styles.emojiPillActive]}
-                      onPress={() => update('emoji', form.emoji === e ? '' : e)}
+                      key={name}
+                      style={[styles.emojiPill, form.emoji === name && styles.emojiPillActive]}
+                      onPress={() => update('emoji', form.emoji === name ? '' : name)}
+                      activeOpacity={0.8}
                     >
-                      <Text style={styles.emojiText}>{e}</Text>
+                      <CircleIcon
+                        name={name}
+                        size={26}
+                      />
                     </TouchableOpacity>
                   ))}
                 </View>

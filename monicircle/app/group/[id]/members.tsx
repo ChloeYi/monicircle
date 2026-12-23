@@ -55,9 +55,9 @@ export default function MembersScreen() {
     badgeText: { fontSize: fontSize.xs, fontWeight: fontWeight.semibold },
     actions: { flexDirection: 'row', gap: spacing.xs },
     approveBtn: { backgroundColor: colors.primary, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 4 },
-    approveBtnText: { fontSize: 12, color: colors.surface, fontWeight: fontWeight.semibold },
+    approveBtnText: { fontSize: 14, color: colors.surface, fontWeight: fontWeight.semibold },
     rejectBtn: { backgroundColor: colors.danger + '15', borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: 4, borderWidth: 1, borderColor: colors.danger + '40' },
-    rejectBtnText: { fontSize: 12, color: colors.danger, fontWeight: fontWeight.semibold },
+    rejectBtnText: { fontSize: 14, color: colors.danger, fontWeight: fontWeight.semibold },
     footer: { gap: spacing.sm, marginTop: spacing.lg },
     shuffleBtn: {
       flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm,

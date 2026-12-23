@@ -26,6 +26,7 @@ import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 import { recordPositiveAction } from '@/lib/reviewPrompt';
 import { confirmAction, notify } from '@/lib/confirm';
+import FloatingMascot from '@/components/FloatingMascot';
 
 type MemberSummary = {
   id: string;
@@ -88,7 +89,7 @@ export default function CompleteScreen() {
       alignItems: 'center',
       gap: 4,
     },
-    statLabel: { fontSize: 12, color: colors.textSecondary, textAlign: 'center' },
+    statLabel: { fontSize: 14, color: colors.textSecondary, textAlign: 'center' },
     statValue: { fontSize: fontSize.sm, fontWeight: fontWeight.bold, color: colors.primary, textAlign: 'center' },
   
     section: { gap: spacing.md },
@@ -144,13 +145,13 @@ export default function CompleteScreen() {
       borderWidth: 1.5,
       borderColor: colors.surface,
     },
-    turnBadgeText: { fontSize: 12, color: colors.surface, fontWeight: fontWeight.bold },
+    turnBadgeText: { fontSize: 14, color: colors.surface, fontWeight: fontWeight.bold },
     memberInfo: { flex: 1, gap: 2 },
     memberName: { fontSize: fontSize.sm, fontWeight: fontWeight.semibold, color: colors.text },
-    memberMeta: { fontSize: 12, color: colors.textSecondary },
-    memberRefund: { fontSize: 12, color: colors.success, fontWeight: fontWeight.medium },
+    memberMeta: { fontSize: 14, color: colors.textSecondary },
+    memberRefund: { fontSize: 14, color: colors.success, fontWeight: fontWeight.medium },
     memberNetWrap: { alignItems: 'flex-end', gap: 2 },
-    memberNetLabel: { fontSize: 12, color: colors.textLight },
+    memberNetLabel: { fontSize: 14, color: colors.textLight },
     memberNet: { fontSize: fontSize.sm, fontWeight: fontWeight.bold },
   
     notice: {
@@ -314,7 +315,11 @@ export default function CompleteScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         {/* Hero */}
         <View style={styles.hero}>
-          <MaterialCommunityIcons name="party-popper" size={56} color={colors.primary} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <FloatingMascot size={48} accessory="gift" delay={0} />
+            <MaterialCommunityIcons name="party-popper" size={44} color={colors.primary} />
+            <FloatingMascot size={48} accessory="star" flip delay={500} />
+          </View>
           <Text style={styles.heroTitle}>{group.title}</Text>
           <Text style={styles.heroSub}>
             {isAlreadyComplete ? t('complete.roundsDone', { n: totalRounds }) : t('complete.roundsPlanned', { n: totalRounds })}

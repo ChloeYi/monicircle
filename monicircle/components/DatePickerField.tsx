@@ -55,7 +55,7 @@ export default function DatePickerField({ value, onChange, placeholder }: Props)
       paddingHorizontal: 14,
       paddingVertical: 13,
     },
-    triggerText: { fontSize: 15, color: colors.text, fontWeight: '500' },
+    triggerText: { fontSize: 17, color: colors.text, fontWeight: '500' },
     placeholder: { color: colors.textLight, fontWeight: '400' },
     backdrop: {
       flex: 1,
@@ -83,12 +83,12 @@ export default function DatePickerField({ value, onChange, placeholder }: Props)
       marginBottom: 12,
     },
     navBtn: { padding: 4, borderRadius: 8 },
-    headerTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+    headerTitle: { fontSize: 17, fontWeight: '700', color: colors.text },
     weekRow: { flexDirection: 'row', marginBottom: 6 },
     weekday: {
       flex: 1,
       textAlign: 'center',
-      fontSize: 13,
+      fontSize: 15,
       fontWeight: '600',
       color: colors.textSecondary,
     },
@@ -102,7 +102,7 @@ export default function DatePickerField({ value, onChange, placeholder }: Props)
     },
     cellSelected: { backgroundColor: colors.primary },
     cellToday: { borderWidth: 1.5, borderColor: colors.primaryLight },
-    dayText: { fontSize: 15, color: colors.text },
+    dayText: { fontSize: 17, color: colors.text },
     dayTextSelected: { color: colors.onPrimary, fontWeight: '700' },
     footer: {
       flexDirection: 'row',
@@ -111,8 +111,8 @@ export default function DatePickerField({ value, onChange, placeholder }: Props)
       gap: 8,
     },
     footerBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 10 },
-    clearText: { fontSize: 15, fontWeight: '600', color: colors.textSecondary },
-    closeText: { fontSize: 15, fontWeight: '700', color: colors.primary },
+    clearText: { fontSize: 17, fontWeight: '600', color: colors.textSecondary },
+    closeText: { fontSize: 17, fontWeight: '700', color: colors.primary },
   })
 
   const [open, setOpen] = useState(false)

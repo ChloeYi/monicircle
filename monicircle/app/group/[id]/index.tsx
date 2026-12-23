@@ -16,6 +16,7 @@ import { useAuth } from '@/context/auth'
 import { t, isKorean } from '@/i18n'
 import { subscribeGroup, getGroupMembers, getActiveRound, getUserProfile } from '@/firebase/groups'
 import { getMyProofForRound, subscribeProofs, type PaymentProof } from '@/firebase/proofs'
+import FloatingMascot from '@/components/FloatingMascot'
 
 const SVG_SIZE = 300
 const CX = 150
@@ -81,11 +82,11 @@ function RotationCircle({ slots, currentRound, totalRounds, targetTotal, joined,
           return (
             <React.Fragment key={`slot-${i}`}>
               <Circle cx={mx} cy={my} r={dotR} fill={dotFill} stroke={dotStroke} strokeWidth={1.5} />
-              <SvgText x={mx} y={my + 4} textAnchor="middle" fontSize={11} fontWeight="700" fill={textFill} fontFamily="Pretendard-Bold">
+              <SvgText x={mx} y={my + 4} textAnchor="middle" fontSize={16} fontWeight="700" fill={textFill} fontFamily="Pretendard-Bold">
                 {s.initials}
               </SvgText>
               {!!firstName && (
-                <SvgText x={mx} y={ny} textAnchor="middle" fontSize={9} fontWeight="600" fill={colors.textSecondary} fontFamily="Pretendard-SemiBold">
+                <SvgText x={mx} y={ny} textAnchor="middle" fontSize={14} fontWeight="700" fill={colors.text} fontFamily="Pretendard-SemiBold">
                   {firstName}
                 </SvgText>
               )}
@@ -93,10 +94,10 @@ function RotationCircle({ slots, currentRound, totalRounds, targetTotal, joined,
           )
         })}
         {/* Center label */}
-        <SvgText x={CX} y={CY - 8} textAnchor="middle" fontSize={22} fontWeight="500" fill={colors.text} fontFamily="Pretendard-Medium">
+        <SvgText x={CX} y={CY - 8} textAnchor="middle" fontSize={28} fontWeight="700" fill={colors.text} fontFamily="Pretendard-Bold">
           {isForming ? t('group.recruitingShort') : t('group.roundNo', { n: currentRound })}
         </SvgText>
-        <SvgText x={CX} y={CY + 18} textAnchor="middle" fontSize={16} fill={colors.textSecondary} fontFamily="Pretendard-Regular">
+        <SvgText x={CX} y={CY + 18} textAnchor="middle" fontSize={18} fontWeight="600" fill={colors.textSecondary} fontFamily="Pretendard-SemiBold">
           {isForming
             ? t('group.joinedOf', { n: joined ?? 0, total: targetTotal })
             : t('group.ofTotal', { n: targetTotal })}
@@ -123,8 +124,8 @@ export default function GroupDetailScreen() {
     },
     backBtn: { padding: 4 },
     topbarCenter: { flex: 1, alignItems: 'center' },
-    topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-    topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
+    topbarTitle: { fontSize: 19, fontWeight: '700', color: colors.text },
+    topbarSub: { fontSize: 15, color: colors.textSecondary, marginTop: 1 },
     menuBtn: { padding: 4 },
     myPaymentBtn: {
       flexDirection: 'row',
@@ -153,23 +154,24 @@ export default function GroupDetailScreen() {
       justifyContent: 'center',
     },
     myPaymentBtnDone: { borderColor: colors.successBg },
-    myPaymentTitle: { fontSize: 14, fontWeight: '500', color: colors.text },
-    myPaymentSub: { fontSize: 12, color: colors.textSecondary, marginTop: 2 },
+    myPaymentTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
+    myPaymentSub: { fontSize: 15, color: colors.textSecondary, marginTop: 2 },
     proofBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
     proofBadgeWarn: { backgroundColor: colors.warningBg },
     proofBadgeDone: { backgroundColor: colors.successBg },
     proofBadgeDanger: { backgroundColor: colors.dangerBg },
-    proofBadgeText: { fontSize: 12, fontWeight: '500' },
+    proofBadgeText: { fontSize: 15, fontWeight: '700' },
     heroCard: {
       backgroundColor: colors.primary,
       margin: 16,
       borderRadius: 14,
       padding: 16,
       alignItems: 'center',
+      position: 'relative',
     },
-    heroLabel: { fontSize: 12, color: colors.primaryLighter, marginBottom: 4 },
-    heroAmount: { fontSize: 28, fontWeight: '500', color: colors.onPrimary },
-    heroSub: { fontSize: 13, color: colors.primaryLighter, marginTop: 4 },
+    heroLabel: { fontSize: 15, fontWeight: '600', color: colors.onPrimary, marginBottom: 4 },
+    heroAmount: { fontSize: 40, fontWeight: '700', color: colors.onPrimary },
+    heroSub: { fontSize: 16, fontWeight: '600', color: colors.onPrimary, marginTop: 4 },
     progressBar: {
       width: '100%',
       height: 6,
@@ -183,7 +185,7 @@ export default function GroupDetailScreen() {
       backgroundColor: colors.onPrimary,
       borderRadius: 2,
     },
-    heroProgress: { fontSize: 12, color: colors.onPrimary, marginTop: 6 },
+    heroProgress: { fontSize: 16, fontWeight: '700', color: colors.onPrimary, marginTop: 6 },
     circleSection: {
       alignItems: 'center',
       paddingVertical: 8,
@@ -199,8 +201,8 @@ export default function GroupDetailScreen() {
       gap: 8,
     },
     sectionLabel: {
-      fontSize: 12,
-      fontWeight: '500',
+      fontSize: 15,
+      fontWeight: '700',
       color: colors.textSecondary,
       letterSpacing: 0.5,
     },
@@ -227,10 +229,10 @@ export default function GroupDetailScreen() {
       justifyContent: 'center',
       flexShrink: 0,
     },
-    avatarText: { fontSize: 12, fontWeight: '500' },
+    avatarText: { fontSize: 15, fontWeight: '700' },
     payInfo: { flex: 1 },
-    payName: { fontSize: 14, fontWeight: '500', color: colors.text },
-    payMeta: { fontSize: 12, color: colors.textSecondary },
+    payName: { fontSize: 18, fontWeight: '700', color: colors.text },
+    payMeta: { fontSize: 16, fontWeight: '600', color: colors.textSecondary },
     badge: {
       paddingHorizontal: 8,
       paddingVertical: 3,
@@ -240,7 +242,7 @@ export default function GroupDetailScreen() {
     badgeWarn: { backgroundColor: colors.warningBg },
     badgeDanger: { backgroundColor: colors.dangerBg },
     badgeNeutral: { backgroundColor: colors.grayBg },
-    badgeText: { fontSize: 12, fontWeight: '500' },
+    badgeText: { fontSize: 15, fontWeight: '700' },
     tabBar: {
       flexDirection: 'row',
       borderTopWidth: 0.5,
@@ -253,7 +255,7 @@ export default function GroupDetailScreen() {
       paddingVertical: 8,
       gap: 2,
     },
-    tabLabel: { fontSize: 12, color: colors.textLight },
+    tabLabel: { fontSize: 14, fontWeight: '600', color: colors.textLight },
     tabLabelActive: { color: colors.primary },
   })
 
@@ -392,6 +394,11 @@ export default function GroupDetailScreen() {
 
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.heroCard}>
+          <FloatingMascot
+            size={46}
+            accessory="coin"
+            style={{ position: 'absolute', top: -14, right: 10 }}
+          />
           <Text style={styles.heroLabel}>
             {isForming ? t('group.expectedPot') : t('group.thisRoundRecipient')}
           </Text>

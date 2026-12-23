@@ -18,6 +18,7 @@ import { spacing, fontSize, radius, fontWeight } from '@/constants/theme';
 import { t } from '@/i18n';
 import { isKorean } from '@/i18n';
 import { notify } from '@/lib/confirm';
+import FloatingMascot from '@/components/FloatingMascot';
 
 type PaymentMethod = 'kakao' | 'toss' | 'bank';
 
@@ -39,7 +40,7 @@ export default function JoinGroupScreen() {
       paddingHorizontal: spacing.lg, paddingVertical: spacing.md,
       backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border,
     },
-    back: { fontSize: 28, color: colors.primary, lineHeight: 30 },
+    back: { fontSize: 29, color: colors.primary, lineHeight: 30 },
     headerTitle: { fontSize: fontSize.lg, fontWeight: fontWeight.bold, color: colors.text },
     content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxl },
     groupCard: {
@@ -59,7 +60,7 @@ export default function JoinGroupScreen() {
       alignItems: 'center', gap: spacing.md, borderWidth: 1, borderColor: colors.success + '40',
     },
     alreadyText: { fontSize: fontSize.md, color: colors.success, fontWeight: fontWeight.semibold },
-    alreadySub: { marginTop: 6, fontSize: 13, color: colors.textSecondary, textAlign: 'center' },
+    alreadySub: { marginTop: 6, fontSize: 15, color: colors.textSecondary, textAlign: 'center' },
     goBtn: { backgroundColor: colors.primary, borderRadius: radius.lg, paddingHorizontal: spacing.xl, paddingVertical: spacing.md },
     goBtnText: { fontSize: fontSize.md, color: colors.surface, fontWeight: fontWeight.semibold },
     sectionTitle: { fontSize: fontSize.md, fontWeight: fontWeight.bold, color: colors.text },
@@ -154,6 +155,7 @@ export default function JoinGroupScreen() {
           <Text style={styles.back}>‹</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('group.joinTitle')}</Text>
+        <FloatingMascot size={28} accessory="heart" style={{ marginLeft: 'auto' }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>

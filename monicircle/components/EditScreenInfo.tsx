@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 4,
   },
   getStartedText: {
-    fontSize: 17,
+    fontSize: 18,
     lineHeight: 24,
     textAlign: 'center',
   },

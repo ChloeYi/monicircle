@@ -28,8 +28,8 @@ export default function ScheduleScreen() {
   const { colors } = useTheme();
   const styles = StyleSheet.create({
     emptyWrap: { alignItems: 'center', justifyContent: 'center', paddingTop: 96, gap: 10 },
-    emptyTitle: { fontSize: 16, fontWeight: '600', color: colors.text },
-    emptyBody: { fontSize: 13, color: colors.textSecondary, textAlign: 'center', paddingHorizontal: 32 },
+    emptyTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
+    emptyBody: { fontSize: 15, color: colors.textSecondary, textAlign: 'center', paddingHorizontal: 32 },
     container: { flex: 1, backgroundColor: colors.background },
     topbar: {
       flexDirection: 'row',
@@ -41,8 +41,8 @@ export default function ScheduleScreen() {
       backgroundColor: colors.surface,
     },
     topbarCenter: { flex: 1, alignItems: 'center' },
-    topbarTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
-    topbarSub: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
+    topbarTitle: { fontSize: 17, fontWeight: '500', color: colors.text },
+    topbarSub: { fontSize: 14, color: colors.textSecondary, marginTop: 1 },
     scroll: { padding: 16, gap: 12, paddingBottom: 32 },
     summaryRow: {
       flexDirection: 'row',
@@ -57,10 +57,10 @@ export default function ScheduleScreen() {
       borderWidth: 0.5,
       borderColor: colors.border,
     },
-    summaryLabel: { fontSize: 12, color: colors.textSecondary, marginBottom: 4 },
-    summaryValue: { fontSize: 15, fontWeight: '500', color: colors.text },
+    summaryLabel: { fontSize: 14, color: colors.textSecondary, marginBottom: 4 },
+    summaryValue: { fontSize: 17, fontWeight: '500', color: colors.text },
     sectionLabel: {
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '500',
       color: colors.textSecondary,
       letterSpacing: 0.5,
@@ -98,17 +98,17 @@ export default function ScheduleScreen() {
     },
     roundBadgeDone: { backgroundColor: colors.infoBg },
     roundBadgeActive: { backgroundColor: colors.primary },
-    roundBadgeText: { fontSize: 12, fontWeight: '500', color: colors.textSecondary },
+    roundBadgeText: { fontSize: 14, fontWeight: '500', color: colors.textSecondary },
     scheduleInfo: { flex: 1 },
-    scheduleName: { fontSize: 14, color: colors.text },
-    scheduleDate: { fontSize: 12, color: colors.textSecondary, marginTop: 1 },
-    activeTag: { color: colors.primary, fontSize: 12 },
-    scheduleAmount: { fontSize: 13, color: colors.textSecondary, flexShrink: 0 },
+    scheduleName: { fontSize: 16, color: colors.text },
+    scheduleDate: { fontSize: 14, color: colors.textSecondary, marginTop: 1 },
+    activeTag: { color: colors.primary, fontSize: 14 },
+    scheduleAmount: { fontSize: 15, color: colors.textSecondary, flexShrink: 0 },
     badge: { paddingHorizontal: 7, paddingVertical: 2, borderRadius: 20 },
     badgeSuccess: { backgroundColor: colors.successBg },
     badgeInfo: { backgroundColor: colors.infoBg },
     badgeGray: { backgroundColor: colors.grayBg },
-    badgeText: { fontSize: 12, fontWeight: '500' },
+    badgeText: { fontSize: 14, fontWeight: '500' },
     calendarBtn: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -121,7 +121,7 @@ export default function ScheduleScreen() {
       padding: 14,
       marginTop: 4,
     },
-    calendarBtnText: { fontSize: 15, color: colors.text },
+    calendarBtnText: { fontSize: 17, color: colors.text },
   })
 
   const router = useRouter()

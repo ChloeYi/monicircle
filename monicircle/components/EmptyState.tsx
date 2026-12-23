@@ -24,14 +24,17 @@ export const ILLUSTRATIONS = {
 } as const
 
 type Props = {
-  illustration: ImageSourcePropType
+  // Either a static illustration image, or a live `scene` (e.g. animated
+  // mascots) to render in its place. Pass one or the other.
+  illustration?: ImageSourcePropType
+  scene?: React.ReactNode
   title: string
   body?: string
   size?: number
   compact?: boolean
 }
 
-export default function EmptyState({ illustration, title, body, size = 148, compact }: Props) {
+export default function EmptyState({ illustration, scene, title, body, size = 128, compact }: Props) {
   const { colors } = useTheme();
   const styles = StyleSheet.create({
     wrap: {
@@ -58,7 +61,30 @@ export default function EmptyState({ illustration, title, body, size = 148, comp
 
   return (
     <View style={[styles.wrap, compact && styles.compact]}>
-      <Image source={illustration} style={{ width: size, height: size }} resizeMode="contain" />
+      {/* The artwork has its own pale backdrop baked in, so it's masked to a
+          circle -- a square block of light grey reads as a bug on dark theme. */}
+      {scene ? (
+        <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+          {scene}
+        </View>
+      ) : (
+        <View
+          style={{
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            overflow: 'hidden',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Image
+            source={illustration}
+            style={{ width: size * 1.02, height: size * 1.02 }}
+            resizeMode="cover"
+          />
+        </View>
+      )}
       <Text style={styles.title}>{title}</Text>
       {body ? <Text style={styles.body}>{body}</Text> : null}
     </View>

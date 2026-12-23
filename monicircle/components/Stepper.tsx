@@ -42,7 +42,7 @@ export default function Stepper({
       minWidth: 0,
       paddingHorizontal: 14,
       paddingVertical: 12,
-      fontSize: 15,
+      fontSize: 17,
       color: colors.text,
       fontWeight: '500',
     },

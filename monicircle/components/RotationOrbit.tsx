@@ -39,8 +39,8 @@ export default function RotationOrbit({ members, currentRound, centerSub }: Prop
     initial: { fontWeight: '600' },
     center: { position: 'absolute', left: CX - 70, top: CY - 34, width: 140, alignItems: 'center' },
     centerBig: { fontSize: 40, fontWeight: '600', color: colors.text, letterSpacing: -1 },
-    centerTotal: { fontSize: 22, fontWeight: '500', color: colors.textSecondary },
-    centerSub: { marginTop: 4, fontSize: 15, fontWeight: '600', color: colors.primary },
+    centerTotal: { fontSize: 23, fontWeight: '500', color: colors.textSecondary },
+    centerSub: { marginTop: 4, fontSize: 17, fontWeight: '600', color: colors.primary },
   })
 
   const total = members.length
