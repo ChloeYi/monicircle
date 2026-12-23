@@ -128,11 +128,7 @@ export default function PaywallScreen() {
           </View>
 
           {!iapAvailable || !offering ? (
-            <Text style={styles.unavailableText}>
-              {!iapAvailable
-                ? 'Coming soon.'
-                : t('paywall.restoreNoneBody')}
-            </Text>
+            <Text style={styles.unavailableText}>{t('paywall.iapUnavailable')}</Text>
           ) : (
             offering.packages.map((pkg) => {
               const isYearly = pkg.identifier.toLowerCase().includes('annual') || pkg.identifier.toLowerCase().includes('year');

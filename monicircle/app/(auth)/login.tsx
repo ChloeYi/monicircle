@@ -129,18 +129,21 @@ export default function LoginScreen() {
       alignItems: 'center',
     },
     logoBox: {
-      width: 84,
-      height: 84,
-      borderRadius: 42,
+      // 2026-12-17: Chloe asked for the mascot ~2x bigger on first launch --
+      // it was getting lost at 84px. marginBottom trimmed a bit so the
+      // bigger mascot doesn't crowd out the illustration below it.
+      width: 160,
+      height: 160,
+      borderRadius: 80,
       overflow: 'hidden',
       alignItems: 'center',
       justifyContent: 'center',
-      marginBottom: 16,
+      marginBottom: 10,
       backgroundColor: colors.surface,
     },
     logoImage: {
-      width: 84,
-      height: 84,
+      width: 160,
+      height: 160,
     },
     logoCircleOuter: {
       width: 40,
@@ -337,7 +340,7 @@ export default function LoginScreen() {
     },
   })
 
-  const { state, signInWithEmail, signUpWithEmail, signInWithApple } = useAuth()
+  const { state, signInWithEmail, signUpWithEmail, signInWithApple, continueAsGuest } = useAuth()
   const isLoading = state.status === 'loading'
   const googleConfigured = hasGoogleClientId()
 
@@ -466,8 +469,12 @@ export default function LoginScreen() {
         <View style={styles.buttonSection}>
           <TouchableOpacity
             style={styles.guestBtn}
-            onPress={() => {
+            onPress={async () => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+              // 로그아웃 직후처럼 상태가 'unauthenticated'일 때는 (tabs)가 보호된
+              // 라우트 밖이라 router.replace만으로는 들어가지지 않는다 — 실제로
+              // 익명 로그인을 해서 'guest' 상태로 바꾼 뒤에 이동한다.
+              await continueAsGuest().catch(() => {})
               router.replace('/(tabs)')
             }}
             activeOpacity={0.7}

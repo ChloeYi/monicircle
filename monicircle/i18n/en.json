@@ -522,6 +522,7 @@
     "purchaseSuccessBody": "You can now run more than one circle.",
     "limitTitle": "Your first circle is free",
     "limitBody": "Leading a second circle needs Pro. Joining as a member stays free either way.",
-    "goProButton": "See Pro"
+    "goProButton": "See Pro",
+    "iapUnavailable": "Subscriptions aren't available right now. Please try again later."
   }
 }
