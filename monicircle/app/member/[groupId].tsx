@@ -4,9 +4,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Alert,
   ActivityIndicator,
   Platform,
+  Modal,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../components/AppText'
@@ -153,6 +153,46 @@ export default function MemberViewScreen() {
     tabBtn: { flex: 1, alignItems: 'center', paddingVertical: 8, gap: 2 },
     tabLabel: { fontSize: 14, color: colors.textLight },
     tabLabelActive: { color: colors.primary },
+    modalWrap: {
+      flex: 1,
+      justifyContent: 'flex-end',
+      backgroundColor: 'rgba(0,0,0,0.5)',
+    },
+    sheet: {
+      backgroundColor: colors.surface,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      padding: 20,
+      paddingBottom: 32,
+      gap: 12,
+    },
+    sheetTitle: { fontSize: 19, fontWeight: '700', color: colors.text },
+    sheetBody: { fontSize: 15, color: colors.textSecondary, lineHeight: 20 },
+    dropBox: {
+      borderWidth: 1.5,
+      borderStyle: 'dashed',
+      borderColor: colors.primaryLighter,
+      borderRadius: 14,
+      paddingVertical: 28,
+      alignItems: 'center',
+      gap: 8,
+      marginTop: 4,
+    },
+    dropText: { fontSize: 16, fontWeight: '600', color: colors.primary },
+    sheetBtnRow: { flexDirection: 'row', gap: 10, marginTop: 4 },
+    sheetBtn: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      paddingVertical: 14,
+    },
+    sheetBtnText: { fontSize: 16, fontWeight: '700', color: colors.onPrimary },
+    sheetCancel: { alignItems: 'center', paddingVertical: 10 },
+    sheetCancelText: { fontSize: 16, color: colors.textSecondary },
   })
 
   const router = useRouter()
@@ -162,6 +202,7 @@ export default function MemberViewScreen() {
 
   const [proof, setProof] = useState<PaymentProof | null>(null)
   const [uploading, setUploading] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
   // The round, amount and recipient a proof is filed against must come from
   // the circle itself. They used to be hardcoded, so every proof was recorded
   // against round 4 with a recipient who does not exist.
@@ -229,11 +270,10 @@ export default function MemberViewScreen() {
       handleUpload('gallery')
       return
     }
-    Alert.alert(t('payment.uploadPrompt'), t('payment.uploadPromptBody'), [
-      { text: 'Camera', onPress: () => handleUpload('camera') },
-      { text: 'Gallery', onPress: () => handleUpload('gallery') },
-      { text: 'Cancel', style: 'cancel' },
-    ])
+    // 예전엔 OS 기본 Alert 팝업(영어 "Camera"/"Gallery" 고정 텍스트)이 떴는데,
+    // 지금은 샘플 화면("Example circles")에서 쓰던 예쁜 바텀시트와 똑같은
+    // 모양으로 보여주고, 실제 업로드(handleUpload)로 연결한다.
+    setPickerOpen(true)
   }
 
   return (
@@ -325,6 +365,47 @@ export default function MemberViewScreen() {
           </TouchableOpacity>
         ))}
       </View>
+
+      <Modal visible={pickerOpen} transparent animationType="slide" onRequestClose={() => setPickerOpen(false)}>
+        <View style={styles.modalWrap}>
+          <View style={styles.sheet}>
+            <Text style={styles.sheetTitle}>{t('payment.uploadPrompt')}</Text>
+            <Text style={styles.sheetBody}>{t('payment.uploadPromptBody')}</Text>
+
+            <View style={styles.dropBox}>
+              <MaterialCommunityIcons name="image-plus" size={34} color={colors.primary} />
+              <Text style={styles.dropText}>{t('payment.receiptPhoto')}</Text>
+            </View>
+
+            <View style={styles.sheetBtnRow}>
+              <TouchableOpacity
+                style={styles.sheetBtn}
+                onPress={() => {
+                  setPickerOpen(false)
+                  handleUpload('gallery')
+                }}
+              >
+                <MaterialCommunityIcons name="image-outline" size={19} color={colors.onPrimary} />
+                <Text style={styles.sheetBtnText}>{t('payment.library')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.sheetBtn}
+                onPress={() => {
+                  setPickerOpen(false)
+                  handleUpload('camera')
+                }}
+              >
+                <MaterialCommunityIcons name="camera-outline" size={19} color={colors.onPrimary} />
+                <Text style={styles.sheetBtnText}>{t('payment.camera')}</Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity style={styles.sheetCancel} onPress={() => setPickerOpen(false)}>
+              <Text style={styles.sheetCancelText}>{t('common.cancel')}</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   )
 }
