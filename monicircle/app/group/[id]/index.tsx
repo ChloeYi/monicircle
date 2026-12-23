@@ -7,8 +7,8 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../../components/AppText'
-import Svg, { Circle, Text as SvgText } from 'react-native-svg'
 import { useRouter, useLocalSearchParams } from 'expo-router'
+import RotationOrbit, { type OrbitMember } from '@/components/RotationOrbit'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useTheme } from '../../../context/theme';
 import { FEATURES } from '../../../constants/features'
@@ -19,93 +19,6 @@ import { getMyProofForRound, subscribeProofs, type PaymentProof } from '@/fireba
 import FloatingMascot from '@/components/FloatingMascot'
 
 const SVG_SIZE = 300
-const CX = 150
-const CY = 150
-const R = 105
-const SW = 22
-
-function RotationCircle({ slots, currentRound, totalRounds, targetTotal, joined, styles }: any) {
-  const { colors } = useTheme()
-  const circumference = 2 * Math.PI * R
-  // Arc ends exactly at active member's dot position (index = currentRound - 1).
-  // Before the circle starts currentRound is 0, which made this negative --
-  // SVG draws a negative dasharray as a solid ring, so clamp at zero.
-  const arcLength = Math.max(0, (currentRound - 1) / Math.max(totalRounds, 1)) * circumference
-  const isForming = !currentRound
-  const count = slots.length || 1
-
-  return (
-    <View style={styles.circleWrap}>
-      <Svg width={SVG_SIZE} height={SVG_SIZE}>
-        {/* Background ring */}
-        <Circle cx={CX} cy={CY} r={R} fill="none" stroke={colors.border} strokeWidth={SW} />
-        {/* Progress arc — starts at 12 o'clock (strokeDashoffset = circ/4), ends at active member */}
-        <Circle
-          cx={CX} cy={CY} r={R}
-          fill="none"
-          stroke={colors.primary}
-          strokeWidth={SW}
-          strokeDasharray={`${arcLength} ${circumference}`}
-          strokeDashoffset={circumference / 4}
-          strokeLinecap="butt"
-        />
-        {/* Slots — faint placeholders for empty seats, solid for joined members */}
-        {slots.map((s: any, i: number) => {
-          const angle = (i / count) * 2 * Math.PI - Math.PI / 2
-          const mx = CX + Math.cos(angle) * R
-          const my = CY + Math.sin(angle) * R
-
-          // Empty seat — faint dashed placeholder
-          if (!s.filled) {
-            return (
-              <Circle
-                key={`empty-${i}`}
-                cx={mx} cy={my} r={17}
-                fill={colors.surface}
-                stroke={colors.textLight}
-                strokeWidth={1.5}
-                strokeDasharray="3 3"
-              />
-            )
-          }
-
-          const isActive = s.status === 'active'
-          const isDone = s.status === 'done'
-          const dotR = isActive ? 20 : 18
-          const dotFill = isActive ? colors.primary : isDone ? colors.primaryLighter : colors.surface
-          const dotStroke = isActive ? colors.primary : isDone ? colors.primary : colors.textLight
-          const textFill = isActive ? colors.onPrimary : colors.text
-          const firstName = (s.name || '').split(' ')[0]
-          // Put the name above dots in the top half, below dots in the bottom half
-          const nameAbove = Math.sin(angle) < -0.1
-          const ny = nameAbove ? my - dotR - 6 : my + dotR + 13
-          return (
-            <React.Fragment key={`slot-${i}`}>
-              <Circle cx={mx} cy={my} r={dotR} fill={dotFill} stroke={dotStroke} strokeWidth={1.5} />
-              <SvgText x={mx} y={my + 4} textAnchor="middle" fontSize={16} fontWeight="700" fill={textFill} fontFamily="Pretendard-Bold">
-                {s.initials}
-              </SvgText>
-              {!!firstName && (
-                <SvgText x={mx} y={ny} textAnchor="middle" fontSize={14} fontWeight="700" fill={colors.text} fontFamily="Pretendard-SemiBold">
-                  {firstName}
-                </SvgText>
-              )}
-            </React.Fragment>
-          )
-        })}
-        {/* Center label */}
-        <SvgText x={CX} y={CY - 8} textAnchor="middle" fontSize={28} fontWeight="700" fill={colors.text} fontFamily="Pretendard-Bold">
-          {isForming ? t('group.recruitingShort') : t('group.roundNo', { n: currentRound })}
-        </SvgText>
-        <SvgText x={CX} y={CY + 18} textAnchor="middle" fontSize={18} fontWeight="600" fill={colors.textSecondary} fontFamily="Pretendard-SemiBold">
-          {isForming
-            ? t('group.joinedOf', { n: joined ?? 0, total: targetTotal })
-            : t('group.ofTotal', { n: targetTotal })}
-        </SvgText>
-      </Svg>
-    </View>
-  )
-}
 
 export default function GroupDetailScreen() {
   const { colors, tones } = useTheme();
@@ -331,25 +244,22 @@ export default function GroupDetailScreen() {
     // read 100% complete before anyone had paid anything.
     : (totalRounds > 0 ? (currentRound - 1) / totalRounds : 0)
 
-  // Build circle members from turn order
-  const circleMembers = members
-    .sort((a, b) => (a.turnNumber ?? 99) - (b.turnNumber ?? 99))
-    .map((m) => ({
-      name: m.userName ?? '',
-      initials: m.userName?.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2) ?? '??',
-      turn: m.turnNumber ?? 0,
-      status: m.turnNumber < currentRound ? 'done' : m.turnNumber === currentRound ? 'active' : 'upcoming',
-    }))
-
   // Target seats: show all planned slots (faint) so joined members fill in as they're approved
   // Once the circle starts there is exactly one round per joined member,
   // so the orbit has to count those -- not the originally planned size,
   // which made the hero say "1 of 1" while the orbit said "of 8".
   const targetTotal = isForming ? (group?.totalMembers ?? members.length ?? 1) : totalRounds
-  const slots = Array.from(
-    { length: Math.max(targetTotal, circleMembers.length, 1) },
-    (_, i) => (circleMembers[i] ? { ...circleMembers[i], filled: true } : { filled: false }),
-  )
+
+  // Pretty ring (same look as the "example circles" preview on the home tab):
+  // members placed around a circle, current recipient rotated to the top.
+  const orbitMembers: OrbitMember[] = members
+    .sort((a, b) => (a.turnNumber ?? 99) - (b.turnNumber ?? 99))
+    .map((m) => ({
+      id: m.userId,
+      initial: m.userName?.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2) ?? '??',
+      turnNumber: m.turnNumber ?? 0,
+      isMe: m.userId === user?.uid,
+    }))
 
   // Build payment status rows
   const approvedProofIds = new Set(proofs.filter((p) => p.status === 'approved').map((p) => p.userId))
@@ -419,7 +329,11 @@ export default function GroupDetailScreen() {
         </View>
 
         <View style={styles.circleSection}>
-          <RotationCircle slots={slots} currentRound={currentRound} totalRounds={totalRounds || 1} targetTotal={targetTotal} joined={members.length} styles={styles} />
+          <RotationOrbit
+            members={orbitMembers}
+            currentRound={currentRound}
+            centerSub={isForming ? t('group.recruitingShort') : t('group.ofTotal', { n: targetTotal })}
+          />
         </View>
 
         {!isForming && !isRecipientThisRound && (
