@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Platform, View } from 'react-native'
 import { useSubscription } from '@/context/subscription'
+import * as TrackingTransparency from 'expo-tracking-transparency'
 
 // Google 공식 테스트 배너 ID (개발 중엔 항상 이걸 써야 함 — 실제 ID로 테스트 클릭 시 계정 정지됨).
 // 플랫폼마다 테스트 ID가 다르다.
@@ -37,7 +38,23 @@ export default function AdBanner() {
     try {
       if (ads && !initialized) {
         initialized = true
-        ads.default().initialize().catch(() => {})
+        // Apple App Tracking Transparency (Guideline 5.1.2(i)): 광고 SDK를
+        // 초기화하기 전에 iOS 시스템 추적 권한 창을 먼저 띄운다. 실제로는
+        // requestNonPersonalizedAdsOnly 를 항상 true 로 보내므로 이 권한의
+        // 허용 여부가 광고 동작을 바꾸진 않지만, iOS 정책상 추적과 관련될 수
+        // 있는 어떤 동의/안내 UI(광고 SDK의 EU 동의 메시지 포함)보다 먼저
+        // 이 시스템 프롬프트가 사용자에게 제시되어야 한다.
+        const start = async () => {
+          if (Platform.OS === 'ios') {
+            try {
+              await TrackingTransparency.requestTrackingPermissionsAsync()
+            } catch {
+              // 권한 API 자체가 없는 빌드(개발 빌드 등)에서도 광고 초기화는 계속한다
+            }
+          }
+          ads.default().initialize().catch(() => {})
+        }
+        start()
       }
     } catch {
       // 네이티브 광고 모듈이 없는 빌드(예: 광고 추가 전 개발 빌드)에서 조용히 무시

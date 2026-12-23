@@ -353,7 +353,7 @@ export default function LoginScreen() {
     },
   })
 
-  const { state, signInWithEmail, signUpWithEmail, signInWithApple } = useAuth()
+  const { state, signInWithEmail, signUpWithEmail, signInWithApple, continueAsGuest } = useAuth()
   const isLoading = state.status === 'loading'
   const googleConfigured = hasGoogleClientId()
 
@@ -417,8 +417,12 @@ export default function LoginScreen() {
         <View style={styles.buttonSection}>
           <TouchableOpacity
             style={styles.guestBtn}
-            onPress={() => {
+            onPress={async () => {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+              // 로그아웃 직후처럼 상태가 'unauthenticated'일 때는 (tabs)가 보호된
+              // 라우트 밖이라 router.replace만으로는 들어가지지 않는다 — 실제로
+              // 익명 로그인을 해서 'guest' 상태로 바꾼 뒤에 이동한다.
+              await continueAsGuest().catch(() => {})
               router.replace('/(tabs)')
             }}
             activeOpacity={0.7}

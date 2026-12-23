@@ -8,8 +8,11 @@ import {
   Platform,
   Image,
   Switch,
+  Linking,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useRouter } from 'expo-router'
+import * as WebBrowser from 'expo-web-browser'
 import { Text } from '../../components/AppText'
 import { t } from '@/i18n'
 import { confirmAction, notify } from '@/lib/confirm'
@@ -22,6 +25,9 @@ import { useLanguage } from '@/context/language'
 import { getUserProfile } from '@/firebase/auth'
 import { getUserGroups } from '@/firebase/groups'
 import { saveLanguage } from '@/firebase/notifications'
+
+const PRIVACY_POLICY_URL = 'https://monicircle.web.app/privacy'
+const TERMS_OF_SERVICE_URL = 'https://monicircle.web.app/terms'
 
 export default function ProfileScreen() {
   const { colors, mode, setMode } = useTheme();
@@ -76,6 +82,7 @@ export default function ProfileScreen() {
 
   const { state, signOut } = useAuth()
   const { lang, setLang } = useLanguage()
+  const router = useRouter()
   const user = (state.status === 'authenticated' || state.status === 'guest') ? state.user : null
 
   const [profile, setProfile] = useState<any>(null)
@@ -168,11 +175,14 @@ export default function ProfileScreen() {
 
         <Text style={styles.sectionLabel}>{t('profile.settingsLabel')}</Text>
         <View style={styles.menuCard}>
+          {/* 알림 설정은 OS 설정 앱의 이 앱 알림 화면으로 보낸다 — 토글을 자체적으로
+              들고 있지 않고 OS가 진실의 원천이다. "결제 수단"은 앱에 대응하는
+              전역 설정이 없어(결제 수단은 모임 참여 시 모임별로 고르는 값일 뿐)
+              눌러도 아무 일도 안 일어나던 죽은 버튼이라 아예 뺐다. */}
           {[
-            { icon: 'bell-outline', label: t('profile.notificationSettings') },
-            { icon: 'credit-card-outline', label: t('profile.paymentMethods') },
-          ].map((item, i) => (
-            <TouchableOpacity key={item.label} style={[styles.menuRow, i === 1 && { borderBottomWidth: 0 }]}>
+            { icon: 'bell-outline', label: t('profile.notificationSettings'), onPress: () => Linking.openSettings() },
+          ].map((item) => (
+            <TouchableOpacity key={item.label} style={[styles.menuRow, { borderBottomWidth: 0 }]} onPress={item.onPress}>
               <MaterialCommunityIcons name={item.icon as any} size={20} color={colors.textSecondary} style={styles.menuIcon} />
               <Text style={styles.menuLabel}>{item.label}</Text>
               <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textLight} />
@@ -206,11 +216,11 @@ export default function ProfileScreen() {
         <Text style={styles.sectionLabel}>{t('profile.supportLabel')}</Text>
         <View style={styles.menuCard}>
           {[
-            { icon: 'help-circle-outline', label: t('profile.faq') },
-            { icon: 'file-document-outline', label: t('profile.termsOfService') },
-            { icon: 'lock-outline', label: t('profile.privacyPolicy') },
+            { icon: 'help-circle-outline', label: t('profile.faq'), onPress: () => router.push('/faq') },
+            { icon: 'file-document-outline', label: t('profile.termsOfService'), onPress: () => WebBrowser.openBrowserAsync(TERMS_OF_SERVICE_URL) },
+            { icon: 'lock-outline', label: t('profile.privacyPolicy'), onPress: () => WebBrowser.openBrowserAsync(PRIVACY_POLICY_URL) },
           ].map((item, i) => (
-            <TouchableOpacity key={item.label} style={[styles.menuRow, i === 2 && { borderBottomWidth: 0 }]}>
+            <TouchableOpacity key={item.label} style={[styles.menuRow, i === 2 && { borderBottomWidth: 0 }]} onPress={item.onPress}>
               <MaterialCommunityIcons name={item.icon as any} size={20} color={colors.textSecondary} style={styles.menuIcon} />
               <Text style={styles.menuLabel}>{item.label}</Text>
               <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textLight} />

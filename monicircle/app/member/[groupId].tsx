@@ -305,12 +305,15 @@ export default function MemberViewScreen() {
 
       <View style={styles.tabBar}>
         {[
-          { id: 'status', label: t('payment.tabMyStatus'), icon: 'view-dashboard-outline' },
-          { id: 'proof', label: t('payment.tabProof'), icon: 'upload-outline' },
-          ...(FEATURES.sharedFund ? [{ id: 'spending', label: t('payment.tabSpending'), icon: 'receipt-outline' }] : []),
-          { id: 'schedule', label: t('payment.tabSchedule'), icon: 'calendar-outline' },
+          // 'status'/'proof' 는 이 화면 자체(내 납입 현황·증빙 업로드)라 눌러도 할 일이
+          // 없다. 'spending'/'schedule' 은 이미 있는 공동경비/일정 화면으로 실제 이동한다.
+          // (전에는 네 개 다 onPress가 아예 없어서 전부 눌리지 않는 버튼이었다.)
+          { id: 'status', label: t('payment.tabMyStatus'), icon: 'view-dashboard-outline', onPress: undefined },
+          { id: 'proof', label: t('payment.tabProof'), icon: 'upload-outline', onPress: undefined },
+          ...(FEATURES.sharedFund ? [{ id: 'spending', label: t('payment.tabSpending'), icon: 'receipt-outline', onPress: () => router.push(`/group/${groupId}/spending` as any) }] : []),
+          { id: 'schedule', label: t('payment.tabSchedule'), icon: 'calendar-outline', onPress: () => router.push(`/group/${groupId}/schedule` as any) },
         ].map((tab) => (
-          <TouchableOpacity key={tab.id} style={styles.tabBtn}>
+          <TouchableOpacity key={tab.id} style={styles.tabBtn} onPress={tab.onPress} disabled={!tab.onPress}>
             <MaterialCommunityIcons
               name={tab.icon as any}
               size={20}

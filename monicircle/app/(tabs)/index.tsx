@@ -580,9 +580,11 @@ export default function HomeScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <BrandHeader right={
-        <TouchableOpacity ref={refBell} style={styles.bellBtn}>
+        <TouchableOpacity ref={refBell} style={styles.bellBtn} onPress={() => router.push('/notifications')}>
           <MaterialCommunityIcons name="bell-outline" size={22} color={colors.text} />
-          <View style={styles.bellDot} />
+          {/* 알림 피드가 아직 실제 데이터에 연결되지 않아(언제나 빈 상태) 늘 켜져
+              있는 빨간 점은 "새 알림이 있다"는 거짓 신호였다. 실제로 연결되기
+              전까지는 점을 빼고, 탭하면 알림 탭으로는 간다. */}
         </TouchableOpacity>
       } />
 

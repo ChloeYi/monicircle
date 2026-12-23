@@ -57,6 +57,12 @@
           "iosAppId": "ca-app-pub-3664085412765149~2158465170"
         }
       ],
+      [
+        "expo-tracking-transparency",
+        {
+          "userTrackingPermission": "이 앱은 광고 성과 측정을 위해 추적 권한을 요청할 수 있어요. 허용하지 않아도 광고는 그대로 표시돼요. / This app may request tracking permission to measure ad performance. Ads still display if you decline."
+        }
+      ],
       "./plugins/withPortraitOptional.js",
       [
         "expo-image-picker",

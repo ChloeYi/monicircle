@@ -2,33 +2,15 @@ import React from 'react'
 import {
   View,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { Text } from '../../components/AppText'
-import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useTheme } from '../../context/theme';
 import BrandHeader from '@/components/BrandHeader'
 import { t } from '@/i18n'
 import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
 import { SAMPLE_NOTIFICATIONS } from '@/constants/sampleCircles'
 import { isKorean } from '@/i18n'
-
-type NotifItem = {
-  id: string
-  type: string
-  title: string
-  body: string
-  time: string
-  dot: string
-  unread: boolean
-}
-
-// Intentionally empty: this feed is not wired to a data source yet, and the
-// previous placeholder rows invented member names, rounds and amounts that
-// every user would have seen as if they were their own.
-const NOTIFICATIONS: NotifItem[] = []
 
 export default function NotificationsScreen() {
   const { colors } = useTheme();
@@ -112,47 +94,14 @@ export default function NotificationsScreen() {
     },
   })
 
-  const todayNotifs = NOTIFICATIONS.filter((n) => ['Just now', '2h ago', '5h ago'].includes(n.time))
-  const yesterdayNotifs = NOTIFICATIONS.filter((n) => n.time.startsWith('Jun 3'))
-  const olderNotifs = NOTIFICATIONS.filter((n) => n.time.startsWith('Jun 2'))
-  const isEmpty = NOTIFICATIONS.length === 0
-
-  const section = (label: string, items: NotifItem[]) =>
-    items.length === 0 ? null : (
-      <>
-        <Text style={styles.sectionLabel}>{label}</Text>
-        <View style={styles.notifCard}>
-          {items.map((n, i) => (
-            <View
-              key={n.id}
-              style={[
-                styles.notifRow,
-                i === items.length - 1 && { borderBottomWidth: 0 },
-                n.unread && styles.notifUnread,
-              ]}
-            >
-              <View style={[styles.dot, { backgroundColor: n.dot }]} />
-              <View style={styles.notifInfo}>
-                <Text style={styles.notifTitle}>{n.title}</Text>
-                <Text style={styles.notifBody}>{n.body}</Text>
-              </View>
-              <Text style={styles.notifTime}>{n.time}</Text>
-              {n.unread && <View style={styles.unreadDot} />}
-            </View>
-          ))}
-        </View>
-      </>
-    )
-
+  // 이 탭은 아직 실제 알림 데이터(Firestore)에 연결돼 있지 않다. 전에는 항상
+  // 비어 있는 배열을 필터링해서 "모두 읽음" 버튼과 목록 렌더링 코드가 있었는데,
+  // isEmpty 가 항상 true라 그 코드는 절대 그려지지 않았고 "모두 읽음" 버튼도
+  // onPress가 없어 눌러도 아무 일도 안 했다 — 미완성 기능처럼 보이는 죽은
+  // 코드였다. 실제로 연결하기 전까지는 빈 상태만 정직하게 보여준다.
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
-      <BrandHeader right={
-        isEmpty ? undefined : (
-          <TouchableOpacity>
-            <Text style={styles.markRead}>{t('notifications.markAllRead')}</Text>
-          </TouchableOpacity>
-        )
-      } />
+      <BrandHeader />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {isEmpty ? (
