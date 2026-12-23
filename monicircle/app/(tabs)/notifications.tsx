@@ -1,6 +1,7 @@
 import React from 'react'
 import {
   View,
+  Text,
   StyleSheet,
   ScrollView,
 } from 'react-native'
@@ -104,52 +105,42 @@ export default function NotificationsScreen() {
       <BrandHeader />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
-        {isEmpty ? (
-          <>
-            <View style={styles.emptyWrap}>
-              <EmptyState
-                illustration={ILLUSTRATIONS.emptyNotice}
-                title={t('notifications.empty')}
-                body={t('notifications.emptyBodyCute')}
+        <View style={styles.emptyWrap}>
+          <EmptyState
+            illustration={ILLUSTRATIONS.emptyNotice}
+            title={t('notifications.empty')}
+            body={t('notifications.emptyBodyCute')}
+          />
+        </View>
+        {/* Example alerts, labelled as such, so an empty feed still shows
+            what the app will tell you once a circle is running. */}
+        <View style={styles.sampleHeader}>
+          <Text style={styles.sampleLabel}>{t('home.sampleTitle')}</Text>
+          <Text style={styles.sampleNote}>{t('home.sampleNote')}</Text>
+        </View>
+        <View style={styles.notifCard}>
+          {SAMPLE_NOTIFICATIONS.map((row, i) => (
+            <View
+              key={row.id}
+              style={[
+                styles.notifRow,
+                i === SAMPLE_NOTIFICATIONS.length - 1 && { borderBottomWidth: 0 },
+              ]}
+            >
+              <View
+                style={[
+                  styles.dot,
+                  { backgroundColor: row.tone === 'receive' ? colors.success : colors.accent },
+                ]}
               />
+              <View style={styles.notifInfo}>
+                <Text style={styles.notifTitle}>{isKorean() ? row.title : row.titleEn}</Text>
+                <Text style={styles.notifBody}>{isKorean() ? row.sub : row.subEn}</Text>
+              </View>
+              <Text style={styles.notifTime}>{isKorean() ? row.meta : row.metaEn}</Text>
             </View>
-            {/* Example alerts, labelled as such, so an empty feed still shows
-                what the app will tell you once a circle is running. */}
-            <View style={styles.sampleHeader}>
-              <Text style={styles.sampleLabel}>{t('home.sampleTitle')}</Text>
-              <Text style={styles.sampleNote}>{t('home.sampleNote')}</Text>
-            </View>
-            <View style={styles.notifCard}>
-              {SAMPLE_NOTIFICATIONS.map((row, i) => (
-                <View
-                  key={row.id}
-                  style={[
-                    styles.notifRow,
-                    i === SAMPLE_NOTIFICATIONS.length - 1 && { borderBottomWidth: 0 },
-                  ]}
-                >
-                  <View
-                    style={[
-                      styles.dot,
-                      { backgroundColor: row.tone === 'receive' ? colors.success : colors.accent },
-                    ]}
-                  />
-                  <View style={styles.notifInfo}>
-                    <Text style={styles.notifTitle}>{isKorean() ? row.title : row.titleEn}</Text>
-                    <Text style={styles.notifBody}>{isKorean() ? row.sub : row.subEn}</Text>
-                  </View>
-                  <Text style={styles.notifTime}>{isKorean() ? row.meta : row.metaEn}</Text>
-                </View>
-              ))}
-            </View>
-          </>
-        ) : (
-          <>
-            {section(t('notifications.today'), todayNotifs)}
-            {section(t('notifications.yesterday'), yesterdayNotifs)}
-            {section(t('notifications.earlier'), olderNotifs)}
-          </>
-        )}
+          ))}
+        </View>
       </ScrollView>
     </SafeAreaView>
   )
