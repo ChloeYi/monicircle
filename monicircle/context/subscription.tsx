@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   configureIap,
   logOutIap,
@@ -12,11 +13,20 @@ import {
 } from '@/lib/iap';
 import { useAuth } from './auth';
 
+// 로그인 여부와 상관없이, 앱을 처음 실행한 시점으로부터 5일간은 전체
+// 기능을 전부 열어준다(결제 요구 없음). 5일이 지나면 평소대로 실제
+// 구독 여부(isPro)에 따라 결제 화면으로 안내한다. 기기별 로컬 저장소
+// 기준이라 재설치하면 다시 5일이 시작된다.
+const TRIAL_DAYS = 5;
+const TRIAL_MS = TRIAL_DAYS * 24 * 60 * 60 * 1000;
+const TRIAL_FIRST_LAUNCH_KEY = 'trial_first_launch_at';
+
 type SubscriptionContextValue = {
   isPro: boolean;
   loading: boolean;
   iapAvailable: boolean;
   offering: IapOffering | null;
+  isTrialActive: boolean;
   refreshOffering: () => Promise<void>;
   purchase: (pkg: IapOffering['packages'][number]) => Promise<boolean>;
   restore: () => Promise<boolean>;
@@ -29,7 +39,25 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   const [isPro, setIsPro] = useState(false);
   const [loading, setLoading] = useState(true);
   const [offering, setOffering] = useState<IapOffering | null>(null);
+  const [isTrialActive, setIsTrialActive] = useState(false);
   const lastUserId = useRef<string | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const stored = await AsyncStorage.getItem(TRIAL_FIRST_LAUNCH_KEY);
+        let firstLaunch = stored ? parseInt(stored, 10) : NaN;
+        if (!stored || Number.isNaN(firstLaunch)) {
+          firstLaunch = Date.now();
+          await AsyncStorage.setItem(TRIAL_FIRST_LAUNCH_KEY, String(firstLaunch));
+        }
+        setIsTrialActive(Date.now() - firstLaunch < TRIAL_MS);
+      } catch {
+        // 저장소를 못 읽으면 체험 기간 혜택 없이 평소대로 동작한다.
+        setIsTrialActive(false);
+      }
+    })();
+  }, []);
 
   useEffect(() => {
     const uid = state.status === 'authenticated' ? state.user.uid : null;
@@ -83,10 +111,14 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
   return (
     <SubscriptionContext.Provider
       value={{
-        isPro,
+        // 체험 기간(첫 실행 후 5일) 중에는 로그인 여부/실제 구독 여부와
+        // 상관없이 Pro 기능을 전부 열어준다. 체험 기간이 끝나면 실제
+        // isPro 값대로 결제 화면이 뜬다.
+        isPro: isPro || isTrialActive,
         loading,
         iapAvailable: isIapAvailable(),
         offering,
+        isTrialActive,
         refreshOffering,
         purchase,
         restore,
