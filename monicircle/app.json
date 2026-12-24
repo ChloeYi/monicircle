@@ -65,6 +65,7 @@
       ],
       "./plugins/withPortraitOptional.js",
       "./plugins/withPodDeploymentTarget.js",
+      "./plugins/withJsiXcframeworkQuietFix.js",
       [
         "expo-image-picker",
         {
