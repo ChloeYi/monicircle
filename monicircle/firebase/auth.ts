@@ -1,6 +1,9 @@
 import {
+  EmailAuthProvider,
   GoogleAuthProvider,
   OAuthProvider,
+  linkWithCredential,
+  linkWithPopup,
   reauthenticateWithCredential,
   revokeAccessToken,
   createUserWithEmailAndPassword,
@@ -12,6 +15,7 @@ import {
   deleteUser,
   signOut as firebaseSignOut,
   updateProfile,
+  type AuthCredential,
   type User,
 } from 'firebase/auth';
 import { doc, setDoc, getDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
@@ -30,10 +34,42 @@ export async function signInAnonymously() {
   return result.user;
 }
 
-export async function signInWithGoogle(idToken: string) {
-  const credential = GoogleAuthProvider.credential(idToken);
+/**
+ * 게스트(익명 계정)를 진짜 계정으로 "승격"시킨다.
+ *
+ * 그냥 로그인해버리면 새 uid 가 생겨서, 익명으로 만들어 둔 계모임·납부 기록이
+ * 전부 남의 것이 돼버린다(= 사용자 입장에선 사라진 것). 그래서 지금 익명으로
+ * 들어와 있으면 signIn 대신 link 를 해서 uid 를 그대로 유지한다.
+ *
+ * 이미 그 구글/애플/이메일로 만든 계정이 따로 있으면 link 는
+ * 'auth/credential-already-in-use' 로 실패한다. 그때는 기존 계정으로 로그인하는
+ * 수밖에 없다(두 계정을 합칠 방법은 없음). 이 경우에만 익명 데이터가 남겨진다.
+ */
+async function linkOrSignIn(credential: AuthCredential) {
+  const current = auth.currentUser;
+  if (current?.isAnonymous) {
+    try {
+      const linked = await linkWithCredential(current, credential);
+      return linked.user;
+    } catch (e: any) {
+      const code = e?.code;
+      if (
+        code !== 'auth/credential-already-in-use' &&
+        code !== 'auth/email-already-in-use' &&
+        code !== 'auth/provider-already-linked'
+      ) {
+        throw e;
+      }
+      // 아래로 떨어져서 평범하게 로그인한다.
+    }
+  }
   const result = await signInWithCredential(auth, credential);
   return result.user;
+}
+
+export async function signInWithGoogle(idToken: string) {
+  const credential = GoogleAuthProvider.credential(idToken);
+  return linkOrSignIn(credential);
 }
 
 /**
@@ -69,17 +105,34 @@ async function getAppleCredential() {
 export async function signInWithApple() {
   if (Platform.OS !== 'ios') throw new Error('apple-sign-in-ios-only');
   const { credential, fullName } = await getAppleCredential();
-  const result = await signInWithCredential(auth, credential);
+  const user = await linkOrSignIn(credential);
   // Apple 은 이름을 최초 로그인 때 한 번만 준다. 프로필에 이름이 없으면 채워 둔다.
-  if (!result.user.displayName && fullName?.givenName) {
+  if (!user.displayName && fullName?.givenName) {
     const name = [fullName.familyName, fullName.givenName].filter(Boolean).join('');
-    await updateProfile(result.user, { displayName: name }).catch(() => {});
+    await updateProfile(user, { displayName: name }).catch(() => {});
   }
-  return result.user;
+  return user;
 }
 
 export async function signInWithGoogleWeb() {
   const provider = new GoogleAuthProvider();
+  const current = auth.currentUser;
+  // 게스트면 uid 를 유지한 채 구글 계정을 붙인다 (linkOrSignIn 과 같은 이유).
+  if (current?.isAnonymous) {
+    try {
+      const linked = await linkWithPopup(current, provider);
+      return linked.user;
+    } catch (e: any) {
+      const code = e?.code;
+      if (
+        code !== 'auth/credential-already-in-use' &&
+        code !== 'auth/email-already-in-use' &&
+        code !== 'auth/provider-already-linked'
+      ) {
+        throw e;
+      }
+    }
+  }
   const result = await signInWithPopup(auth, provider);
   return result.user;
 }
@@ -92,12 +145,53 @@ export async function signInWithGoogleWeb() {
  * 동작한다.
  */
 export async function signUpWithEmail(email: string, password: string) {
-  const result = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const trimmed = email.trim();
+  const current = auth.currentUser;
+  // 게스트가 가입하는 경우: 새 계정을 만드는 대신 익명 계정에 이메일을 붙여서
+  // 지금까지 만든 계모임을 그대로 가져간다.
+  if (current?.isAnonymous) {
+    try {
+      const linked = await linkWithCredential(
+        current,
+        EmailAuthProvider.credential(trimmed, password),
+      );
+      return linked.user;
+    } catch (e: any) {
+      // 이미 그 이메일로 가입돼 있으면 아래에서 createUser 가 같은 에러를 내고,
+      // 화면이 "이미 가입된 이메일" 안내를 띄운다.
+      if (e?.code !== 'auth/email-already-in-use' && e?.code !== 'auth/provider-already-linked') {
+        throw e;
+      }
+    }
+  }
+  const result = await createUserWithEmailAndPassword(auth, trimmed, password);
   return result.user;
 }
 
 export async function signInWithEmail(email: string, password: string) {
-  const result = await signInWithEmailAndPassword(auth, email.trim(), password);
+  const trimmed = email.trim();
+  const current = auth.currentUser;
+  // 게스트가 "로그인"을 눌렀는데 사실 처음이면 link 로 승격시켜 준다. 이미
+  // 계정이 있으면 link 가 실패하고 아래에서 평범하게 로그인한다.
+  if (current?.isAnonymous) {
+    try {
+      const linked = await linkWithCredential(
+        current,
+        EmailAuthProvider.credential(trimmed, password),
+      );
+      return linked.user;
+    } catch (e: any) {
+      const code = e?.code;
+      if (
+        code !== 'auth/email-already-in-use' &&
+        code !== 'auth/credential-already-in-use' &&
+        code !== 'auth/provider-already-linked'
+      ) {
+        throw e;
+      }
+    }
+  }
+  const result = await signInWithEmailAndPassword(auth, trimmed, password);
   return result.user;
 }
 

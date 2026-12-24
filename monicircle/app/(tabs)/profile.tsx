@@ -39,6 +39,17 @@ export default function ProfileScreen() {
       backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border,
       borderRadius: 14, padding: 16,
     },
+    guestCard: {
+      backgroundColor: colors.primaryBg, borderWidth: 0.5, borderColor: colors.primaryLighter,
+      borderRadius: 14, padding: 16, gap: 8,
+    },
+    guestTitle: { fontSize: 16, fontWeight: '700', color: colors.text },
+    guestBody: { fontSize: 14, lineHeight: 20, color: colors.textLight },
+    guestCta: {
+      marginTop: 4, backgroundColor: colors.primary, borderRadius: 10,
+      paddingVertical: 13, alignItems: 'center',
+    },
+    guestCtaText: { fontSize: 15, fontWeight: '700', color: colors.onPrimary },
     avatarImage: { width: 60, height: 60, borderRadius: 30, borderWidth: 2, borderColor: colors.primaryLighter },
     avatar: {
       width: 60, height: 60, borderRadius: 30,
@@ -84,6 +95,10 @@ export default function ProfileScreen() {
   const { lang, setLang } = useLanguage()
   const router = useRouter()
   const user = (state.status === 'authenticated' || state.status === 'guest') ? state.user : null
+  // 게스트(익명 로그인)는 프로필에 이름·이메일이 없다. 가입/로그인 경로를 여기
+  // 말고는 찾을 데가 없어서, 로그인하면 지금 만든 계모임이 그대로 따라온다는
+  // 설명과 함께 버튼을 띄운다 (firebase/auth.ts 의 linkOrSignIn 이 uid 를 유지).
+  const isGuest = state.status === 'guest'
 
   const [profile, setProfile] = useState<any>(null)
   const [stats, setStats] = useState({ organizing: 0, member: 0, completed: 0 })
@@ -157,6 +172,19 @@ export default function ProfileScreen() {
             <Text style={styles.profileEmail}>{user?.email ?? '—'}</Text>
           </View>
         </View>
+
+        {isGuest ? (
+          <View style={styles.guestCard}>
+            <Text style={styles.guestTitle}>{t('profile.guestTitle')}</Text>
+            <Text style={styles.guestBody}>{t('profile.guestBody')}</Text>
+            <TouchableOpacity
+              style={styles.guestCta}
+              onPress={() => router.push('/(auth)/login' as any)}
+            >
+              <Text style={styles.guestCtaText}>{t('profile.guestCta')}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
         <View style={styles.statsRow}>
           <View style={styles.statCard}>
