@@ -64,6 +64,7 @@
         }
       ],
       "./plugins/withPortraitOptional.js",
+      "./plugins/withPodDeploymentTarget.js",
       [
         "expo-image-picker",
         {
