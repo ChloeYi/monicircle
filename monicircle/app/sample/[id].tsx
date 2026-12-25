@@ -16,6 +16,8 @@ import { ILLUSTRATIONS } from '@/components/EmptyState'
 import * as ImagePicker from 'expo-image-picker'
 import { notify } from '@/lib/confirm'
 import { useSubscription } from '@/context/subscription'
+import { useAuth } from '@/context/auth'
+import { requireLogin } from '@/lib/requireLogin'
 
 /**
  * Read-only view of one example circle.
@@ -30,6 +32,7 @@ export default function SampleCircleScreen() {
   const router = useRouter()
   const { colors } = useTheme()
   const { isTrialActive } = useSubscription()
+  const { state } = useAuth()
   const ko = isKorean()
   const circle = SAMPLE_CIRCLES.find((c) => c.id === id) ?? SAMPLE_CIRCLES[0]
 
@@ -43,6 +46,10 @@ export default function SampleCircleScreen() {
 
   const pickProof = async (source: 'camera' | 'gallery') => {
     setPickerOpen(false)
+
+    // 2026-12-25: 둘러보기는 보는 것까지만 — 사진을 실제로 고르는 "동작"은
+    // 로그인한 사람만. 여기서 막아도 화면 자체(예시 서클 구경)는 계속 게스트로 볼 수 있다.
+    if (!requireLogin(state.status, router)) return
 
     const permission = source === 'camera'
       ? await ImagePicker.requestCameraPermissionsAsync()

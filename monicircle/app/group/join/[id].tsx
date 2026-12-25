@@ -19,6 +19,7 @@ import { t } from '@/i18n';
 import { isKorean } from '@/i18n';
 import { notify } from '@/lib/confirm';
 import FloatingMascot from '@/components/FloatingMascot';
+import { requireLogin } from '@/lib/requireLogin';
 
 type PaymentMethod = 'kakao' | 'toss' | 'bank';
 
@@ -95,9 +96,15 @@ export default function JoinGroupScreen() {
   const [memberStatus, setMemberStatus] = useState<string | null>(null);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('bank');
 
-  const currentUser = state.status === 'authenticated' || state.status === 'guest' ? state.user : null;
+  // 2026-12-25: 참여도 돈이 걸린 동작이라 게스트(익명)는 못 들어오게 막는다.
+  const currentUser = state.status === 'authenticated' || state.status === 'needs-profile' ? state.user : null;
   const showKorean = isKorean() || Platform.OS !== 'web';
   const availableMethods = PAYMENT_METHODS.filter((m) => showKorean || !m.koreanOnly);
+
+  useEffect(() => {
+    if (state.status === 'loading') return;
+    requireLogin(state.status, router);
+  }, [state.status]);
 
   useEffect(() => {
     async function init() {
@@ -114,8 +121,9 @@ export default function JoinGroupScreen() {
   }, [groupId, currentUser?.uid]);
 
   async function handleJoin() {
-    // 2026-12-16: 게스트도 바로 참여 신청할 수 있다 — 로그인 화면으로
-    // 보내지 않는다.
+    // 2026-12-25: 위 useEffect 가 게스트를 로그인 화면으로 보내지만, 레이스
+    // 대비로 여기서도 한 번 더 막는다.
+    if (!requireLogin(state.status, router)) return;
     if (!currentUser || !groupId) return;
     setJoining(true);
     try {

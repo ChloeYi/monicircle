@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   View,
   StyleSheet,
@@ -24,6 +24,7 @@ import { t } from '@/i18n'
 import { notify } from '@/lib/confirm'
 import CircleIcon, { CIRCLE_ICONS } from '@/components/CircleIcon'
 import FloatingMascot from '@/components/FloatingMascot'
+import { requireLogin } from '@/lib/requireLogin'
 
 const ALL_CATEGORIES = [
   { id: 'friends', label: 'Friends', icon: 'account-group-outline' },
@@ -210,6 +211,15 @@ export default function CreateGroupScreen() {
 
   const router = useRouter()
   const { state } = useAuth()
+
+  // 2026-12-25: 돈이 걸린 동작이라 게스트(익명)는 못 들어오게 막는다. 로그인
+  // 화면에서 로그인/가입하고 나면 뒤로가기로 여기 다시 돌아올 수 있다.
+  // state.status 가 'loading' 인 동안은 아직 판단할 수 없으니 기다린다.
+  useEffect(() => {
+    if (state.status === 'loading') return;
+    requireLogin(state.status, router);
+  }, [state.status]);
+
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const [createdId, setCreatedId] = useState<string | null>(null)
@@ -252,10 +262,11 @@ export default function CreateGroupScreen() {
   const update = (key: string, val: string) => setForm((f) => ({ ...f, [key]: val }))
 
   async function handleCreate() {
-    // 2026-12-16: 게스트(익명 로그인)도 바로 계모임을 만들 수 있다 — 가입
-    // 화면으로 튕기지 않는다. 데이터는 익명 계정에 그대로 쌓이고, 나중에
-    // 프로필에서 구글/이메일 계정으로 연결(link)하면 그대로 이어진다.
-    const user = state.status === 'authenticated' || state.status === 'guest' ? state.user : null
+    // 2026-12-25: 위 useEffect 가 이미 게스트를 로그인 화면으로 보내지만,
+    // 혹시 모를 레이스(막 로그인 화면으로 넘어가는 찰나에 버튼이 눌리는 경우)
+    // 대비로 여기서도 한 번 더 막는다.
+    if (!requireLogin(state.status, router)) return
+    const user = state.status === 'authenticated' || state.status === 'needs-profile' ? state.user : null
     if (!user) return
     if (iapAvailable && !isPro) {
       const ownedCount = await getOwnedGroupCount(user.uid)
