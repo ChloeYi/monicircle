@@ -523,7 +523,10 @@ export default function HomeScreen() {
       getUserGroups(user.uid),
       getPublicGroups(),
     ]).then(async ([mineResult, pubResult]) => {
-      const mine = mineResult.status === 'fulfilled' ? mineResult.value as any[] : []
+      // 최신순으로 정렬해서 방금 만든 서클이 맨 위에 오게 한다. createdAt 은
+      // Firestore Timestamp(.seconds) — 없는 옛 문서는 뒤로 보낸다.
+      const mine = (mineResult.status === 'fulfilled' ? mineResult.value as any[] : [])
+        .sort((a, b) => (b?.createdAt?.seconds ?? 0) - (a?.createdAt?.seconds ?? 0))
       const pub  = pubResult.status  === 'fulfilled' ? pubResult.value  as any[] : []
       setMyGroups(mine.map(toGroupCardShape))
       const myIds = new Set(mine.map((g: any) => g.id))
