@@ -25,6 +25,7 @@ import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
 import { SAMPLE_CIRCLES } from '@/constants/sampleCircles'
 import CircleIcon, { isCircleIconName } from '@/components/CircleIcon'
 import EmptyCirclesScene from '@/components/EmptyCirclesScene'
+import GuestBanner from '@/components/GuestBanner'
 
 const categoryIcon: Record<string, string> = {
   friends: 'account-group-outline',
@@ -596,6 +597,8 @@ export default function HomeScreen() {
               전까지는 점을 빼고, 탭하면 알림 탭으로는 간다. */}
         </TouchableOpacity>
       } />
+
+      {(state.status === 'guest' || state.status === 'unauthenticated') && <GuestBanner />}
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         {loading ? (

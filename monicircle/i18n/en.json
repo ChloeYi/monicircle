@@ -100,7 +100,10 @@
     "sampleDone": "Done",
     "sampleNow": "This round",
     "sampleUpcoming": "Upcoming",
-    "sampleCta": "Create my circle"
+    "sampleCta": "Create my circle",
+    "browsingBadge": "Browsing",
+    "browsingBannerBody": "Sign in to create or join a real circle",
+    "browsingCta": "Sign in"
   },
   "group": {
     "gyeju": "Organizer",
@@ -372,8 +375,8 @@
     "darkMode": "Dark Mode",
     "notifications": "Notifications",
     "signOut": "Sign out",
-    "guestTitle": "You're using MoniCircle as a guest",
-    "guestBody": "Sign in and the circles and records you made here come with you — and stay with you if you change devices.",
+    "guestTitle": "You're just browsing right now",
+    "guestBody": "Sign in to create and join circles yourself. You get 5 free days to try it after signing in.",
     "guestCta": "Sign in / Sign up",
     "signOutConfirm": "Are you sure you want to sign out?",
     "cancel": "Cancel",

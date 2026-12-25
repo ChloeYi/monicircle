@@ -100,7 +100,10 @@
     "sampleDone": "완료",
     "sampleNow": "이번 회차",
     "sampleUpcoming": "예정",
-    "sampleCta": "내 모임 만들기"
+    "sampleCta": "내 모임 만들기",
+    "browsingBadge": "둘러보기 중",
+    "browsingBannerBody": "실제 계모임을 만들거나 참여하려면 로그인하세요",
+    "browsingCta": "로그인하기"
   },
   "group": {
     "gyeju": "모임장",
@@ -372,8 +375,8 @@
     "darkMode": "다크 모드",
     "notifications": "알림",
     "signOut": "로그아웃",
-    "guestTitle": "게스트로 쓰는 중이에요",
-    "guestBody": "로그인하면 지금 만든 계모임과 기록이 그대로 옮겨가고, 기기를 바꿔도 이어서 쓸 수 있어요.",
+    "guestTitle": "지금은 둘러보기 중이에요",
+    "guestBody": "로그인하면 직접 계모임을 만들고 참여할 수 있어요. 가입 후 5일은 무료로 체험할 수 있어요.",
     "guestCta": "로그인 / 가입하기",
     "signOutConfirm": "로그아웃 하시겠습니까?",
     "cancel": "취소",

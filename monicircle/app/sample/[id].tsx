@@ -18,6 +18,7 @@ import { notify } from '@/lib/confirm'
 import { useSubscription } from '@/context/subscription'
 import { useAuth } from '@/context/auth'
 import { requireLogin } from '@/lib/requireLogin'
+import GuestBanner from '@/components/GuestBanner'
 
 /**
  * Read-only view of one example circle.
@@ -276,6 +277,8 @@ export default function SampleCircleScreen() {
           <MaterialCommunityIcons name="information-outline" size={18} color={colors.primary} />
           <Text style={styles.bannerText}>{t('home.sampleDetailNote')}</Text>
         </View>
+
+        {(state.status === 'guest' || state.status === 'unauthenticated') && <GuestBanner />}
 
         <View style={styles.headRow}>
           <View style={styles.emojiBox}>
