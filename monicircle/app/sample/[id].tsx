@@ -13,6 +13,9 @@ import RoundStatusIcon from '@/components/RoundStatusIcon'
 import CircleIcon, { isCircleIconName } from '@/components/CircleIcon'
 import FloatingMascot from '@/components/FloatingMascot'
 import { ILLUSTRATIONS } from '@/components/EmptyState'
+import * as ImagePicker from 'expo-image-picker'
+import { notify } from '@/lib/confirm'
+import { useSubscription } from '@/context/subscription'
 
 /**
  * Read-only view of one example circle.
@@ -26,12 +29,39 @@ export default function SampleCircleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const { colors } = useTheme()
+  const { isTrialActive } = useSubscription()
   const ko = isKorean()
   const circle = SAMPLE_CIRCLES.find((c) => c.id === id) ?? SAMPLE_CIRCLES[0]
 
   // Demo-only payment state. Nothing is persisted; reopening the screen resets it.
   const [proofSent, setProofSent] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
+  // 손님(게스트)이 샘플에서도 실제로 영수증 사진을 넣어볼 수 있게 한다. 카메라와
+  // 사진첩은 진짜로 열리고 고른 사진이 그대로 보인다. 다만 이 모임은 실제로 존재하지
+  // 않으므로 서버에 올리지는 않고 화면에서만 보여준다.
+  const [proofUri, setProofUri] = useState<string | null>(null)
+
+  const pickProof = async (source: 'camera' | 'gallery') => {
+    setPickerOpen(false)
+
+    const permission = source === 'camera'
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync()
+
+    if (!permission.granted) {
+      notify(t('payment.permissionNeeded'), t('payment.permissionBody', { source }))
+      return
+    }
+
+    const result = source === 'camera'
+      ? await ImagePicker.launchCameraAsync({ quality: 1 })
+      : await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', quality: 1 })
+
+    if (result.canceled || !result.assets[0]) return
+
+    setProofUri(result.assets[0].uri)
+    setProofSent(true)
+  }
 
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
@@ -301,15 +331,19 @@ export default function SampleCircleScreen() {
 
           {proofSent ? (
             <View style={styles.proofRow}>
-              <Image source={ILLUSTRATIONS.proof} style={styles.proofThumb} resizeMode="cover" />
+              <Image
+                source={proofUri ? { uri: proofUri } : ILLUSTRATIONS.proof}
+                style={styles.proofThumb}
+                resizeMode="cover"
+              />
               <View style={{ flex: 1 }}>
                 <Text style={styles.proofName}>
                   {ko ? '\uc601\uc218\uc99d\uc744 \uc62c\ub838\uc5b4\uc694' : 'Proof uploaded'}
                 </Text>
                 <Text style={styles.proofNote}>
                   {ko
-                    ? '\uacc4\uc8fc\uac00 \ud655\uc778\ud558\uba74 \uc54c\ub824\ub4dc\ub824\uc694'
-                    : "We'll notify you once it's approved"}
+                    ? '샘플 모임이라 실제로 전송되진 않아요'
+                    : 'This is a sample circle, so nothing was actually sent'}
                 </Text>
               </View>
               <TouchableOpacity onPress={() => setPickerOpen(true)}>
@@ -338,6 +372,14 @@ export default function SampleCircleScreen() {
                 </Text>
               </TouchableOpacity>
             </View>
+          )}
+
+          {proofSent && isTrialActive && (
+            <Text style={styles.demoNote}>
+              {ko
+                ? '지금은 5일 무료 체험 중이라 모든 기능을 쓸 수 있어요'
+                : 'Your 5-day free trial is running, so every feature is open'}
+            </Text>
           )}
         </View>
 
@@ -393,30 +435,24 @@ export default function SampleCircleScreen() {
             <View style={styles.sheetBtnRow}>
               <TouchableOpacity
                 style={styles.sheetBtn}
-                onPress={() => {
-                  setProofSent(true)
-                  setPickerOpen(false)
-                }}
+                onPress={() => pickProof('gallery')}
               >
                 <MaterialCommunityIcons name="image-outline" size={19} color={colors.onPrimary} />
-                <Text style={styles.sheetBtnText}>{ko ? '\uc0ac\uc9c4 \uc120\ud0dd (\uc608\uc2dc)' : 'Library (demo)'}</Text>
+                <Text style={styles.sheetBtnText}>{t('payment.library')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.sheetBtn}
-                onPress={() => {
-                  setProofSent(true)
-                  setPickerOpen(false)
-                }}
+                onPress={() => pickProof('camera')}
               >
                 <MaterialCommunityIcons name="camera-outline" size={19} color={colors.onPrimary} />
-                <Text style={styles.sheetBtnText}>{ko ? '\uce74\uba54\ub77c (\uc608\uc2dc)' : 'Camera (demo)'}</Text>
+                <Text style={styles.sheetBtnText}>{t('payment.camera')}</Text>
               </TouchableOpacity>
             </View>
 
             <Text style={styles.demoNote}>
               {ko
-                ? '\uc608\uc2dc \ud654\uba74\uc774\ub77c \uce74\uba54\ub77c \ub300\uc2e0 \uc0d8\ud50c \uc601\uc218\uc99d\uc774 \ub4e4\uc5b4\uac00\uc694'
-                : 'Example screen -- a sample receipt goes in instead of the camera'}
+                ? '샘플 모임이라 고른 사진은 이 화면에만 보이고 전송되지 않아요'
+                : 'This is a sample circle — your photo stays on this screen and is not sent'}
             </Text>
 
             <TouchableOpacity style={styles.sheetCancel} onPress={() => setPickerOpen(false)}>
