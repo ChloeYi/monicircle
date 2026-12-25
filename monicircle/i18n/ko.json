@@ -45,7 +45,9 @@
     "errNetwork": "네트워크 연결을 확인해 주세요",
     "errNotEnabled": "이메일 로그인이 아직 활성화되지 않았습니다",
     "errGeneric": "로그인에 실패했습니다",
-    "continueAsGuest": "로그인 없이 둘러보기"
+    "continueAsGuest": "로그인 없이 둘러보기",
+    "signUpRequiredTitle": "가입이 필요해요",
+    "browseMoreCta": "더 둘러보기"
   },
   "home": {
     "title": "내 모임",
@@ -447,7 +449,8 @@
     "skipTour": "둘러보기 건너뛰기",
     "done": "완료",
     "goBack": "← 돌아가기",
-    "exit": "나가기"
+    "exit": "나가기",
+    "ok": "OK"
   },
   "weekdays": {
     "mon": "월",

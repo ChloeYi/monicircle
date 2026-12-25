@@ -45,7 +45,9 @@
     "errNetwork": "Check your network connection",
     "errNotEnabled": "Email sign-in is not enabled yet",
     "errGeneric": "Couldn't sign in",
-    "continueAsGuest": "Continue without signing in"
+    "continueAsGuest": "Continue without signing in",
+    "signUpRequiredTitle": "Sign up required",
+    "browseMoreCta": "Keep browsing"
   },
   "home": {
     "title": "My Circles",
@@ -447,7 +449,8 @@
     "skipTour": "Skip tour",
     "done": "Done",
     "goBack": "← Go back",
-    "exit": "Exit"
+    "exit": "Exit",
+    "ok": "OK"
   },
   "weekdays": {
     "mon": "Mon",
