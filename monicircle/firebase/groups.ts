@@ -44,8 +44,15 @@ export interface GroupData {
 }
 
 export async function createGroup(data: Omit<GroupData, 'status' | 'orderLocked'>) {
+  // Firestore rejects undefined outright ("Unsupported field value: undefined"), and
+  // the optional fields here (emoji above all) arrive as undefined whenever the
+  // organizer left them blank -- which killed circle creation entirely. Drop those
+  // keys rather than writing them, so a blank optional field just means "absent".
+  const defined = Object.fromEntries(
+    Object.entries(data).filter(([, value]) => value !== undefined)
+  );
   const ref = await addDoc(collection(db, 'groups'), {
-    ...data,
+    ...defined,
     startDate: data.startDate,
     finishDate: data.finishDate ?? null,
     joinDeadline: data.joinDeadline,
