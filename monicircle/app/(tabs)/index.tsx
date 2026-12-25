@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from 'react'
+import React, { useRef, useEffect, useState, useCallback } from 'react'
 import {
   View,
   StyleSheet,
@@ -8,7 +8,7 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../components/AppText'
-import { useRouter } from 'expo-router'
+import { useRouter, useFocusEffect } from 'expo-router'
 import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useTheme } from '../../context/theme';
 import { FEATURES } from '../../constants/features'
@@ -516,7 +516,7 @@ export default function HomeScreen() {
   const [dash, setDash] = useState<Dashboard | null>(null)
   const [loading, setLoading] = useState(true)
 
-  useEffect(() => {
+  const loadGroups = useCallback(() => {
     if (!user) { setLoading(false); return }
     setLoading(true)
     Promise.allSettled([
@@ -535,6 +535,12 @@ export default function HomeScreen() {
       }
     }).finally(() => setLoading(false))
   }, [user?.uid])
+
+  // My Circles 탭으로 돌아올 때마다 다시 읽는다. 예전엔 uid가 바뀔 때만 읽어서,
+  // 게스트가 서클을 만들고 돌아와도 목록이 그대로 비어 있었다 — 만든 게 안 보이고
+  // 샘플만 계속 떠서 "다 없어"처럼 보였던 버그. 이제 생성·참여 직후 돌아오면
+  // 새 서클이 상단에 뜨고 샘플은 자동으로 사라진다(렌더가 visibleGroups.length으로 갈림).
+  useFocusEffect(loadGroups)
 
   const refFirstCard = useRef<View>(null)
   const refCreateBtn = useRef<View>(null)
