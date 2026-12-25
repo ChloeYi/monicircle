@@ -45,6 +45,22 @@ export async function signInAnonymously() {
  * 'auth/credential-already-in-use' 로 실패한다. 그때는 기존 계정으로 로그인하는
  * 수밖에 없다(두 계정을 합칠 방법은 없음). 이 경우에만 익명 데이터가 남겨진다.
  */
+/**
+ * 실패한 link 시도의 에러에서 "다시 쓸 수 있는" 자격증명을 꺼낸다.
+ *
+ * 애플·구글 자격증명은 일회용이다(nonce 를 한 번 쓰면 소모된다). link 가 실패한 뒤
+ * 같은 자격증명으로 다시 로그인하면 'auth/missing-or-invalid-nonce'
+ * ("Duplicate credential received") 로 터진다. Firebase 는 그 에러 객체에 쓸 수 있는
+ * 자격증명을 같이 넘겨주므로, 사용자에게 로그인을 두 번 시키는 대신 그걸 쓴다.
+ */
+function freshCredentialFromError(e: any): AuthCredential | null {
+  try {
+    return OAuthProvider.credentialFromError(e) ?? GoogleAuthProvider.credentialFromError(e);
+  } catch {
+    return null;
+  }
+}
+
 async function linkOrSignIn(credential: AuthCredential) {
   const current = auth.currentUser;
   if (current?.isAnonymous) {
@@ -60,7 +76,14 @@ async function linkOrSignIn(credential: AuthCredential) {
       ) {
         throw e;
       }
-      // 아래로 떨어져서 평범하게 로그인한다.
+      // 이미 그 계정이 따로 있다 — 두 계정을 합칠 방법은 없으므로 기존 계정으로
+      // 로그인한다. 단, 소모된 자격증명을 재사용하면 안 되므로 에러에서 새 걸 꺼낸다.
+      const fresh = freshCredentialFromError(e);
+      if (fresh) {
+        const result = await signInWithCredential(auth, fresh);
+        return result.user;
+      }
+      // 꺼내지 못하면 아래로 떨어져서 원래 자격증명으로 시도한다.
     }
   }
   const result = await signInWithCredential(auth, credential);
