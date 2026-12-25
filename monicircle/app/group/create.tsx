@@ -300,11 +300,16 @@ export default function CreateGroupScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <View style={styles.topbar}>
-        <TouchableOpacity hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={() => (step > 1 ? setStep(s => s - 1) : (router.canGoBack() ? router.back() : router.replace('/(tabs)')))}>
+        <TouchableOpacity hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }} onPress={() => {
+          // 생성 완료(createdId) 후엔 단계 되돌리기가 아니라 메인(My Circles)으로 나가야
+          // 한다. 예전엔 step===3이라 뒤로가기가 폼 2단계로 돌아가 빠져나갈 길이 없었다.
+          if (createdId) { router.replace('/(tabs)'); return }
+          step > 1 ? setStep(s => s - 1) : (router.canGoBack() ? router.back() : router.replace('/(tabs)'))
+        }}>
           <MaterialCommunityIcons
-            name={step > 1 ? 'arrow-left' : 'close'}
-            size={20}
-            color={colors.textSecondary}
+            name={createdId ? 'close' : (step > 1 ? 'arrow-left' : 'close')}
+            size={24}
+            color={colors.text}
           />
         </TouchableOpacity>
         <View style={styles.topbarCenter}>

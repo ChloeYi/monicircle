@@ -232,7 +232,9 @@ export default function GroupDetailScreen() {
       const withProfiles = await Promise.all(
         rawMembers.map(async (m: any) => {
           const profile = await getUserProfile(m.userId).catch(() => null)
-          return { ...m, userName: (profile as any)?.name ?? m.userId }
+          // 이름이 없는 멤버(게스트/익명이거나 프로필 미설정)는 예전엔 Firebase uid가
+          // 그대로 화면에 노출됐다("cf9nR5XQX8Yj..."). 사람이 읽을 수 있는 라벨로 대체.
+          return { ...m, userName: (profile as any)?.name ?? t('group.guestMember') }
         })
       )
       setMembers(withProfiles.filter((m: any) => m.status === 'approved'))
@@ -317,7 +319,7 @@ export default function GroupDetailScreen() {
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <View style={styles.topbar}>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)')}>
-          <MaterialCommunityIcons name="arrow-left" size={20} color={colors.textSecondary} />
+          <MaterialCommunityIcons name="arrow-left" size={24} color={colors.text} />
         </TouchableOpacity>
         <View style={styles.topbarCenter}>
           <Text style={styles.topbarTitle}>{group?.title ?? '—'}</Text>

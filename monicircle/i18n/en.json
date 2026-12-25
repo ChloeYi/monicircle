@@ -200,7 +200,8 @@
     "assignAuto": "Assign the order automatically",
     "startCircle": "Start the circle",
     "dayOfMonth": "Day %{n}",
-    "roundContribution": "Round {{n}} contribution"
+    "roundContribution": "Round {{n}} contribution",
+    "guestMember": "Guest"
   },
   "payment": {
     "uploadProof": "Upload payment proof",
