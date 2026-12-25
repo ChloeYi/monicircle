@@ -16,6 +16,7 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore';
 import { db } from './config';
+import { addLocalCircleId, getLocalCircleIds, removeLocalCircleId } from '../lib/localCircles';
 
 export type GroupCategory = 'friends' | 'family' | 'church' | 'work' | 'study' | 'neighbor' | 'other';
 export type GroupStatus = 'forming' | 'active' | 'complete';
@@ -72,6 +73,9 @@ export async function createGroup(data: Omit<GroupData, 'status' | 'orderLocked'
     paymentMethod: 'bank',
     paymentInfo: '',
   });
+  // See lib/localCircles.ts: a device-side safety net in case the (possibly
+  // anonymous) auth identity that created this circle is later lost.
+  await addLocalCircleId(ref.id);
   return ref.id;
 }
 
@@ -116,7 +120,28 @@ export async function getUserGroups(userId: string) {
     memberGroupIds.filter((id) => !gyejuIds.has(id)).map((id) => getGroup(id))
   );
 
-  return [...gyejuGroups, ...memberGroupDocs.filter(Boolean)];
+  const found = [...gyejuGroups, ...memberGroupDocs.filter(Boolean)] as any[];
+
+  // 안전망: 이 uid 쿼리로 못 찾은, 기기에 직접 적어 둔 서클 id 도 합친다.
+  // 익명 로그인 uid 가 (재설치 등으로) 바뀌어도 이 기기가 만들었거나
+  // 참여 신청했던 서클은 My Circles 에서 사라지지 않는다. groups/{id} 는
+  // 로그인만 되어 있으면 누구나 읽을 수 있어 getGroup 은 그대로 동작하지만,
+  // 승인/결제 같은 쓰기는 여전히 그 서클의 실제 멤버 uid 로만 가능하다.
+  const foundIds = new Set(found.map((g) => g.id));
+  const localIds = await getLocalCircleIds();
+  const missingIds = localIds.filter((id) => !foundIds.has(id));
+  if (missingIds.length > 0) {
+    const recovered = await Promise.all(
+      missingIds.map(async (id) => {
+        const group = await getGroup(id);
+        if (!group) await removeLocalCircleId(id); // 삭제된 서클은 목록에서 정리
+        return group;
+      })
+    );
+    found.push(...recovered.filter(Boolean));
+  }
+
+  return found;
 }
 
 export async function requestJoinGroup(
@@ -126,7 +151,7 @@ export async function requestJoinGroup(
   paymentInfo: string
 ) {
   // Keyed by userId; see createGroup for why.
-  return setDoc(doc(db, 'groups', groupId, 'members', userId), {
+  await setDoc(doc(db, 'groups', groupId, 'members', userId), {
     userId,
     turnNumber: null,
     requestedTurn: null,
@@ -135,6 +160,8 @@ export async function requestJoinGroup(
     paymentMethod,
     paymentInfo,
   });
+  // Safety net; see createGroup/lib/localCircles.ts.
+  await addLocalCircleId(groupId);
 }
 
 export async function requestTurnSlot(
