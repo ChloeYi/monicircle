@@ -199,7 +199,8 @@
     "assignManual": "순번 직접 정하기",
     "assignAuto": "순번 자동 배정",
     "startCircle": "모임 시작하기",
-    "dayOfMonth": "%{n}일"
+    "dayOfMonth": "%{n}일",
+    "roundContribution": "{{n}}회차 납입금"
   },
   "payment": {
     "uploadProof": "납입 증빙 업로드",

@@ -199,7 +199,8 @@
     "assignManual": "Set the order myself",
     "assignAuto": "Assign the order automatically",
     "startCircle": "Start the circle",
-    "dayOfMonth": "Day %{n}"
+    "dayOfMonth": "Day %{n}",
+    "roundContribution": "Round {{n}} contribution"
   },
   "payment": {
     "uploadProof": "Upload payment proof",

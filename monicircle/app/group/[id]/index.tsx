@@ -69,6 +69,39 @@ export default function GroupDetailScreen() {
     myPaymentBtnDone: { borderColor: colors.successBg },
     myPaymentTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
     myPaymentSub: { fontSize: 15, color: colors.textSecondary, marginTop: 2 },
+    // 샘플 화면("Example circles")의 "My payment" 카드와 같은 모양. 예전엔 한 줄짜리
+    // 좁은 행이라 금액도 안 보이고 올리기 버튼도 눈에 안 띄었다.
+    payCard: {
+      marginHorizontal: 16,
+      marginBottom: 12,
+      padding: 16,
+      borderRadius: 16,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.primary + '33',
+    },
+    payTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+    payRound: { fontSize: 15, fontWeight: '600', color: colors.textSecondary },
+    payAmount: { fontSize: 28, fontWeight: '700', color: colors.text, marginTop: 2 },
+    payBadge: {
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 999,
+      alignSelf: 'flex-start',
+    },
+    payBadgeText: { fontSize: 14, fontWeight: '700' },
+    payBtn: {
+      marginTop: 14,
+      paddingVertical: 14,
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexDirection: 'row',
+      gap: 8,
+      backgroundColor: colors.primary,
+    },
+    payBtnText: { fontSize: 16, fontWeight: '700', color: colors.onPrimary },
+    payNote: { marginTop: 10, fontSize: 14, color: colors.textSecondary, textAlign: 'center' },
     proofBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 20 },
     proofBadgeWarn: { backgroundColor: colors.warningBg },
     proofBadgeDone: { backgroundColor: colors.successBg },
@@ -337,45 +370,56 @@ export default function GroupDetailScreen() {
         </View>
 
         {!isForming && !isRecipientThisRound && (
-          <TouchableOpacity
-            style={[styles.myPaymentBtn, myProof?.status === 'approved' && styles.myPaymentBtnDone]}
-            activeOpacity={0.85}
-            onPress={() => router.push(`/member/${id}`)}
-          >
-            <View style={styles.myPaymentLeft}>
-              <View style={styles.myPaymentIcon}>
-                <MaterialCommunityIcons
-                  name={myProof?.status === 'approved' ? 'check-circle-outline' : 'upload-outline'}
-                  size={20}
-                  color={myProof?.status === 'approved' ? colors.successText : colors.primary}
-                />
+          <View style={styles.payCard}>
+            <View style={styles.payTop}>
+              <FloatingMascot size={48} accessory="coin" />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.payRound}>
+                  {t('group.roundContribution', { n: currentRound })}
+                </Text>
+                <Text style={styles.payAmount}>
+                  ₩{group?.contributionAmount?.toLocaleString() ?? '—'}
+                </Text>
               </View>
-              <View>
-                <Text style={styles.myPaymentTitle}>{t('group.myPaymentTitle')}</Text>
-                <Text style={styles.myPaymentSub}>
-                  {myProof?.status === 'approved' ? t('group.proofApproved') :
-                   myProof?.status === 'pending' ? t('group.proofPending') :
-                   myProof?.status === 'rejected' ? t('group.proofRejected') :
-                   t('group.proofUpload', { amount: group?.contributionAmount?.toLocaleString() ?? '—', name: recipient })}
+              <View style={[styles.payBadge,
+                !myProof && styles.proofBadgeWarn,
+                myProof?.status === 'pending' && styles.proofBadgeWarn,
+                myProof?.status === 'approved' && styles.proofBadgeDone,
+                myProof?.status === 'rejected' && styles.proofBadgeDanger,
+              ]}>
+                <Text style={[styles.payBadgeText, {
+                  color: myProof?.status === 'approved' ? colors.successText :
+                         myProof?.status === 'rejected' ? colors.dangerText : colors.warningText
+                }]}>
+                  {myProof?.status === 'approved' ? t('group.badgePaid') :
+                   myProof?.status === 'pending' ? t('group.badgePending') :
+                   myProof?.status === 'rejected' ? t('group.badgeRejected') : t('group.badgeDue')}
                 </Text>
               </View>
             </View>
-            <View style={[styles.proofBadge,
-              !myProof && styles.proofBadgeWarn,
-              myProof?.status === 'pending' && styles.proofBadgeWarn,
-              myProof?.status === 'approved' && styles.proofBadgeDone,
-              myProof?.status === 'rejected' && styles.proofBadgeDanger,
-            ]}>
-              <Text style={[styles.proofBadgeText, {
-                color: myProof?.status === 'approved' ? colors.successText :
-                       myProof?.status === 'rejected' ? colors.dangerText : colors.warningText
-              }]}>
-                {myProof?.status === 'approved' ? t('group.badgePaid') :
-                 myProof?.status === 'pending' ? t('group.badgePending') :
-                 myProof?.status === 'rejected' ? t('group.badgeRejected') : t('group.badgeDue')}
+
+            <TouchableOpacity
+              style={styles.payBtn}
+              activeOpacity={0.85}
+              onPress={() => router.push(`/member/${id}`)}
+            >
+              <MaterialCommunityIcons
+                name={myProof?.status === 'approved' ? 'check-circle-outline' : 'camera-outline'}
+                size={20}
+                color={colors.onPrimary}
+              />
+              <Text style={styles.payBtnText}>
+                {myProof ? t('group.myPaymentTitle') : t('payment.uploadPrompt')}
               </Text>
-            </View>
-          </TouchableOpacity>
+            </TouchableOpacity>
+
+            <Text style={styles.payNote}>
+              {myProof?.status === 'approved' ? t('group.proofApproved') :
+               myProof?.status === 'pending' ? t('group.proofPending') :
+               myProof?.status === 'rejected' ? t('group.proofRejected') :
+               t('group.proofUpload', { amount: group?.contributionAmount?.toLocaleString() ?? '—', name: recipient })}
+            </Text>
+          </View>
         )}
 
         <View style={styles.paymentsSection}>

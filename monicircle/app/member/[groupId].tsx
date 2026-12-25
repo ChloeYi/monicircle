@@ -202,7 +202,6 @@ export default function MemberViewScreen() {
 
   const [proof, setProof] = useState<PaymentProof | null>(null)
   const [uploading, setUploading] = useState(false)
-  const [pickerOpen, setPickerOpen] = useState(false)
   // The round, amount and recipient a proof is filed against must come from
   // the circle itself. They used to be hardcoded, so every proof was recorded
   // against round 4 with a recipient who does not exist.
@@ -263,19 +262,6 @@ export default function MemberViewScreen() {
     }
   }
 
-  const promptUpload = () => {
-    // React Native Web has no working multi-button Alert (taps do nothing) and no
-    // camera capture — go straight to the file picker on web.
-    if (Platform.OS === 'web') {
-      handleUpload('gallery')
-      return
-    }
-    // 예전엔 OS 기본 Alert 팝업(영어 "Camera"/"Gallery" 고정 텍스트)이 떴는데,
-    // 지금은 샘플 화면("Example circles")에서 쓰던 예쁜 바텀시트와 똑같은
-    // 모양으로 보여주고, 실제 업로드(handleUpload)로 연결한다.
-    setPickerOpen(true)
-  }
-
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <View style={styles.topbar}>
@@ -334,11 +320,31 @@ export default function MemberViewScreen() {
             <Text style={styles.uploadSub}>{t('payment.noActiveRoundBody')}</Text>
           </View>
         ) : (
-          <TouchableOpacity style={styles.uploadBox} onPress={promptUpload} activeOpacity={0.85}>
-            <MaterialCommunityIcons name="upload-outline" size={20} color={colors.primary} />
-            <Text style={styles.uploadTitle}>{t('payment.uploadTitle')}</Text>
-            <Text style={styles.uploadSub}>{t('payment.uploadSub')}</Text>
-          </TouchableOpacity>
+          // 예전엔 작은 카드 하나만 두고 누르면 바텀시트가 올라왔다. 이 화면은 영수증을
+          // 올리려고 들어오는 화면이라 그 단계를 한 번 더 거칠 이유가 없어서, 샘플
+          // 화면에서 쓰던 점선 박스와 버튼을 그대로 화면에 펼쳐 둔다.
+          <View>
+            <TouchableOpacity
+              style={styles.dropBox}
+              onPress={() => handleUpload('gallery')}
+              activeOpacity={0.85}
+            >
+              <MaterialCommunityIcons name="image-plus" size={34} color={colors.primary} />
+              <Text style={styles.dropText}>{t('payment.receiptPhoto')}</Text>
+              <Text style={styles.uploadSub}>{t('payment.uploadSub')}</Text>
+            </TouchableOpacity>
+
+            <View style={styles.sheetBtnRow}>
+              <TouchableOpacity style={styles.sheetBtn} onPress={() => handleUpload('gallery')}>
+                <MaterialCommunityIcons name="image-outline" size={19} color={colors.onPrimary} />
+                <Text style={styles.sheetBtnText}>{t('payment.library')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.sheetBtn} onPress={() => handleUpload('camera')}>
+                <MaterialCommunityIcons name="camera-outline" size={19} color={colors.onPrimary} />
+                <Text style={styles.sheetBtnText}>{t('payment.camera')}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         )}
 
       </ScrollView>
@@ -366,46 +372,6 @@ export default function MemberViewScreen() {
         ))}
       </View>
 
-      <Modal visible={pickerOpen} transparent animationType="slide" onRequestClose={() => setPickerOpen(false)}>
-        <View style={styles.modalWrap}>
-          <View style={styles.sheet}>
-            <Text style={styles.sheetTitle}>{t('payment.uploadPrompt')}</Text>
-            <Text style={styles.sheetBody}>{t('payment.uploadPromptBody')}</Text>
-
-            <View style={styles.dropBox}>
-              <MaterialCommunityIcons name="image-plus" size={34} color={colors.primary} />
-              <Text style={styles.dropText}>{t('payment.receiptPhoto')}</Text>
-            </View>
-
-            <View style={styles.sheetBtnRow}>
-              <TouchableOpacity
-                style={styles.sheetBtn}
-                onPress={() => {
-                  setPickerOpen(false)
-                  handleUpload('gallery')
-                }}
-              >
-                <MaterialCommunityIcons name="image-outline" size={19} color={colors.onPrimary} />
-                <Text style={styles.sheetBtnText}>{t('payment.library')}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.sheetBtn}
-                onPress={() => {
-                  setPickerOpen(false)
-                  handleUpload('camera')
-                }}
-              >
-                <MaterialCommunityIcons name="camera-outline" size={19} color={colors.onPrimary} />
-                <Text style={styles.sheetBtnText}>{t('payment.camera')}</Text>
-              </TouchableOpacity>
-            </View>
-
-            <TouchableOpacity style={styles.sheetCancel} onPress={() => setPickerOpen(false)}>
-              <Text style={styles.sheetCancelText}>{t('common.cancel')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   )
 }
