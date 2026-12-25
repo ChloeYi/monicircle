@@ -99,7 +99,13 @@ export function confirmAction(
   title: string,
   message: string,
   onConfirm: () => void | Promise<void>,
-  opts?: { confirmLabel?: string; cancelLabel?: string; destructive?: boolean },
+  opts?: {
+    confirmLabel?: string
+    cancelLabel?: string
+    destructive?: boolean
+    /** 취소를 눌렀을 때 할 일. 없으면 그냥 창만 닫힌다. */
+    onCancel?: () => void
+  },
 ): void {
   const confirmLabel = opts?.confirmLabel ?? t('common.confirm')
   const cancelLabel = opts?.cancelLabel ?? t('common.cancel')
@@ -110,12 +116,13 @@ export function confirmAction(
       { label: confirmLabel, value: true, kind: opts?.destructive ? 'danger' : 'primary' },
     ]).then((ok) => {
       if (ok) void onConfirm()
+      else opts?.onCancel?.()
     })
     return
   }
 
   Alert.alert(title, message, [
-    { text: cancelLabel, style: 'cancel' },
+    { text: cancelLabel, style: 'cancel', onPress: () => { opts?.onCancel?.() } },
     {
       text: confirmLabel,
       style: opts?.destructive ? 'destructive' : 'default',

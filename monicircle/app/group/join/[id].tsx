@@ -123,7 +123,7 @@ export default function JoinGroupScreen() {
   async function handleJoin() {
     // 2026-12-25: 위 useEffect 가 게스트를 로그인 화면으로 보내지만, 레이스
     // 대비로 여기서도 한 번 더 막는다.
-    if (!requireLogin(state.status, router)) return;
+    if (!requireLogin(state.status, router, { goHomeOnCancel: true })) return;
     if (!currentUser || !groupId) return;
     setJoining(true);
     try {

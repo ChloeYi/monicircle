@@ -265,7 +265,7 @@ export default function CreateGroupScreen() {
     // 2026-12-25: 위 useEffect 가 이미 게스트를 로그인 화면으로 보내지만,
     // 혹시 모를 레이스(막 로그인 화면으로 넘어가는 찰나에 버튼이 눌리는 경우)
     // 대비로 여기서도 한 번 더 막는다.
-    if (!requireLogin(state.status, router)) return
+    if (!requireLogin(state.status, router, { goHomeOnCancel: true })) return
     const user = state.status === 'authenticated' || state.status === 'needs-profile' ? state.user : null
     if (!user) return
     if (iapAvailable && !isPro) {
