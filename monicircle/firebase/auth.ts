@@ -128,7 +128,21 @@ async function getAppleCredential() {
 export async function signInWithApple() {
   if (Platform.OS !== 'ios') throw new Error('apple-sign-in-ios-only');
   const { credential, fullName } = await getAppleCredential();
-  const user = await linkOrSignIn(credential);
+  // 게스트 계정에 붙이는(linkOrSignIn) 경로를 Apple 에는 쓰지 않는다.
+  //
+  // Apple 자격증명은 nonce 가 일회용이다. link 를 먼저 시도했다가 그 Apple 계정이
+  // 이미 있어서 실패하면, 그 시점에 identityToken 이 소모된다. 에러에서 자격증명을
+  // 복원해 봐도(OAuthProvider.credentialFromError) 응답에 rawNonce 가 없어서
+  // Firebase 가 nonce 검증에 실패하고 auth/missing-or-invalid-nonce("Duplicate
+  // credential received")로 터진다 — 2026-12-25 `b7c117f` 가 이 경로를 고치려다
+  // 놓친 부분이고, 빌드 26 실기기에서 재현됐다. 구글은 ID 토큰에 nonce 가 없어
+  // 재사용이 돼서 무사했던 것.
+  //
+  // 2026-12-25 결정으로 게스트는 둘러보기 전용이 됐으므로(만들기·참여·업로드 전부
+  // 로그인 필수) 익명 uid 에 보존할 데이터가 애초에 없다. 따라서 link 를 건너뛰고
+  // 받은 자격증명을 딱 한 번만 쓴다.
+  const result = await signInWithCredential(auth, credential);
+  const user = result.user;
   // Apple 은 이름을 최초 로그인 때 한 번만 준다. 프로필에 이름이 없으면 채워 둔다.
   if (!user.displayName && fullName?.givenName) {
     const name = [fullName.familyName, fullName.givenName].filter(Boolean).join('');
