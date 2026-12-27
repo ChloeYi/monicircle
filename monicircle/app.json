@@ -82,7 +82,17 @@
           "calendarPermission": "계모임 일정을 캘린더에서 확인하기 위해 접근해요. / Access your calendar to show circle schedules."
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableProguardInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "extraProguardRules": "# Firestore uses reflection to serialize data classes to Firestore documents.\n# Keep model classes referenced by @PropertyName / @IgnoreExtraProperties.\n-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*\n-keep class com.google.firebase.firestore.** { *; }\n-keepclassmembers class * {\n    @com.google.firebase.firestore.PropertyName *;\n    @com.google.firebase.firestore.IgnoreExtraProperties *;\n    @com.google.firebase.firestore.Exclude *;\n}\n# OkHttp / Okio are used by Firebase and Google Mobile Ads transitively.\n-dontwarn okhttp3.**\n-dontwarn okio.**\n-dontwarn javax.annotation.**\n# Nitro / react-native-iap generated HybridObjects (consumer rules are present,\n# this is belt-and-braces since Nitro also loads classes by name).\n-keep class com.margelo.nitro.** { *; }\n# Keep Hermes / JSI symbols that native code looks up by name.\n-keep class com.facebook.hermes.** { *; }\n-keep class com.facebook.jni.** { *; }\n"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
