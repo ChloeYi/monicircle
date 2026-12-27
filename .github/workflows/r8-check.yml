@@ -1,0 +1,57 @@
+name: r8-check
+on:
+  push:
+    branches: [play-r8-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      KIND: expo
+      APPDIR: monicircle
+      PKG: com.monicircle.app
+      EXPO_PUBLIC_FIREBASE_API_KEY: test-build-only
+      EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN: test-build-only.firebaseapp.com
+      EXPO_PUBLIC_FIREBASE_PROJECT_ID: test-build-only
+      EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET: test-build-only.appspot.com
+      EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: "1"
+      EXPO_PUBLIC_FIREBASE_APP_ID: "1:1:web:1"
+      EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID: test-build-only.apps.googleusercontent.com
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: test-build-only.apps.googleusercontent.com
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - if: env.KIND == 'expo'
+        uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - id: apk
+        uses: actions/cache/restore@v4
+        with: { path: /tmp/apkcache, key: "apk-21458aac360661b0c027cb7b2154b8c0523bafea" }
+      - name: Prepare
+        run: |
+          mkdir -p ~/.gradle
+          printf 'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\norg.gradle.daemon=true\norg.gradle.workers.max=2\n' > ~/.gradle/gradle.properties
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          nproc; free -g | head -2; df -h / | tail -1
+      - name: Build
+        if: steps.apk.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: bash .github/r8-check/build.sh
+      - name: Report
+        if: steps.apk.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: python3 .github/r8-check/report.py
+      - if: steps.apk.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: mkdir -p /tmp/apkcache && cp /tmp/app.apk /tmp/apkcache/
+      - if: steps.apk.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with: { path: /tmp/apkcache, key: "apk-21458aac360661b0c027cb7b2154b8c0523bafea" }
+      - name: Launch
+        continue-on-error: true
+        run: bash .github/r8-check/launch.sh
