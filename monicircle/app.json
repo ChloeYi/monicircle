@@ -64,6 +64,7 @@
         }
       ],
       "./plugins/withPortraitOptional.js",
+      "./plugins/withAndroidR8.js",
       "./plugins/withPodDeploymentTarget.js",
       "./plugins/withJsiXcframeworkQuietFix.js",
       "./plugins/withSceneLifecycle.js",
