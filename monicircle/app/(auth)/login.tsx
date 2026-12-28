@@ -7,6 +7,8 @@ import {
   Dimensions,
   ActivityIndicator,
   TextInput,
+  ScrollView,
+  KeyboardAvoidingView,
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Text } from '../../components/AppText'
@@ -119,7 +121,7 @@ export default function LoginScreen() {
       overflow: 'hidden',
     },
     inner: {
-      flex: 1,
+      flexGrow: 1,
       paddingHorizontal: 24,
       justifyContent: 'flex-end',
       paddingTop: 40,
@@ -439,11 +441,15 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
-      <View style={styles.inner}>
+      {/* 2026-12-28: 이메일 칸을 열면 내용이 화면보다 길어져 마스코트와 맨 위
+          버튼이 겹쳤다. 스크롤되게 하고, 키보드가 올라오면 위로 밀어 준다. */}
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={styles.inner} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
 
         <View style={styles.logoSection}>
-          <View style={styles.logoBox}>
-            <Image source={require('@/assets/images/icon.png')} style={styles.logoImage} resizeMode="cover" />
+          {/* 이메일 칸이 열리면 마스코트를 줄여서 버튼이 들어갈 자리를 만든다. */}
+          <View style={[styles.logoBox, showEmail && { width: 120, height: 120, borderRadius: 60 }]}>
+            <Image source={require('@/assets/images/icon.png')} style={[styles.logoImage, showEmail && { width: 120, height: 120 }]} resizeMode="cover" />
           </View>
           <Text style={styles.appName}>{t('app.name')}</Text>
           <Text style={styles.tagline}>{t('app.tagline')}</Text>
@@ -586,7 +592,8 @@ export default function LoginScreen() {
           </Text>
         </View>
 
-      </View>
+      </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   )
 }
