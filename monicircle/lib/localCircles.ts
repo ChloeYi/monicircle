@@ -53,3 +53,12 @@ export async function removeLocalCircleId(groupId: string): Promise<void> {
     // no-op
   }
 }
+
+/** 계정 삭제 시 로컬 캐시 전부 지운다. */
+export async function clearLocalCircleIds(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(KEY);
+  } catch {
+    // no-op
+  }
+}

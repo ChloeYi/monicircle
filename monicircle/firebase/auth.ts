@@ -283,6 +283,7 @@ export async function deleteAccount() {
   await deleteDoc(doc(db, 'users', user.uid)).catch(() => {
     // 프로필 문서가 이미 없을 수 있다. 계정 삭제는 계속 진행한다.
   });
+  await clearLocalCircleIds();
   await deleteUser(user);
 }
 
