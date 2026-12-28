@@ -724,6 +724,11 @@ export default function HomeScreen() {
                   <GroupCard group={g} onPress={() => router.push(`/group/${g.id}`)} styles={styles} colors={colors} />
                 </View>
               ))}
+              {/* 만들기 버튼은 내 모임 바로 밑, 예시 서클보다 위 — 예시가 8개라 맨 아래 두면 한참 내려가야 했다. */}
+              <TouchableOpacity ref={refCreateBtn} style={[styles.createBtn, { marginTop: 12 }]} activeOpacity={0.85} onPress={() => router.push('/group/create')}>
+                <MaterialCommunityIcons name="plus" size={20} color={colors.onPrimary} />
+                <Text style={styles.createBtnText}>{t('home.createNew')}</Text>
+              </TouchableOpacity>
                   {/* Example circles: always shown (2026-12-28) so the receipt-upload
                       and approval walkthrough is reachable right after sign-in,
                       even when the person already has circles of their own. */}
@@ -810,11 +815,6 @@ export default function HomeScreen() {
             )}
           </>
         )}
-
-        <TouchableOpacity ref={refCreateBtn} style={styles.createBtn} activeOpacity={0.85} onPress={() => router.push('/group/create')}>
-          <MaterialCommunityIcons name="plus" size={20} color={colors.onPrimary} />
-          <Text style={styles.createBtnText}>{t('home.createNew')}</Text>
-        </TouchableOpacity>
 
         <SafeRender><AdBanner /></SafeRender>
       </ScrollView>
