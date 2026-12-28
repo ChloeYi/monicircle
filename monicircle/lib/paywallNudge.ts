@@ -12,6 +12,10 @@ const LAST_ANY = PREFIX + 'lastAny';
 const PER_KEY_COOLDOWN = 24 * 60 * 60 * 1000;
 const GLOBAL_GAP = 10 * 60 * 1000;
 
+// 같은 순간에 두 번 불리면(화면 재렌더 등) AsyncStorage 기록 전에 둘 다
+// 통과해서 결제 화면이 두 겹으로 떴다. 한 번에 하나만 처리한다.
+let inFlight = false;
+
 export type NudgeKey = 'home' | 'sampleProof' | 'circleCreated' | 'proofUploaded';
 
 export async function maybeShowPaywall(
@@ -20,6 +24,8 @@ export async function maybeShowPaywall(
   opts: { signedIn: boolean; subscribed: boolean },
 ): Promise<boolean> {
   if (!opts.signedIn || opts.subscribed) return false;
+  if (inFlight) return false;
+  inFlight = true;
   try {
     const now = Date.now();
     const [lastKey, lastAny] = await Promise.all([
@@ -36,5 +42,7 @@ export async function maybeShowPaywall(
     return true;
   } catch {
     return false;
+  } finally {
+    inFlight = false;
   }
 }
