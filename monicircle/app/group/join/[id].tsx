@@ -20,6 +20,7 @@ import { isKorean } from '@/i18n';
 import { notify } from '@/lib/confirm';
 import FloatingMascot from '@/components/FloatingMascot';
 import { requireLogin } from '@/lib/requireLogin';
+import { setPendingJoin, clearPendingJoin } from '@/lib/pendingJoin';
 
 type PaymentMethod = 'kakao' | 'toss' | 'bank';
 
@@ -103,22 +104,33 @@ export default function JoinGroupScreen() {
 
   useEffect(() => {
     if (state.status === 'loading') return;
-    requireLogin(state.status, router);
+    if (requireLogin(state.status, router)) {
+      // 로그인된 채로 이 화면에 왔으면 더 기억해 둘 초대가 없다.
+      clearPendingJoin();
+    } else if (groupId) {
+      // 로그인·프로필 입력이 끝나면 홈에서 이 화면을 다시 열어 준다.
+      setPendingJoin(groupId);
+    }
   }, [state.status]);
+
+  // 게스트도 어떤 모임에 초대받았는지는 볼 수 있게 서클 정보는 읽는다
+  // (groups/{id} 는 익명 로그인도 읽기 가능). 예전엔 로그인 전엔 아예 안 읽어서
+  // "더 둘러보기"를 누르면 빈 로딩 화면에 갇혔다.
+  const viewerUid = 'user' in state ? state.user.uid : null;
 
   useEffect(() => {
     async function init() {
-      if (!groupId || !currentUser) return;
+      if (!groupId || !viewerUid) return;
       const [g, member] = await Promise.all([
         getGroup(groupId),
-        getMemberRecord(groupId, currentUser.uid),
+        currentUser ? getMemberRecord(groupId, currentUser.uid) : Promise.resolve(null),
       ]);
       setGroup(g);
       if (member) setMemberStatus(member.status ?? 'pending');
       setLoading(false);
     }
     init();
-  }, [groupId, currentUser?.uid]);
+  }, [groupId, viewerUid, currentUser?.uid]);
 
   async function handleJoin() {
     // 2026-12-25: 위 useEffect 가 게스트를 로그인 화면으로 보내지만, 레이스

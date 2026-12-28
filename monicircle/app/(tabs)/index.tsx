@@ -25,6 +25,7 @@ import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
 import { SAMPLE_CIRCLES } from '@/constants/sampleCircles'
 import { useSubscription } from '@/context/subscription'
 import { maybeShowPaywall } from '@/lib/paywallNudge'
+import { takePendingJoin } from '@/lib/pendingJoin'
 import CircleIcon, { isCircleIconName } from '@/components/CircleIcon'
 import EmptyCirclesScene from '@/components/EmptyCirclesScene'
 import GuestBanner from '@/components/GuestBanner'
@@ -549,10 +550,22 @@ export default function HomeScreen() {
   // 새 서클이 상단에 뜨고 샘플은 자동으로 사라진다(렌더가 visibleGroups.length으로 갈림).
   useFocusEffect(loadGroups)
 
+  // 초대 링크로 왔다가 로그인하느라 끊긴 참여를 이어 준다.
+  const joinRedirected = useRef(false)
+  useEffect(() => {
+    if (state.status !== 'authenticated') return
+    takePendingJoin().then((id) => {
+      if (!id) return
+      joinRedirected.current = true // 결제 화면이 참여 화면을 덮지 않게
+      router.push(`/group/join/${id}` as any)
+    })
+  }, [state.status])
+
   // 2026-12-28: 홈을 다 불러오면 하루 한 번 결제 화면을 띄운다 (로그인·미구독자만).
   useEffect(() => {
     if (loading) return
     const t0 = setTimeout(() => {
+      if (joinRedirected.current) return
       maybeShowPaywall(router, 'home', {
         signedIn: state.status === 'authenticated',
         subscribed: isSubscribed,
