@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["8T7J8NBBDH.com.monicircle.app"],
+        "components": [
+          { "/": "/app/group/join/*", "comment": "Circle invite links" },
+          { "/": "/invite*", "comment": "Older invite links (?g=<id>)" }
+        ]
+      }
+    ]
+  }
+}

@@ -27,16 +27,29 @@
 <body>
 <div class="box">
   <img src="/og/invite.png" alt="">
-  <h1>계모임 초대가 도착했어요</h1>
-  <p>잠시 후 참여 화면으로 이동해요</p>
-  <a id="go" href="/app">바로 가기</a>
+  <h1 id="h">계모임 초대가 도착했어요</h1>
+  <p id="p">모니서클 앱을 설치한 뒤, 받은 초대 링크를 한 번 더 눌러주세요.<br>바로 참여 화면이 열려요.</p>
+  <a id="ios" href="https://apps.apple.com/app/id6847202697">App Store에서 받기</a>
+  <a id="android" href="https://play.google.com/store/apps/details?id=com.monicircle.app" style="display:none">Google Play에서 받기</a>
 </div>
 <script>
-  // 미리보기(카카오톡·슬랙 등)는 위 메타태그만 읽고 끝난다. 사람은 실제 참여 화면으로 보낸다.
-  var g = new URLSearchParams(location.search).get('g');
-  var target = g ? '/app/group/join/' + encodeURIComponent(g) : '/app';
-  document.getElementById('go').href = target;
-  setTimeout(function(){ location.replace(target); }, 400);
+  // 앱이 깔려 있으면 iOS는 유니버설 링크로 이 페이지 대신 앱을 바로 연다.
+  // 여기까지 왔다는 건 앱이 없다는 뜻이라 설치 화면을 보여준다.
+  // (미리보기 봇은 위 메타태그만 읽는다.)
+  var ua = navigator.userAgent || '';
+  var isAndroid = /Android/i.test(ua);
+  var en = !/^ko/i.test(navigator.language || 'ko');
+  if (isAndroid) {
+    document.getElementById('ios').style.display = 'none';
+    document.getElementById('android').style.display = 'inline-block';
+  }
+  if (en) {
+    document.documentElement.lang = 'en';
+    document.getElementById('h').textContent = "You're invited to a circle";
+    document.getElementById('p').innerHTML = 'Install MoniCircle, then tap the invite link again.<br>The join screen opens right away.';
+    document.getElementById('ios').textContent = 'Get it on the App Store';
+    document.getElementById('android').textContent = 'Get it on Google Play';
+  }
 </script>
 </body>
 </html>

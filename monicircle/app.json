@@ -11,6 +11,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.monicircle.app",
       "usesAppleSignIn": true,
+      "associatedDomains": ["applinks:monicircle.web.app"],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
