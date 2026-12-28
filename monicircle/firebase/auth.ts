@@ -21,6 +21,7 @@ import {
 import { doc, setDoc, getDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
 import { Platform } from 'react-native';
 import { auth, db } from './config';
+import { clearLocalCircleIds } from '../lib/localCircles';
 
 /**
  * 가입 없이 둘러보기용 익명 로그인.
