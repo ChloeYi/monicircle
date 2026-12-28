@@ -208,6 +208,9 @@ export default function ProfileScreen() {
               전역 설정이 없어(결제 수단은 모임 참여 시 모임별로 고르는 값일 뿐)
               눌러도 아무 일도 안 일어나던 죽은 버튼이라 아예 뺐다. */}
           {[
+            // 2026-12-28: 결제 화면은 원래 두 번째 모임을 만들 때만 떠서, 무료체험
+            // 중엔 아예 볼 길이 없었다. 프로필에서 언제든 열 수 있게 버튼을 둔다.
+            { icon: 'crown-outline', label: t('paywall.title'), onPress: () => router.push('/paywall' as any) },
             { icon: 'bell-outline', label: t('profile.notificationSettings'), onPress: () => Linking.openSettings() },
           ].map((item) => (
             <TouchableOpacity key={item.label} style={[styles.menuRow, { borderBottomWidth: 0 }]} onPress={item.onPress}>

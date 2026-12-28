@@ -690,9 +690,15 @@ export default function HomeScreen() {
                     <Text style={styles.howNote}>{t('home.howNote')}</Text>
                   </View>
 
-                  {/* Example circles so the first screen isn't blank. They are
-                      made up, clearly labelled, and only render while the
-                      person has no circles of their own. */}
+                </>
+              ) : visibleGroups.map((g, i) => (
+                <View key={g.id} ref={i === 0 ? refFirstCard : undefined}>
+                  <GroupCard group={g} onPress={() => router.push(`/group/${g.id}`)} styles={styles} colors={colors} />
+                </View>
+              ))}
+                  {/* Example circles: always shown (2026-12-28) so the receipt-upload
+                      and approval walkthrough is reachable right after sign-in,
+                      even when the person already has circles of their own. */}
                   <View style={styles.sampleHeader}>
                     <Text style={styles.sampleLabel}>{t('home.sampleTitle')}</Text>
                     <Text style={styles.sampleNote}>{t('home.sampleNote')}</Text>
@@ -722,12 +728,6 @@ export default function HomeScreen() {
                       />
                     )
                   })}
-                </>
-              ) : visibleGroups.map((g, i) => (
-                <View key={g.id} ref={i === 0 ? refFirstCard : undefined}>
-                  <GroupCard group={g} onPress={() => router.push(`/group/${g.id}`)} styles={styles} colors={colors} />
-                </View>
-              ))}
             </View>
 
             {FEATURES.neighborCategory && (

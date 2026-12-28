@@ -259,7 +259,6 @@ export default function GroupDetailScreen() {
   // produced "₩0", "Round 1 of 1 · 100% complete" and a day-one "Overdue".
   const isForming = !activeRound
   // Whoever receives this round owes nothing for it.
-  const isRecipientThisRound = !!activeRound && activeRound.recipientId === user?.uid
   const plannedTotal = group?.totalMembers ?? members.length
   const totalRounds = isForming ? plannedTotal : members.length
   const currentRound = activeRound?.roundNumber ?? 0
@@ -371,7 +370,8 @@ export default function GroupDetailScreen() {
           />
         </View>
 
-        {!isForming && !isRecipientThisRound && (
+        {/* 2026-12-28: 이번 회차 수령자·계주도 자기 몫을 내고 영수증을 올린다. */}
+        {!isForming && (
           <View style={styles.payCard}>
             <View style={styles.payTop}>
               <FloatingMascot size={48} accessory="coin" />
