@@ -23,6 +23,8 @@ import { getUserGroups, getPublicGroups, getActiveRound, getGroupMembers, getUse
 import { calcPotAmount } from '@/firebase/calculations'
 import EmptyState, { ILLUSTRATIONS } from '@/components/EmptyState'
 import { SAMPLE_CIRCLES } from '@/constants/sampleCircles'
+import { useSubscription } from '@/context/subscription'
+import { maybeShowPaywall } from '@/lib/paywallNudge'
 import CircleIcon, { isCircleIconName } from '@/components/CircleIcon'
 import EmptyCirclesScene from '@/components/EmptyCirclesScene'
 import GuestBanner from '@/components/GuestBanner'
@@ -510,6 +512,7 @@ export default function HomeScreen() {
   const router = useRouter()
   const { startTour } = useTour()
   const { state } = useAuth()
+  const { isSubscribed } = useSubscription()
   const user = (state.status === 'authenticated' || state.status === 'guest') ? state.user : null
 
   const [myGroups, setMyGroups] = useState<any[]>([])
@@ -545,6 +548,18 @@ export default function HomeScreen() {
   // 샘플만 계속 떠서 "다 없어"처럼 보였던 버그. 이제 생성·참여 직후 돌아오면
   // 새 서클이 상단에 뜨고 샘플은 자동으로 사라진다(렌더가 visibleGroups.length으로 갈림).
   useFocusEffect(loadGroups)
+
+  // 2026-12-28: 홈을 다 불러오면 하루 한 번 결제 화면을 띄운다 (로그인·미구독자만).
+  useEffect(() => {
+    if (loading) return
+    const t0 = setTimeout(() => {
+      maybeShowPaywall(router, 'home', {
+        signedIn: state.status === 'authenticated',
+        subscribed: isSubscribed,
+      })
+    }, 1500)
+    return () => clearTimeout(t0)
+  }, [loading, state.status, isSubscribed])
 
   const refFirstCard = useRef<View>(null)
   const refCreateBtn = useRef<View>(null)

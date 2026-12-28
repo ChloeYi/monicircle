@@ -16,6 +16,7 @@ import { ILLUSTRATIONS } from '@/components/EmptyState'
 import * as ImagePicker from 'expo-image-picker'
 import { notify } from '@/lib/confirm'
 import { useSubscription } from '@/context/subscription'
+import { maybeShowPaywall } from '@/lib/paywallNudge'
 import { useAuth } from '@/context/auth'
 import { requireLogin } from '@/lib/requireLogin'
 import GuestBanner from '@/components/GuestBanner'
@@ -32,7 +33,7 @@ export default function SampleCircleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const { colors } = useTheme()
-  const { isTrialActive } = useSubscription()
+  const { isTrialActive, isSubscribed } = useSubscription()
   const { state } = useAuth()
   const ko = isKorean()
   const circle = SAMPLE_CIRCLES.find((c) => c.id === id) ?? SAMPLE_CIRCLES[0]
@@ -69,6 +70,10 @@ export default function SampleCircleScreen() {
 
     setProofUri(result.assets[0].uri)
     setProofSent(true)
+    // 올린 결과를 잠깐 보여준 뒤 결제 화면을 띄운다.
+    setTimeout(() => {
+      maybeShowPaywall(router, 'sampleProof', { signedIn: state.status === 'authenticated' || state.status === 'needs-profile', subscribed: isSubscribed })
+    }, 1800)
   }
 
   const styles = StyleSheet.create({

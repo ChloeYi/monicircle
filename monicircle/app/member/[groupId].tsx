@@ -15,6 +15,8 @@ import { MaterialCommunityIcons } from '@expo/vector-icons'
 import { useTheme } from '../../context/theme';
 import { FEATURES } from '../../constants/features'
 import { useAuth } from '@/context/auth'
+import { useSubscription } from '@/context/subscription'
+import { maybeShowPaywall } from '@/lib/paywallNudge'
 import { recordPositiveAction } from '@/lib/reviewPrompt'
 import { getGroup, getActiveRound } from '@/firebase/groups'
 import { uploadProof, getMyProofForRound, type PaymentProof } from '@/firebase/proofs'
@@ -196,6 +198,7 @@ export default function MemberViewScreen() {
   const router = useRouter()
   const { groupId } = useLocalSearchParams<{ groupId: string }>()
   const { state } = useAuth()
+  const { isSubscribed } = useSubscription()
   const user = state.status === 'authenticated' ? state.user : null
 
   const [proof, setProof] = useState<PaymentProof | null>(null)
@@ -253,6 +256,9 @@ export default function MemberViewScreen() {
       const saved = await getMyProofForRound(groupId, round.roundNumber, user.uid)
       setProof(saved)
       recordPositiveAction()
+      setTimeout(() => {
+        maybeShowPaywall(router, 'proofUploaded', { signedIn: true, subscribed: isSubscribed })
+      }, 1800)
     } catch (e: any) {
       notify(t('payment.uploadFailed'), e.message)
     } finally {

@@ -17,6 +17,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons'
 import * as Clipboard from 'expo-clipboard'
 import { useTheme } from '../../context/theme';
 import { useSubscription } from '@/context/subscription'
+import { maybeShowPaywall } from '@/lib/paywallNudge'
 import DatePickerField from '../../components/DatePickerField'
 import Stepper from '../../components/Stepper'
 import { FEATURES } from '../../constants/features'
@@ -54,7 +55,7 @@ const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 export default function CreateGroupScreen() {
   const { colors } = useTheme();
-  const { isPro, iapAvailable } = useSubscription();
+  const { isPro, iapAvailable, isSubscribed } = useSubscription();
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
     topbar: {
@@ -593,7 +594,11 @@ export default function CreateGroupScreen() {
           <TouchableOpacity
             style={[styles.nextBtn, ((!form.title && step === 1) || loading) && styles.nextBtnDisabled]}
             onPress={() => {
-              if (createdId) { router.replace(`/group/${createdId}`); return }
+              if (createdId) {
+                router.replace(`/group/${createdId}`)
+                maybeShowPaywall(router, 'circleCreated', { signedIn: true, subscribed: isSubscribed })
+                return
+              }
               step < 3 ? setStep(s => s + 1) : handleCreate()
             }}
             disabled={(!form.title && step === 1) || loading}

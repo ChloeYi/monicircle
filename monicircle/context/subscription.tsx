@@ -27,6 +27,8 @@ type SubscriptionContextValue = {
   iapAvailable: boolean;
   offering: IapOffering | null;
   isTrialActive: boolean;
+  /** 실제 구독(체험 기간 제외). 결제 화면을 띄울지 정할 때 쓴다. */
+  isSubscribed: boolean;
   refreshOffering: () => Promise<void>;
   purchase: (pkg: IapOffering['packages'][number]) => Promise<boolean>;
   restore: () => Promise<boolean>;
@@ -119,6 +121,7 @@ export function SubscriptionProvider({ children }: { children: React.ReactNode }
         iapAvailable: isIapAvailable(),
         offering,
         isTrialActive,
+        isSubscribed: isPro,
         refreshOffering,
         purchase,
         restore,
