@@ -17,7 +17,7 @@ import { useAuth } from '@/context/auth'
 import { useRouter } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import { useTheme } from '../../context/theme';
-import { notify } from '@/lib/confirm'
+import { notify, confirmAction } from '@/lib/confirm'
 import { authErrorKey, sendPasswordReset } from '@/firebase/auth'
 import { FEATURES } from '../../constants/features'
 import Svg, { Circle } from 'react-native-svg'
@@ -305,6 +305,19 @@ export default function LoginScreen() {
       fontSize: 17,
       fontWeight: '600',
     },
+    modeTabs: {
+      flexDirection: 'row',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 12,
+      padding: 4,
+      marginBottom: 10,
+    },
+    modeTab: { flex: 1, paddingVertical: 10, borderRadius: 9, alignItems: 'center' },
+    modeTabActive: { backgroundColor: colors.primary },
+    modeTabText: { fontSize: 15, fontWeight: '600', color: colors.textSecondary },
+    modeTabTextActive: { color: colors.onPrimary },
     linkRow: {
       flexDirection: 'row',
       justifyContent: 'space-between',
@@ -359,7 +372,8 @@ export default function LoginScreen() {
 
   // 이메일 + 비밀번호 경로. 구글 계정이 없거나 쓰고 싶지 않은 사람을 위한 것이고,
   // 스토어 검토자가 쓸 계정을 만들어 줄 수단이기도 하다.
-  const [mode, setMode] = useState<'signin' | 'signup'>('signin')
+  // 2026-12-28: 처음 온 사람이 대부분이라 가입 탭이 기본. 탭 두 개로 지금 뭘 하는지 바로 보이게.
+  const [mode, setMode] = useState<'signin' | 'signup'>('signup')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
@@ -375,7 +389,28 @@ export default function LoginScreen() {
       if (mode === 'signin') await signInWithEmail(email, password)
       else await signUpWithEmail(email, password)
     } catch (e: any) {
-      notify(t('auth.signInFailed'), t(authErrorKey(e)))
+      const code = e?.code
+      // 2026-12-28: 처음 온 사람이 '가입' 대신 파란 로그인 버튼을 누르면 그냥
+      // "틀렸다"만 나와서 막혔다. 계정이 없을 수 있는 오류면 바로 가입을 권한다.
+      if (mode === 'signin' && (code === 'auth/invalid-credential' || code === 'auth/user-not-found')) {
+        confirmAction(
+          t('auth.signUpInsteadTitle'),
+          t('auth.signUpInsteadBody'),
+          async () => {
+            setBusy(true)
+            try {
+              await signUpWithEmail(email, password)
+            } catch (e2: any) {
+              notify(t('auth.signInFailed'), t(authErrorKey(e2)))
+            } finally {
+              setBusy(false)
+            }
+          },
+          { confirmLabel: t('auth.signUpInsteadCta') },
+        )
+      } else {
+        notify(t('auth.signInFailed'), t(authErrorKey(e)))
+      }
     } finally {
       setBusy(false)
     }
@@ -465,6 +500,23 @@ export default function LoginScreen() {
               <View style={styles.dividerLine} />
             </View>
 
+            <View style={styles.modeTabs}>
+              {(['signup', 'signin'] as const).map((m) => (
+                <TouchableOpacity
+                  key={m}
+                  style={[styles.modeTab, mode === m && styles.modeTabActive]}
+                  onPress={() => setMode(m)}
+                  activeOpacity={0.85}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: mode === m }}
+                >
+                  <Text style={[styles.modeTabText, mode === m && styles.modeTabTextActive]}>
+                    {m === 'signup' ? t('auth.tabSignUp') : t('auth.tabSignIn')}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
             <TextInput
               style={styles.input}
               value={email}
@@ -506,11 +558,6 @@ export default function LoginScreen() {
             </TouchableOpacity>
 
             <View style={styles.linkRow}>
-              <TouchableOpacity onPress={() => setMode(mode === 'signin' ? 'signup' : 'signin')}>
-                <Text style={styles.linkText}>
-                  {mode === 'signin' ? t('auth.noAccount') : t('auth.haveAccount')}
-                </Text>
-              </TouchableOpacity>
               {mode === 'signin' && (
                 <TouchableOpacity onPress={handlePasswordReset}>
                   <Text style={styles.linkText}>{t('auth.forgot')}</Text>
@@ -527,7 +574,7 @@ export default function LoginScreen() {
               }}
               activeOpacity={0.7}
             >
-              <Text style={styles.emailToggleText}>{t('auth.signInEmail')}</Text>
+              <Text style={styles.emailToggleText}>{t('auth.emailContinue')}</Text>
             </TouchableOpacity>
           )}
 

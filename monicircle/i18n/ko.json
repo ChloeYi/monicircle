@@ -28,8 +28,8 @@
     "orDivider": "또는",
     "email": "이메일",
     "password": "비밀번호",
-    "signInEmail": "이메일로 로그인",
-    "signUpEmail": "이메일로 가입하기",
+    "signInEmail": "로그인",
+    "signUpEmail": "가입하기",
     "noAccount": "계정이 없나요? 가입하기",
     "haveAccount": "이미 계정이 있나요? 로그인",
     "forgot": "비밀번호 재설정",
@@ -47,7 +47,13 @@
     "errGeneric": "로그인에 실패했습니다",
     "continueAsGuest": "로그인 없이 둘러보기",
     "signUpRequiredTitle": "가입이 필요해요",
-    "browseMoreCta": "더 둘러보기"
+    "browseMoreCta": "더 둘러보기",
+    "signUpInsteadTitle": "계정을 찾지 못했어요",
+    "signUpInsteadBody": "이메일이나 비밀번호가 틀렸거나, 아직 가입하지 않은 이메일이에요. 이 이메일로 새로 가입할까요?",
+    "signUpInsteadCta": "가입하기",
+    "tabSignUp": "가입하기",
+    "tabSignIn": "로그인",
+    "emailContinue": "이메일로 가입 / 로그인"
   },
   "home": {
     "title": "내 모임",

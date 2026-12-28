@@ -28,8 +28,8 @@
     "orDivider": "or",
     "email": "Email",
     "password": "Password",
-    "signInEmail": "Sign in with email",
-    "signUpEmail": "Sign up with email",
+    "signInEmail": "Sign in",
+    "signUpEmail": "Sign up",
     "noAccount": "No account? Sign up",
     "haveAccount": "Already have an account? Sign in",
     "forgot": "Reset password",
@@ -47,7 +47,13 @@
     "errGeneric": "Couldn't sign in",
     "continueAsGuest": "Continue without signing in",
     "signUpRequiredTitle": "Sign up required",
-    "browseMoreCta": "Keep browsing"
+    "browseMoreCta": "Keep browsing",
+    "signUpInsteadTitle": "Account not found",
+    "signUpInsteadBody": "Your email or password is wrong, or this email isn't signed up yet. Sign up with this email?",
+    "signUpInsteadCta": "Sign up",
+    "tabSignUp": "Sign up",
+    "tabSignIn": "Sign in",
+    "emailContinue": "Sign up or sign in with email"
   },
   "home": {
     "title": "My Circles",
